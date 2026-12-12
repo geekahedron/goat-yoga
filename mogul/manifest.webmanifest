@@ -1,0 +1,16 @@
+{
+  "name": "Yoga Mogul",
+  "short_name": "Yoga Mogul",
+  "description": "Build a yoga studio empire. Design classes, invent wellness trends, keep the regulars happy.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c9a07a",
+  "theme_color": "#c9a07a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

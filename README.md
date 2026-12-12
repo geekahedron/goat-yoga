@@ -1,5 +1,8 @@
 # Goat Yoga
 
+> **Newest prototype: Yoga Mogul (studio sim)**: design classes for different crowds, invent wellness trends, pay rent on Sunday. Play it on a phone: https://geekahedron.github.io/goat-yoga/mogul/ (installable: *Add to Home Screen* on iOS, *Install app* on Android).
+> Design notes: [`docs/DESIGN.md`](docs/DESIGN.md) · Mobile plan: [`docs/MOBILE.md`](docs/MOBILE.md) · Art: [asset list](docs/art/ASSET_LIST.md), [Grok Imagine prompts](docs/art/GROK_IMAGINE_PROMPTS.md), [artist brief](docs/art/ARTIST_BRIEF.md)
+
 A quick browser prototype of an idle/incremental game with a physical layout. The goats themselves do the yoga.
 
 Play it here: https://geekahedron.github.io/goat-yoga/

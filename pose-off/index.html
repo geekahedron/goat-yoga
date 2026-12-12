@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#c9a07a" />
+  <title>Yoga Mogul: Pose-Off</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧘</text></svg>" />
+  <style>
+    :root {
+      --ink: #3a2a22; --ink-soft: #6a5348; --cream: #faf4ea; --paper: #f3e6d4;
+      --sage: #6b7f5a; --sage-dk: #4d5e40; --floor-1: #e8c9a0; --floor-2: #deb890;
+      --terracotta: #c26a48; --gold: #d4a04a; --danger: #c44b3a; --ok: #2e7d4f;
+      --power: #c44b3a; --flow: #3a7ca5; --restore: #4d8a4f; --chaos: #8a4fa8;
+      --common: #9a8a7a; --rare: #3a7ca5; --epic: #8a4fa8; --legendary: #d4a04a;
+      --shadow: rgba(58,42,34,.2);
+      --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#c9a07a; color:var(--ink);
+      font-family: ui-rounded, "SF Pro Rounded", "Avenir Next", "Segoe UI", system-ui, sans-serif; user-select:none; touch-action:manipulation; }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    #app { height:100dvh; max-width:560px; margin:0 auto; display:flex; flex-direction:column; position:relative; overflow:hidden;
+      padding-top:var(--safe-t); background: radial-gradient(ellipse at 50% 0%, rgba(255,244,220,.35), transparent 55%), #c9a07a; }
+
+    /* HUD */
+    #hud { flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:8px 10px; background:rgba(250,244,234,.96);
+      border-bottom:2px solid rgba(58,42,34,.1); z-index:5; }
+    #hud h1 { margin:0; font-size:.95rem; line-height:1.05; letter-spacing:-.02em; }
+    #hud h1 span { display:block; font-weight:600; font-size:.72rem; color:var(--terracotta); letter-spacing:.04em; text-transform:uppercase; }
+    .hud-cur { margin-left:auto; text-align:right; line-height:1.1; }
+    #zen { font-size:1.15rem; font-weight:800; color:var(--sage-dk); }
+    #rate { font-size:.7rem; color:var(--ink-soft); font-weight:600; }
+    .pill { display:inline-flex; align-items:center; gap:4px; background:var(--paper); border-radius:999px; padding:4px 10px; font-weight:800; font-size:.95rem; }
+    #daily-btn { position:relative; border:0; background:var(--sage); color:#fff; border-radius:12px; width:40px; height:40px; font-size:1.2rem; }
+    .badge-dot { position:absolute; top:-3px; right:-3px; width:12px; height:12px; border-radius:50%; background:var(--danger); border:2px solid var(--cream); display:none; }
+    .badge-dot.on { display:block; animation:pulse 1.2s infinite; }
+    @keyframes pulse { 50% { transform:scale(1.3); } }
+
+    #view { flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:12px 12px 20px; -webkit-overflow-scrolling:touch; }
+    #tabs { flex:0 0 auto; display:grid; grid-template-columns:repeat(4,1fr); background:var(--cream); border-top:2px solid rgba(58,42,34,.1);
+      padding-bottom:var(--safe-b); z-index:5; }
+    #tabs button { border:0; background:none; padding:8px 0 7px; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:1.25rem; opacity:.55; }
+    #tabs button span { font-size:.68rem; font-weight:700; letter-spacing:.02em; }
+    #tabs button.on { opacity:1; }
+    #tabs button.on span { color:var(--terracotta); }
+
+    h2 { margin:2px 0 8px; font-size:1.1rem; letter-spacing:-.01em; }
+    h3 { margin:14px 0 6px; font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); }
+    .muted { color:var(--ink-soft); font-size:.8rem; line-height:1.35; }
+    .panel { background:rgba(250,244,234,.92); border-radius:16px; padding:12px; box-shadow:0 2px 0 var(--shadow); margin-bottom:10px; }
+    .btn { border:0; border-radius:12px; padding:10px 14px; font-weight:800; background:var(--sage); color:#fff; box-shadow:0 3px 0 var(--sage-dk); }
+    .btn:active { transform:translateY(2px); box-shadow:0 1px 0 var(--sage-dk); }
+    .btn.alt { background:var(--terracotta); box-shadow:0 3px 0 #94492e; }
+    .btn.gold { background:var(--gold); box-shadow:0 3px 0 #9c7330; color:#3a2a22; }
+    .btn.ghost { background:var(--paper); color:var(--ink); box-shadow:0 3px 0 rgba(58,42,34,.2); }
+    .btn[disabled] { opacity:.45; pointer-events:none; }
+    .btn.sm { padding:6px 10px; font-size:.82rem; border-radius:10px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .grow { flex:1; }
+
+    /* Portrait */
+    .por { position:relative; width:48px; height:48px; border-radius:50%; display:grid; place-items:center; font-size:1.7rem; flex:0 0 auto;
+      background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), transparent 60%), var(--sc, #999); border:3px solid var(--rc, #999); }
+    .por.lg { width:84px; height:84px; font-size:3rem; border-width:4px; }
+    .por.sil > span { filter:brightness(0); opacity:.35; }
+    .sty { display:inline-flex; align-items:center; gap:3px; font-weight:700; font-size:.72rem; padding:2px 7px; border-radius:999px; color:#fff; background:var(--sc); }
+    .rar { font-weight:800; font-size:.72rem; color:var(--rc); text-transform:uppercase; letter-spacing:.04em; }
+    .stars { color:var(--gold); letter-spacing:-1px; font-size:.8rem; }
+
+    /* Studio */
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; background:var(--floor-2); padding:8px; border-radius:16px;
+      box-shadow:inset 0 0 0 3px rgba(58,42,34,.08), 0 3px 0 var(--shadow); }
+    .tile { position:relative; aspect-ratio:1; border-radius:12px; border:0; background:var(--floor-1); display:grid; place-items:center;
+      box-shadow:inset 0 -3px 0 rgba(58,42,34,.1); font-size:2rem; padding:0; overflow:visible; }
+    .tile:nth-child(odd) { background:#ecd0aa; }
+    .tile.yogi { background:var(--sc); box-shadow:inset 0 -4px 0 rgba(0,0,0,.18), 0 0 0 3px var(--rc); }
+    .tile .tm { position:absolute; bottom:2px; left:0; right:0; font-size:.62rem; font-weight:800; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5); text-align:center; }
+    .tile .tb { position:absolute; top:1px; right:3px; font-size:.75rem; }
+    .tile.sel { outline:3px solid var(--ink); outline-offset:1px; }
+    .tile.aff::after { content:""; position:absolute; inset:0; border-radius:12px; background:rgba(212,160,74,.45); box-shadow:inset 0 0 0 2px var(--gold); pointer-events:none; }
+    .tile.aim { outline:3px dashed var(--ink); outline-offset:1px; }
+    .float { position:absolute; left:50%; top:20%; transform:translateX(-50%); font-size:.75rem; font-weight:800; color:var(--sage-dk); pointer-events:none;
+      animation:floatUp 1.1s ease-out forwards; text-shadow:0 1px 0 #fff; white-space:nowrap; }
+    @keyframes floatUp { to { transform:translate(-50%,-28px); opacity:0; } }
+    .tray { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 8px; }
+    .chip { flex:0 0 auto; border:0; border-radius:14px; background:var(--cream); padding:6px 10px 6px 6px; display:flex; align-items:center; gap:6px;
+      box-shadow:0 2px 0 var(--shadow); text-align:left; }
+    .chip .por { width:36px; height:36px; font-size:1.25rem; border-width:2px; }
+    .chip b { display:block; font-size:.78rem; line-height:1.1; }
+    .chip small { font-size:.68rem; color:var(--ink-soft); font-weight:600; }
+    .chip.on { outline:3px solid var(--ink); }
+    .chip .pe { font-size:1.6rem; width:36px; text-align:center; }
+    .info { margin-top:10px; }
+
+    /* Roster */
+    .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px,1fr)); gap:8px; }
+    .card { position:relative; border:0; background:var(--cream); border-radius:14px; padding:10px 6px 8px; display:flex; flex-direction:column; align-items:center; gap:3px;
+      box-shadow:0 3px 0 var(--shadow); border-top:5px solid var(--rc); text-align:center; }
+    .card b { font-size:.76rem; line-height:1.15; min-height:2.3em; display:flex; align-items:center; }
+    .card small { font-size:.68rem; color:var(--ink-soft); font-weight:700; }
+    .card .tags { position:absolute; top:4px; right:5px; font-size:.7rem; }
+    .card .up { position:absolute; top:4px; left:6px; font-size:.7rem; font-weight:900; color:var(--ok); }
+    .bar { height:7px; border-radius:99px; background:rgba(58,42,34,.12); overflow:hidden; width:100%; }
+    .bar > i { display:block; height:100%; background:var(--sage); border-radius:99px; }
+
+    /* Modal */
+    .modal { position:absolute; inset:0; background:rgba(40,28,20,.45); display:flex; align-items:flex-end; justify-content:center; z-index:20; }
+    .modal.hidden, .overlay.hidden { display:none; }
+    .sheet { width:100%; max-height:88%; overflow-y:auto; background:var(--cream); border-radius:22px 22px 0 0; padding:16px 16px calc(18px + var(--safe-b));
+      animation:up .22s ease-out; position:relative; }
+    @keyframes up { from { transform:translateY(40px); opacity:0; } }
+    .close-x { position:absolute; top:10px; right:10px; border:0; background:var(--paper); width:34px; height:34px; border-radius:50%; font-size:1rem; font-weight:900; }
+    .statrow { display:grid; grid-template-columns:58px 1fr 34px; align-items:center; gap:8px; font-size:.75rem; font-weight:700; margin:4px 0; }
+    .kv { display:flex; justify-content:space-between; font-size:.82rem; padding:3px 0; border-bottom:1px dashed rgba(58,42,34,.12); }
+    .stance { display:inline-flex; align-items:center; gap:2px; background:var(--paper); border-radius:8px; padding:1px 6px; font-size:.78rem; font-weight:700; }
+
+    /* Recruit */
+    .banner { background:linear-gradient(135deg, #e7b98d, #c26a48); color:#fff; border-radius:18px; padding:18px 16px; box-shadow:0 3px 0 var(--shadow); position:relative; overflow:hidden; }
+    .banner h2 { color:#fff; font-size:1.4rem; }
+    .banner .emo { position:absolute; right:-6px; bottom:-14px; font-size:5.5rem; opacity:.35; transform:rotate(-12deg); }
+    .reveal { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px,1fr)); gap:8px; margin:10px 0; }
+    .reveal .card { animation:flip .45s ease-out both; }
+    @keyframes flip { from { transform:rotateY(90deg) scale(.8); opacity:0; } }
+    .new { font-size:.65rem; font-weight:900; color:#fff; background:var(--danger); padding:1px 6px; border-radius:99px; }
+
+    /* Team */
+    .team { display:flex; align-items:stretch; justify-content:center; gap:0; }
+    .slot { width:58px; border:0; background:var(--cream); border-radius:12px; padding:6px 2px; display:flex; flex-direction:column; align-items:center; gap:2px;
+      box-shadow:0 2px 0 var(--shadow); min-height:96px; }
+    .slot.empty { background:rgba(250,244,234,.45); box-shadow:inset 0 0 0 2px rgba(58,42,34,.15); color:var(--ink-soft); font-size:.7rem; justify-content:center; }
+    .slot .por { width:40px; height:40px; font-size:1.35rem; border-width:2px; }
+    .slot b { font-size:.62rem; line-height:1.05; text-align:center; }
+    .slot .st { font-size:.75rem; }
+    .slot.on { outline:3px solid var(--ink); }
+    .link { width:16px; display:grid; place-items:center; font-size:.85rem; opacity:.25; filter:grayscale(1); }
+    .link.on { opacity:1; filter:none; animation:pulse 1.4s infinite; }
+    .stage { display:flex; align-items:center; gap:10px; }
+    .stage .num { width:38px; height:38px; border-radius:12px; background:var(--terracotta); color:#fff; display:grid; place-items:center; font-weight:900; flex:0 0 auto; }
+    .stage.done .num { background:var(--sage); }
+    .stage.locked { opacity:.5; }
+    .foes { font-size:1.1rem; letter-spacing:1px; }
+
+    /* Overlay (battle, minigame) */
+    .overlay { position:absolute; inset:0; z-index:30; background:linear-gradient(180deg, #e9cfa9, #c9a07a); display:flex; flex-direction:column; padding:calc(10px + var(--safe-t)) 12px calc(12px + var(--safe-b)); }
+    .side { display:flex; justify-content:center; gap:6px; }
+    .unit { position:relative; width:68px; background:var(--cream); border-radius:12px; padding:6px 4px; display:flex; flex-direction:column; align-items:center; gap:3px;
+      box-shadow:0 2px 0 var(--shadow); transition:transform .15s, opacity .3s; }
+    .unit .por { width:50px; height:50px; font-size:1.7rem; border-width:2px; }
+    .unit b { font-size:.66rem; text-align:center; line-height:1.05; height:2.1em; overflow:hidden; }
+    .unit .hp { height:6px; width:100%; background:rgba(58,42,34,.15); border-radius:9px; overflow:hidden; position:relative; }
+    .unit .hp > i { position:absolute; left:0; top:0; bottom:0; background:var(--ok); transition:width .25s; }
+    .unit .hp > s { position:absolute; right:0; top:0; bottom:0; background:#7fb3d5; transition:width .25s; }
+    .unit .pips { font-size:.5rem; letter-spacing:1px; color:var(--gold); height:.7rem; }
+    .unit.ko { opacity:.3; filter:grayscale(1); }
+    .unit.act { transform:translateY(-6px) scale(1.06); box-shadow:0 0 0 3px var(--gold), 0 4px 0 var(--shadow); }
+    .side.foe .unit.act { transform:translateY(6px) scale(1.06); }
+    .unit .stun { position:absolute; top:-6px; left:-4px; font-size:.9rem; }
+    .pop { position:absolute; top:10px; left:50%; transform:translateX(-50%); font-weight:900; font-size:1rem; pointer-events:none; animation:popUp .9s ease-out forwards; text-shadow:0 1px 0 #fff, 0 0 4px #fff; white-space:nowrap; z-index:2; }
+    .pop.dmg { color:var(--danger); } .pop.heal { color:var(--ok); } .pop.sh { color:#2f6f9a; } .pop.info { color:var(--chaos); font-size:.8rem; }
+    @keyframes popUp { 0% { transform:translate(-50%,0) scale(.6); opacity:0; } 20% { transform:translate(-50%,-8px) scale(1.15); opacity:1; } 100% { transform:translate(-50%,-30px); opacity:0; } }
+    .blog { flex:1; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:.98rem; padding:10px 8px; line-height:1.3; min-height:90px; }
+    .bhead { text-align:center; font-weight:900; }
+    .bhead small { display:block; font-weight:700; color:var(--ink-soft); font-size:.75rem; }
+    .result { text-align:center; }
+    .result .big { font-size:2rem; font-weight:900; margin:6px 0; }
+
+    .breath-wrap { flex:1; display:grid; place-items:center; position:relative; }
+    .bring { position:absolute; border-radius:50%; border:3px dashed rgba(58,42,34,.35); pointer-events:none; }
+    .bcircle { width:260px; height:260px; border-radius:50%; background:radial-gradient(circle at 40% 35%, #fff8, transparent 60%), var(--sage); display:grid; place-items:center;
+      font-size:3rem; box-shadow:0 0 0 8px rgba(107,127,90,.25); }
+    .bprompt { text-align:center; font-weight:900; font-size:1.2rem; min-height:2.6em; }
+    .grade { position:absolute; top:12%; left:50%; transform:translateX(-50%); font-weight:900; font-size:1.6rem; animation:popUp 1s ease-out forwards; }
+
+    #toast { position:absolute; left:50%; bottom:78px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:9px 14px; border-radius:12px;
+      font-size:.85rem; font-weight:700; opacity:0; pointer-events:none; transition:all .25s; z-index:40; max-width:90%; text-align:center; }
+    #toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+    .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+    .cal div { background:var(--paper); border-radius:10px; padding:6px 2px; text-align:center; font-size:.62rem; font-weight:800; }
+    .cal div i { display:block; font-style:normal; font-size:1.05rem; }
+    .cal div.done { background:var(--sage); color:#fff; }
+    .cal div.now { outline:3px solid var(--gold); }
+    .quest { display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px dashed rgba(58,42,34,.15); }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <h1>Yoga Mogul<span>Pose-Off</span></h1>
+    <div class="hud-cur"><div id="zen">0</div><div id="rate">+0 zen/s</div></div>
+    <div class="pill" title="Flyers (recruit tokens)">📜 <span id="flyers">0</span></div>
+    <button id="daily-btn" data-act="daily" aria-label="Daily schedule">📅<i class="badge-dot" id="daily-dot"></i></button>
+  </header>
+  <main id="view"></main>
+  <nav id="tabs">
+    <button data-act="tab" data-arg="studio">🏠<span>Studio</span></button>
+    <button data-act="tab" data-arg="roster">🧘<span>Roster</span></button>
+    <button data-act="tab" data-arg="recruit">📜<span>Recruit</span></button>
+    <button data-act="tab" data-arg="poseoff">🏆<span>Pose-Off</span></button>
+  </nav>
+  <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+  <div id="overlay" class="overlay hidden"></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const SAVE_KEY = "yoga-mogul-poseoff-v1";
+  const OFFLINE_CAP_S = 12 * 3600;
+
+  // ---------- Content ----------
+  const STYLES = {
+    power:   { name:"Power",   icon:"🔥", color:"var(--power)",   beats:"flow" },
+    flow:    { name:"Flow",    icon:"🌊", color:"var(--flow)",    beats:"restore" },
+    restore: { name:"Restore", icon:"🌿", color:"var(--restore)", beats:"power" },
+    chaos:   { name:"Chaos",   icon:"🌀", color:"var(--chaos)",   beats:null },
+  };
+  const STANCE = { stand:{ icon:"🧍", name:"Standing" }, kneel:{ icon:"🧎", name:"Kneeling" }, floor:{ icon:"🛌", name:"Floor" } };
+  const RANKS = ["Drop-in", "Regular", "RYT-200", "RYT-500", "Guru", "Enlightened"];
+  const RARITY = {
+    common:    { i:0, name:"Common",    w:55, dupe:10, unlock:20, color:"var(--common)" },
+    rare:      { i:1, name:"Rare",      w:30, dupe:10, unlock:30, color:"var(--rare)" },
+    epic:      { i:2, name:"Epic",      w:12, dupe:15, unlock:50, color:"var(--epic)" },
+    legendary: { i:3, name:"Legendary", w:3,  dupe:20, unlock:80, color:"var(--legendary)" },
+  };
+  const CERT_SHARDS = [10, 20, 30, 50, 80];
+
+  const CHARS = [
+    { id:"chad", name:"Chad Warriorpose", nick:"Counts Reps in Savasana", emoji:"💪", style:"power", rarity:"common",
+      s:{flex:3,bal:3,str:7,zen:3,vibes:4}, pose:{name:"Warrior II", from:"stand", to:"stand"},
+      skill:{name:"Rep It Out", kind:"strike", x:2.2, desc:"Hits the front rival for 220%."},
+      quips:["Chad counted reps out loud during Savasana. Twice.", "Chad asked if Child's Pose has a max weight."] },
+    { id:"linda", name:"Linda from Accounting", nick:"Mindfulness, Itemized", emoji:"👩‍💼", style:"flow", rarity:"common",
+      s:{flex:4,bal:4,str:4,zen:4,vibes:5}, pose:{name:"Chair Pose", from:"stand", to:"kneel"},
+      skill:{name:"Reply-All Energy", kind:"buff", x:0.2, desc:"The whole team hits 20% harder for the rest of the pose-off."},
+      quips:["Linda scheduled a meeting about being present.", "Linda brought a laminated breathing schedule."] },
+    { id:"theo", name:"Toddler Theo", nick:"Happy Baby (Literally)", emoji:"👶", style:"chaos", rarity:"common",
+      s:{flex:8,bal:2,str:3,zen:3,vibes:6}, pose:{name:"Happy Baby", from:"floor", to:"floor"},
+      skill:{name:"Tantrum", kind:"chaos", desc:"Does something. Nobody, including Theo, knows what."},
+      quips:["Theo held Happy Baby for 40 minutes. Nobody could stop him.", "Theo ate a yoga block. He's fine."] },
+    { id:"sam", name:"Sleepy Sam", nick:"Professional Rester", emoji:"😴", style:"restore", rarity:"common",
+      s:{flex:3,bal:4,str:2,zen:7,vibes:3}, pose:{name:"Child's Pose", from:"kneel", to:"floor"},
+      skill:{name:"Power Nap", kind:"heal1", x:0.35, desc:"Heals the most frazzled teammate for 35%."},
+      quips:["Sam fell asleep in Warrior II. Impressive, honestly.", "Sam's snoring became the class soundtrack."] },
+    { id:"dev", name:"Dev the Desk Guy", nick:"Stretching Between Standups", emoji:"🧑‍💻", style:"flow", rarity:"common",
+      s:{flex:5,bal:3,str:5,zen:3,vibes:4}, pose:{name:"Desk Twist", from:"floor", to:"stand"},
+      skill:{name:"Alt-Tab", kind:"stun", x:0.8, desc:"Hits the front rival for 80%. They lose their next turn."},
+      quips:["Dev answered three emails in Downward Dog.", "Dev filed a bug report against his hamstrings."] },
+    { id:"gertrude", name:"Grandma Gertrude", nick:"Chair Yoga Legend", emoji:"👵", style:"restore", rarity:"rare",
+      s:{flex:4,bal:7,str:3,zen:8,vibes:6}, pose:{name:"Gentle Lunge", from:"kneel", to:"stand"},
+      skill:{name:"Back In My Day", kind:"shield", x:0.2, desc:"Shields every teammate for 20% of their composure."},
+      quips:["Gertrude out-held everyone in Chair Pose. In an actual chair.", "Gertrude brought biscuits. Morale up 40%."] },
+    { id:"skye", name:"Influencer Skye", nick:"Namaste, Like & Subscribe", emoji:"🤳", style:"flow", rarity:"rare",
+      s:{flex:7,bal:5,str:5,zen:3,vibes:10}, pose:{name:"Tree Pose (for the 'gram)", from:"stand", to:"stand"},
+      skill:{name:"Go Live", kind:"flaky", x:3.2, y:0.35, desc:"Hits the front rival for 320%, unless she's checking her likes (35%)."},
+      quips:["Skye did 14 takes of one Tree Pose.", "Skye's ring light set off the smoke alarm."] },
+    { id:"hank", name:"Hot Yoga Hank", nick:"Permanently Damp", emoji:"🥵", style:"power", rarity:"rare",
+      s:{flex:5,bal:4,str:8,zen:4,vibes:5}, pose:{name:"Hot Warrior", from:"stand", to:"kneel"},
+      skill:{name:"Sweat Splash", kind:"aoe", x:1.0, desc:"Hits every rival for 100%."},
+      quips:["Hank set the thermostat to 'surface of the sun'.", "Hank's mat is now a slip-and-slide."] },
+    { id:"brick", name:"Brick Delgado", nick:"Feel the Burn", emoji:"🏋️", style:"power", rarity:"rare",
+      s:{flex:2,bal:6,str:9,zen:4,vibes:4}, pose:{name:"Forever Plank", from:"kneel", to:"floor"},
+      skill:{name:"Feel the Burn", kind:"strike", x:2.6, desc:"Hits the front rival for 260%."},
+      quips:["Brick planked through a fire drill.", "Brick tried to arm-wrestle a monk. Lost. Gained zen."] },
+    { id:"gary", name:"Gary the Guru", nick:"Just Some Guy Named Gary", emoji:"🧔", style:"restore", rarity:"epic",
+      s:{flex:5,bal:6,str:4,zen:10,vibes:8}, pose:{name:"Lotus", from:"floor", to:"floor"},
+      skill:{name:"Just Breathe, Man", kind:"healall", x:0.25, desc:"Heals the whole team for 25%."},
+      quips:["Gary said 'namaste' and three people quit their jobs.", "Nobody knows who certified Gary. Gary least of all."] },
+    { id:"carl", name:"Corpse Pose Carl", nick:"Already Dead, Very Relaxed", emoji:"👻", style:"restore", rarity:"epic",
+      s:{flex:6,bal:5,str:4,zen:9,vibes:5}, pose:{name:"Savasana", from:"floor", to:"floor"}, undying:true,
+      skill:{name:"Haunting Stillness", kind:"stunall", x:0.45, desc:"Each rival has a 45% chance to freeze. Passive: shrugs off his first knockout (he's already dead)."},
+      quips:["Carl held Savasana for 200 years. Personal best.", "Carl passed through the wall. Class was impressed."] },
+    { id:"juniper", name:"Juniper Vale", nick:"Soft Landing", emoji:"🤸", style:"flow", rarity:"epic",
+      s:{flex:10,bal:7,str:5,zen:5,vibes:7}, pose:{name:"Crow Pose", from:"kneel", to:"stand"},
+      skill:{name:"Soft Landing", kind:"multi", x:0.9, n:3, desc:"Three quick hits on random rivals for 90% each."},
+      quips:["Juniper fell out of Crow Pose so gracefully it counted.", "Juniper and Brick argued about 'intensity' for an hour."] },
+    { id:"priya", name:"Priya Kapoor", nick:"Namaste Anyway", emoji:"🙏", style:"flow", rarity:"epic",
+      s:{flex:7,bal:6,str:6,zen:7,vibes:9}, pose:{name:"Sun Salutation", from:"stand", to:"floor"},
+      skill:{name:"Namaste Anyway", kind:"aoe", x:1.4, desc:"Hits every rival for 140%, politely."},
+      quips:["Priya said 'namaste' to a heckler. He apologized.", "Priya taught a sold-out class in a parking lot."] },
+    { id:"goat", name:"The Goat", nick:"The Goat Does the Yoga", emoji:"🐐", style:"chaos", rarity:"legendary",
+      s:{flex:8,bal:9,str:8,zen:6,vibes:12}, pose:{name:"Back Stand", from:"floor", to:"stand"},
+      skill:{name:"Headbutt of Enlightenment", kind:"goat", x:3.5, desc:"Headbutts a random rival for 350%. Nobody saw it coming, including the goat."},
+      quips:["The goat stood on three people's backs. Reviews: 5 stars.", "The goat ate the class schedule. Class was improvised."] },
+    { id:"cat", name:"Cat-Cow Cat", nick:"Invented the Pose", emoji:"🐈", style:"restore", rarity:"legendary",
+      s:{flex:12,bal:8,str:5,zen:10,vibes:10}, pose:{name:"Cat-Cow (the original)", from:"kneel", to:"kneel"},
+      skill:{name:"Ignore Everyone", kind:"healall", x:0.35, desc:"Heals the whole team for 35% by not caring at all."},
+      quips:["The cat did Cat-Cow perfectly, then left.", "The cat knocked a water bottle off the shelf. Zen restored."] },
+    { id:"flo", name:"Flamingo Flo", nick:"Hasn't Put Her Foot Down Since 2019", emoji:"🦩", style:"power", rarity:"legendary",
+      s:{flex:6,bal:14,str:9,zen:6,vibes:8}, pose:{name:"Eternal Tree", from:"stand", to:"stand"},
+      skill:{name:"Flamingo Kick", kind:"aoe", x:1.8, desc:"Kicks every rival for 180% without putting the other foot down."},
+      quips:["Flo stood on one leg through the entire lunch break.", "Flo won a staring contest with the goat."] },
+  ];
+  const C = {}; CHARS.forEach(c => { C[c.id] = c; c.short = c.id[0].toUpperCase() + c.id.slice(1); });
+
+  const BONDS = [
+    ["chad","brick","bond","Gym Bros"], ["gertrude","theo","bond","Grand-baby Time"], ["linda","dev","bond","Wellness Committee"],
+    ["sam","carl","bond","Nap Buddies"], ["gary","goat","bond","Spirit Animal"], ["skye","cat","bond","Content Collab"],
+    ["priya","gertrude","bond","Tea After Class"],
+    ["brick","juniper","clash","Creative Differences"], ["skye","gary","clash","Authenticity Beef"], ["hank","flo","clash","Thermostat War"],
+  ];
+  function bondOf(a, b) { return BONDS.find(x => (x[0]===a && x[1]===b) || (x[0]===b && x[1]===a)) || null; }
+
+  const PROPS = {
+    plant:  { name:"Potted Plant", emoji:"🪴", cost:60,  shape:"adj",   mult:0.2,  desc:"+20% to the 4 tiles beside it." },
+    chime:  { name:"Wind Chime",   emoji:"🎐", cost:120, shape:"diag",  mult:0.3,  desc:"+30% to the 4 diagonal tiles." },
+    candle: { name:"Candles",      emoji:"🕯️", cost:220, shape:"cross", mult:0.15, desc:"+15% to its whole row and column." },
+    gong:   { name:"Studio Gong",  emoji:"🔔", cost:400, shape:"ring",  mult:0.25, desc:"+25% to all 8 surrounding tiles." },
+  };
+
+  const RETREATS = [
+    { id:"sedona", name:"Weekend in Sedona", emoji:"🏜️", mins:2,  desc:"Zen based on level" },
+    { id:"bali", name:"Bali Silent Retreat", emoji:"🏝️", mins:10, desc:"2 📜 + 10 own shards" },
+    { id:"monastery", name:"Mountain Monastery", emoji:"🏔️", mins:30, desc:"4 📜 + 20 own shards + rare shards" },
+  ];
+  const TUNE = { lvlPer:1.2, lvlBase:1, scale:0.8 };
+  const RIVALS = ["Sweat Shack Spin", "Barre None", "CrossFlow Box", "Silent Disco Yoga", "The Pilates Reformatory",
+    "Hot Hot Hot Room", "Laughter Yoga Collective", "Influencer Bootcamp", "Corporate Wellness Inc.", "The Monastery Up the Hill"];
+
+  const QUESTS = {
+    win2:    { text:"Win 2 Pose-Offs", target:2, reward:{flyers:2} },
+    recruit: { text:"Recruit a yogi", target:1, reward:{zen:200} },
+    lvl5:    { text:"Level up yogis 5 times", target:5, reward:{flyers:2} },
+    breath:  { text:"Run a Breath Workshop", target:1, reward:{flyers:1, zen:100} },
+    retreat: { text:"Send a yogi on retreat", target:1, reward:{flyers:1} },
+    prop:    { text:"Buy a studio prop", target:1, reward:{flyers:1} },
+    flow2:   { text:"Win with 2+ flow links", target:1, reward:{flyers:2} },
+    style:   { text:"Win with a Restore yogi on the team", target:1, reward:{zen:300} },
+  };
+  const LOGIN = [{zen:150},{flyers:1},{zen:400},{flyers:2},{rareShards:15},{zen:1000},{flyers:5}];
+
+  // ---------- State ----------
+  let state;
+  function freshState() {
+    const grid = Array(16).fill(null);
+    grid[5] = { t:"yogi", id:"chad" };
+    return {
+      v:1, zen:100, flyers:3,
+      owned:{ chad:{lvl:1,rank:0}, linda:{lvl:1,rank:0}, sam:{lvl:1,rank:0} },
+      shards:{}, grid, slots:3, propsBought:{},
+      team:["chad","sam","linda"], stage:1, pity:0,
+      retreats:{}, daily:null, workshopBest:0, lastSeen:Date.now(), wins:0, pulls:0,
+    };
+  }
+  function save() { state.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (s && s.v === 1) return s; } catch (e) {}
+    return null;
+  }
+
+  const ui = { tab:"studio", sel:null, aim:null, teamSel:null, modal:null, battle:null, breath:null };
+
+  // ---------- Helpers ----------
+  const rint = (n) => Math.floor(Math.random() * n);
+  const pick = (a) => a[rint(a.length)];
+  function mulberry32(a) { return function() { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function fmt(n) {
+    if (n < 10 && n % 1) return n.toFixed(1);
+    if (n < 1000) return String(Math.floor(n));
+    const u = ["k","M","B","T"]; let i = -1;
+    while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
+    return (n < 100 ? n.toFixed(1) : Math.floor(n)) + u[i];
+  }
+  function fmtTime(s) {
+    s = Math.max(0, Math.ceil(s));
+    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+    return h ? `${h}h ${m}m` : m ? `${m}m ${String(ss).padStart(2,"0")}s` : `${ss}s`;
+  }
+  const today = () => new Date().toLocaleDateString("en-CA");
+  const baseRank = (c) => RARITY[c.rarity].i;
+  const lvlCap = (rank) => 10 * (rank + 1);
+  const powMult = (lvl, rank, c) => (1 + 0.15 * (lvl - 1)) * (1 + 0.35 * (rank - baseRank(c)));
+  const levelCost = (id) => { const o = state.owned[id]; return Math.round(12 * Math.pow(1.2, o.lvl - 1) * (1 + 0.5 * RARITY[C[id].rarity].i)); };
+  const certZen = (rank) => Math.round(200 * Math.pow(3, rank));
+  const propCost = (k) => Math.round(PROPS[k].cost * Math.pow(1.6, state.propsBought[k] || 0));
+  const slotCost = () => Math.round(150 * Math.pow(2.5, state.slots - 3));
+  const onRetreat = (id) => !!state.retreats[id];
+  const inStudio = (id) => state.grid.some(t => t && t.t === "yogi" && t.id === id);
+  const placedCount = () => state.grid.filter(t => t && t.t === "yogi").length;
+  function porHTML(c, cls = "", sil = false) {
+    return `<div class="por ${cls} ${sil ? "sil" : ""}" style="--sc:${STYLES[c.style].color};--rc:${RARITY[c.rarity].color}"><span>${c.emoji}</span></div>`;
+  }
+  const styleTag = (c) => `<span class="sty" style="--sc:${STYLES[c.style].color}">${STYLES[c.style].icon} ${STYLES[c.style].name}</span>`;
+  const stars = (rank) => "★".repeat(rank + 1) + `<span style="opacity:.25">${"★".repeat(5 - rank)}</span>`;
+  const stanceHTML = (p) => `<span class="stance">${STANCE[p.from].icon}➜${STANCE[p.to].icon}</span>`;
+  function rewardText(r) {
+    const out = [];
+    if (r.zen) out.push(`+${fmt(r.zen)} zen`);
+    if (r.flyers) out.push(`+${r.flyers} 📜`);
+    if (r.rareShards) out.push(`+${r.rareShards} rare shards`);
+    return out.join(" · ");
+  }
+  function grant(r) {
+    if (r.zen) state.zen += r.zen;
+    if (r.flyers) state.flyers += r.flyers;
+    if (r.rareShards) { const c = pick(CHARS.filter(c => RARITY[c.rarity].i >= 2)); addShards(c.id, r.rareShards); toast(`+${r.rareShards} ${c.name} shards`); }
+  }
+  function addShards(id, n) { state.shards[id] = (state.shards[id] || 0) + n; }
+
+  let toastT;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
+
+  // ---------- Studio economy ----------
+  function affects(shape, from, to) {
+    const dx = Math.abs(from % 4 - to % 4), dy = Math.abs(Math.floor(from / 4) - Math.floor(to / 4));
+    if (from === to) return false;
+    if (shape === "adj") return dx + dy === 1;
+    if (shape === "diag") return dx === 1 && dy === 1;
+    if (shape === "cross") return dx === 0 || dy === 0;
+    if (shape === "ring") return dx <= 1 && dy <= 1;
+    return false;
+  }
+  function neighbors4(i) { return [i - 4, i + 4, i % 4 ? i - 1 : -1, i % 4 < 3 ? i + 1 : -1].filter(j => j >= 0 && j < 16); }
+  function tileInfo(i) {
+    const t = state.grid[i]; const id = t.id; const c = C[id], o = state.owned[id];
+    let m = 1; const notes = [];
+    state.grid.forEach((p, j) => { if (p && p.t === "prop" && affects(PROPS[p.k].shape, j, i)) { m *= 1 + PROPS[p.k].mult; notes.push(`${PROPS[p.k].emoji} +${PROPS[p.k].mult * 100}%`); } });
+    let flag = "";
+    for (const j of neighbors4(i)) {
+      const n = state.grid[j]; if (!n || n.t !== "yogi") continue;
+      const b = bondOf(id, n.id);
+      if (b && b[2] === "bond") { m *= 1.3; notes.push(`💞 ${b[3]} +30%`); flag = "💞"; }
+      else if (b) { m *= 0.75; notes.push(`⚡ ${b[3]} −25%`); flag = flag || "⚡"; }
+      else if (C[n.id].style === c.style) { m *= 1.1; notes.push(`${STYLES[c.style].icon} same style +10%`); }
+    }
+    const base = c.s.vibes * 0.08 * powMult(o.lvl, o.rank, c);
+    return { base, mult:m, rate:base * m, notes, flag };
+  }
+  let RATE = 0;
+  function recalc() { RATE = 0; state.grid.forEach((t, i) => { if (t && t.t === "yogi") RATE += tileInfo(i).rate; }); }
+
+  // ---------- Daily ----------
+  function ensureDaily() {
+    const d = today();
+    if (state.daily && state.daily.date === d) return;
+    const prev = state.daily;
+    const r = mulberry32(Number(d.replace(/-/g, "")));
+    const keys = Object.keys(QUESTS).sort(() => r() - 0.5).slice(0, 3);
+    state.daily = { date:d, quests:keys.map(k => ({ k, p:0, done:false })), workshops:3,
+      loginDay: prev ? (prev.loginClaimed ? (prev.loginDay + 1) % 7 : prev.loginDay) : 0, loginClaimed: false };
+  }
+  function questEvent(k, n = 1) {
+    ensureDaily();
+    state.daily.quests.forEach(q => { if (q.k === k && !q.done) q.p = Math.min(QUESTS[k].target, q.p + n); });
+    updateHUD();
+  }
+  function dailyPending() {
+    ensureDaily();
+    return !state.daily.loginClaimed || state.daily.quests.some(q => !q.done && q.p >= QUESTS[q.k].target);
+  }
+
+  // ---------- Retreats ----------
+  function checkRetreats(silent) {
+    const back = [];
+    for (const id of Object.keys(state.retreats)) {
+      const r = state.retreats[id];
+      if (Date.now() < r.end) continue;
+      const o = state.owned[id]; let txt;
+      if (r.dest === "sedona") { const z = Math.round(150 * (1 + 0.25 * (o.lvl - 1))); state.zen += z; txt = `+${fmt(z)} zen`; }
+      else if (r.dest === "bali") { state.flyers += 2; addShards(id, 10); txt = "+2 📜, +10 shards"; }
+      else { state.flyers += 4; addShards(id, 20); const c = pick(CHARS.filter(c => RARITY[c.rarity].i >= 2)); addShards(c.id, 10);
+        txt = `+4 📜, +20 shards, +10 ${c.name} shards`; }
+      delete state.retreats[id];
+      back.push(`${C[id].emoji} ${C[id].name} is back from ${RETREATS.find(x => x.id === r.dest).name}: ${txt}`);
+    }
+    if (back.length && !silent) { toast(back[0]); render(); }
+    return back;
+  }
+
+  // ---------- Battle ----------
+  function flowLinks(ids) { return ids.map((id, i) => i > 0 && C[ids[i - 1]].pose.to === C[id].pose.from); }
+  function buildSide(list, side) {
+    const ids = list.map(u => u.id);
+    const links = flowLinks(ids);
+    const perfect = ids.length >= 3 && links.slice(1).every(Boolean);
+    return list.map((u, i) => {
+      const c = C[u.id]; const m = powMult(u.lvl, u.rank, c) * (side ? TUNE.scale : 1);
+      let atk = (c.s.str * 2.2 + c.s.flex * 0.8) * m;
+      let hp = (40 + c.s.zen * 6 + c.s.bal * 3) * m;
+      if (links[i]) atk *= 1.25;
+      if (perfect) hp *= 1.15;
+      for (const other of ids) { if (other === u.id) continue; const b = bondOf(u.id, other); if (b) atk *= b[2] === "bond" ? 1.1 : 0.9; }
+      hp = Math.round(hp);
+      return { id:u.id, side, idx:i, lvl:u.lvl, atk, maxhp:hp, hp, def:c.s.bal * 0.8 * m, spd:c.s.flex * m + (side ? 0 : 0.01) - i * 0.001,
+        charge:0, shield:0, buff:0, stunned:false, undying:!!c.undying, linked:links[i] };
+    });
+  }
+  function teamPower(list) { return Math.round(buildSide(list, 0).reduce((s, u) => s + u.maxhp * 0.25 + u.atk * 1.5, 0)); }
+  function myTeamList() { return state.team.filter(id => state.owned[id] && !onRetreat(id)).map(id => ({ id, lvl:state.owned[id].lvl, rank:state.owned[id].rank })); }
+  function rivalName(s) { return RIVALS[(s - 1) % RIVALS.length] + (s > RIVALS.length ? ` · League ${Math.floor((s - 1) / RIVALS.length) + 1}` : ""); }
+  function enemyTeam(s) {
+    const r = mulberry32(s * 7919 + 13);
+    const n = Math.min(5, 2 + Math.floor(s / 2));
+    const lvl = Math.max(1, Math.round(TUNE.lvlBase + (s - 1) * TUNE.lvlPer));
+    const maxR = s < 4 ? 0 : s < 7 ? 1 : s < 11 ? 2 : 3;
+    const pool = CHARS.filter(c => RARITY[c.rarity].i <= maxR).map(c => [r(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const extra = Math.min(2, Math.floor((s - 1) / 12));
+    return pool.slice(0, n).map(c => ({ id:c.id, lvl, rank:baseRank(c) + extra }));
+  }
+
+  function simulate(mine, foes, rnd = Math.random) {
+    const sides = [buildSide(mine, 0), buildSide(foes, 1)];
+    const ev = [];
+    const alive = (u) => u.hp > 0;
+    const snap = () => sides.map(s => s.map(u => ({ hp:u.hp, max:u.maxhp, sh:u.shield, ch:u.charge, st:u.stunned })));
+    const nm = (u) => (u.side ? "Rival " : "") + C[u.id].short;
+    const push = (actor, text, fx = []) => ev.push({ actor: actor ? [actor.side, actor.idx] : null, text, fx, snap:snap() });
+    const linksMine = sides[0].filter(u => u.linked).length;
+    push(null, linksMine ? `Pose-off begins! Your team has ${linksMine} flow link${linksMine > 1 ? "s" : ""}. 🔗` : "Pose-off begins! Breathe in…");
+
+    function hit(att, tgt, mul, fx, plain) {
+      let m = mul * (1 + att.buff), tag = "";
+      const sa = C[att.id].style, st = C[tgt.id].style;
+      if (!plain) {
+        if (sa === "chaos") m *= 0.7 + rnd() * 0.9;
+        else if (STYLES[sa].beats === st) { m *= 1.5; tag = " Style advantage!"; }
+        else if (STYLES[st].beats === sa) { m *= 0.75; tag = " Not very calming."; }
+      }
+      let d = Math.max(1, Math.round(att.atk * m * (0.9 + rnd() * 0.2) - tgt.def * 0.5));
+      const absorbed = Math.min(tgt.shield, d); tgt.shield -= absorbed; d -= absorbed;
+      tgt.hp -= d;
+      let extra = "";
+      if (tgt.hp <= 0 && tgt.undying) { tgt.hp = 1; tgt.undying = false; extra = ` ${nm(tgt)} is already dead. It doesn't take.`; fx.push({ s:tgt.side, i:tgt.idx, k:"info", v:"👻 undying" }); }
+      fx.push({ s:tgt.side, i:tgt.idx, k:"dmg", v:`-${d + absorbed}` });
+      if (tgt.hp <= 0) { tgt.hp = 0; extra += ` ${nm(tgt)} loses composure!`; }
+      return tag + extra;
+    }
+    const heal = (u, amt, fx) => { const a = Math.round(Math.min(u.maxhp - u.hp, amt)); u.hp += a; fx.push({ s:u.side, i:u.idx, k:"heal", v:`+${a}` }); };
+
+    function act(u) {
+      const foes = sides[1 - u.side].filter(alive), allies = sides[u.side].filter(alive);
+      if (!foes.length) return;
+      const fx = []; const c = C[u.id]; const front = foes[0];
+      if (u.stunned) { u.stunned = false; push(u, `${nm(u)} is distracted and skips a turn. 💫`, [{ s:u.side, i:u.idx, k:"info", v:"💫" }]); return; }
+      u.charge++;
+      if (u.charge < 3) { const t = hit(u, front, 1, fx); push(u, `${nm(u)} holds ${c.pose.name} at ${nm(front)}.${t}`, fx); return; }
+      u.charge = 0;
+      const sk = c.skill; let txt = `✨ ${nm(u)}: ${sk.name}!`;
+      switch (sk.kind) {
+        case "strike": txt += hit(u, front, sk.x, fx); break;
+        case "aoe": foes.forEach(f => { hit(u, f, sk.x, fx); if (f.hp <= 0) txt += ` ${nm(f)} loses composure!`; }); break;
+        case "heal1": { const t = allies.slice().sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp)[0]; heal(t, t.maxhp * sk.x, fx); txt += ` ${nm(t)} feels better.`; break; }
+        case "healall": allies.forEach(a => heal(a, a.maxhp * sk.x, fx)); break;
+        case "shield": allies.forEach(a => { const v = Math.round(a.maxhp * sk.x); a.shield += v; fx.push({ s:a.side, i:a.idx, k:"sh", v:`🛡${v}` }); }); break;
+        case "buff": allies.forEach(a => { a.buff = Math.min(1, a.buff + sk.x); fx.push({ s:a.side, i:a.idx, k:"info", v:"⬆ ATK" }); }); break;
+        case "stun": txt += hit(u, front, sk.x, fx); if (front.hp > 0) { front.stunned = true; fx.push({ s:front.side, i:front.idx, k:"info", v:"💫" }); } break;
+        case "stunall": { let n = 0; foes.forEach(f => { if (rnd() < sk.x) { f.stunned = true; n++; fx.push({ s:f.side, i:f.idx, k:"info", v:"💫 frozen" }); } }); txt += n ? ` ${n} rival${n > 1 ? "s" : ""} freeze in fear.` : " Nobody noticed."; break; }
+        case "multi": for (let k = 0; k < sk.n; k++) { const live = sides[1 - u.side].filter(alive); if (!live.length) break; txt += hit(u, pick2(live), sk.x, fx).replace(/ Style advantage!| Not very calming\./g, ""); } break;
+        case "flaky": if (rnd() < sk.y) { txt = `📱 ${nm(u)} starts to Go Live… but gets distracted by her likes.`; fx.push({ s:u.side, i:u.idx, k:"info", v:"📱 brb" }); } else txt += hit(u, front, sk.x, fx); break;
+        case "goat": { const t = pick2(foes); txt = `🐐 ${nm(u)}: Headbutt of Enlightenment on ${nm(t)}!` + hit(u, t, sk.x, fx); break; }
+        case "chaos": {
+          const roll = rnd();
+          if (roll < 0.15 && allies.length > 1) { const t = pick2(allies.filter(a => a !== u)); txt = `👶 ${nm(u)} bites a teammate (${nm(t)}). Why.` + hit(u, t, 0.5, fx, true); }
+          else if (roll < 0.45) { const t = pick2(foes); txt = `👶 ${nm(u)} throws a block at ${nm(t)}!` + hit(u, t, 2, fx); }
+          else if (roll < 0.7) { const t = pick2(foes); t.stunned = true; fx.push({ s:t.side, i:t.idx, k:"info", v:"💫" }); txt = `👶 ${nm(u)} screams. ${nm(t)} loses focus.`; }
+          else { allies.forEach(a => heal(a, a.maxhp * 0.2, fx)); txt = `👶 ${nm(u)} giggles. Everyone feels a bit better.`; }
+        }
+      }
+      push(u, txt, fx);
+    }
+    function pick2(a) { return a[Math.floor(rnd() * a.length)]; }
+
+    let round = 0;
+    const over = () => !sides[0].some(alive) || !sides[1].some(alive);
+    while (!over() && round < 30) {
+      round++;
+      const order = [...sides[0], ...sides[1]].filter(alive).sort((a, b) => b.spd - a.spd);
+      for (const u of order) { if (over()) break; if (alive(u)) act(u); }
+    }
+    let win;
+    if (!sides[1].some(alive)) win = true;
+    else if (!sides[0].some(alive)) win = false;
+    else {
+      const frac = (s) => s.reduce((a, u) => a + u.hp, 0) / s.reduce((a, u) => a + u.maxhp, 0);
+      win = frac(sides[0]) > frac(sides[1]);
+      push(null, `Time! The judges decide on composure… ${win ? "you win!" : "the rivals take it."}`);
+    }
+    return { ev, win, links:linksMine, perfect:sides[0].length >= 3 && sides[0].slice(1).every(u => u.linked) };
+  }
+
+  function stageReward(s, first) {
+    return { zen:Math.round(40 * Math.pow(1.45, s - 1)) * (first ? 3 : 1), flyers:first ? 2 : (Math.random() < 0.25 ? 1 : 0) };
+  }
+
+  // ---------- Actions ----------
+  function levelUp(id) {
+    const o = state.owned[id];
+    if (o.lvl >= lvlCap(o.rank)) return toast("At level cap. Certify to go higher.");
+    const cost = levelCost(id);
+    if (state.zen < cost) return toast("Not enough zen.");
+    state.zen -= cost; o.lvl++; questEvent("lvl5"); recalc(); render();
+  }
+  function certify(id) {
+    const o = state.owned[id]; if (o.rank >= 5) return;
+    const need = CERT_SHARDS[o.rank], z = certZen(o.rank);
+    if ((state.shards[id] || 0) < need) return toast(`Need ${need} shards.`);
+    if (state.zen < z) return toast(`Need ${fmt(z)} zen.`);
+    state.shards[id] -= need; state.zen -= z; o.rank++;
+    toast(`${C[id].name} is now certified ${RANKS[o.rank]}! 🎓`); recalc(); render();
+  }
+  function unlockWithShards(id) {
+    const need = RARITY[C[id].rarity].unlock;
+    if ((state.shards[id] || 0) < need) return;
+    state.shards[id] -= need; state.owned[id] = { lvl:1, rank:baseRank(C[id]) };
+    toast(`${C[id].emoji} ${C[id].name} joins your studio!`); render();
+  }
+  function rollRarity() {
+    if (state.pity >= 9) return Math.random() < 0.8 ? "epic" : "legendary";
+    let r = Math.random() * 100;
+    for (const k of Object.keys(RARITY)) { r -= RARITY[k].w; if (r < 0) return k; }
+    return "common";
+  }
+  function recruit(n, withZen) {
+    if (withZen) { if (state.zen < 400) return toast("Need 400 zen."); state.zen -= 400; }
+    else { if (state.flyers < n) return toast(`Need ${n} 📜 flyers.`); state.flyers -= n; }
+    const got = [];
+    for (let i = 0; i < n; i++) {
+      const rar = rollRarity();
+      state.pity = RARITY[rar].i >= 2 ? 0 : state.pity + 1;
+      const c = pick(CHARS.filter(c => c.rarity === rar));
+      if (state.owned[c.id]) { addShards(c.id, RARITY[rar].dupe); got.push({ c, dupe:RARITY[rar].dupe }); }
+      else { state.owned[c.id] = { lvl:1, rank:baseRank(c) }; got.push({ c, isNew:true }); }
+    }
+    state.pulls += n; questEvent("recruit", n);
+    openModal("reveal", got); render();
+  }
+  function sendRetreat(id, dest) {
+    const r = RETREATS.find(x => x.id === dest);
+    state.retreats[id] = { dest, end:Date.now() + r.mins * 60000 };
+    state.grid = state.grid.map(t => t && t.t === "yogi" && t.id === id ? null : t);
+    state.team = state.team.filter(x => x !== id);
+    questEvent("retreat"); recalc(); toast(`${C[id].name} left for ${r.name} ${r.emoji}`); render();
+  }
+
+  function tapTile(i) {
+    const t = state.grid[i], sel = ui.sel;
+    if (sel && sel.t === "yogi") {
+      if (t && t.t === "prop") return toast("That tile has a prop.");
+      if (!t && placedCount() >= state.slots) return toast(`All ${state.slots} instructor slots are full. Buy another slot.`);
+      state.grid[i] = { t:"yogi", id:sel.id }; ui.sel = null;
+    } else if (sel && sel.t === "prop") {
+      if (t) return toast("Pick an empty tile.");
+      if (ui.aim !== i) { ui.aim = i; return render(); }
+      const cost = propCost(sel.k);
+      if (state.zen < cost) return toast("Not enough zen.");
+      state.zen -= cost; state.propsBought[sel.k] = (state.propsBought[sel.k] || 0) + 1;
+      state.grid[i] = { t:"prop", k:sel.k }; ui.sel = null; ui.aim = null; questEvent("prop");
+    } else if (sel && sel.t === "tile") {
+      if (sel.i === i) ui.sel = null;
+      else { const a = state.grid[sel.i]; state.grid[sel.i] = state.grid[i]; state.grid[i] = a; ui.sel = null; }
+    } else if (t) ui.sel = { t:"tile", i };
+    recalc(); render();
+  }
+
+  // ---------- Render ----------
+  function render() {
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.arg === ui.tab));
+    const v = $("view");
+    const top = v.scrollTop;
+    v.innerHTML = ({ studio:renderStudio, roster:renderRoster, recruit:renderRecruit, poseoff:renderPoseOff })[ui.tab]();
+    v.scrollTop = top;
+    if (ui.modal) renderModal();
+    updateHUD();
+  }
+  function updateHUD() {
+    $("zen").textContent = fmt(state.zen) + " zen";
+    $("rate").textContent = `+${fmt(RATE)} zen/s`;
+    $("flyers").textContent = state.flyers;
+    $("daily-dot").classList.toggle("on", dailyPending());
+  }
+
+  function renderStudio() {
+    const sel = ui.sel;
+    let aff = new Set();
+    if (sel && sel.t === "prop" && ui.aim != null) for (let j = 0; j < 16; j++) if (affects(PROPS[sel.k].shape, ui.aim, j)) aff.add(j);
+    if (sel && sel.t === "tile" && state.grid[sel.i] && state.grid[sel.i].t === "prop") for (let j = 0; j < 16; j++) if (affects(PROPS[state.grid[sel.i].k].shape, sel.i, j)) aff.add(j);
+    const tiles = state.grid.map((t, i) => {
+      const cls = ["tile"]; if (aff.has(i)) cls.push("aff"); if (sel && sel.t === "tile" && sel.i === i) cls.push("sel"); if (ui.aim === i) cls.push("aim");
+      if (!t) return `<button class="${cls.join(" ")}" data-act="tile" data-arg="${i}" data-i="${i}">${ui.aim === i ? PROPS[sel.k].emoji : ""}</button>`;
+      if (t.t === "prop") return `<button class="${cls.join(" ")}" data-act="tile" data-arg="${i}" data-i="${i}">${PROPS[t.k].emoji}</button>`;
+      const c = C[t.id], inf = tileInfo(i); cls.push("yogi");
+      return `<button class="${cls.join(" ")}" style="--sc:${STYLES[c.style].color};--rc:${RARITY[c.rarity].color}" data-act="tile" data-arg="${i}" data-i="${i}">
+        ${c.emoji}${inf.flag ? `<span class="tb">${inf.flag}</span>` : ""}<span class="tm">${fmt(inf.rate)}/s${inf.mult !== 1 ? ` ×${inf.mult.toFixed(2)}` : ""}</span></button>`;
+    }).join("");
+
+    let info = "";
+    if (sel && sel.t === "tile") {
+      const t = state.grid[sel.i];
+      if (t.t === "yogi") {
+        const c = C[t.id], inf = tileInfo(sel.i);
+        info = `<div class="panel info"><div class="row">${porHTML(c)}<div class="grow"><b>${c.name}</b><div class="muted">${fmt(inf.base)}/s base × ${inf.mult.toFixed(2)} = <b>${fmt(inf.rate)} zen/s</b></div>
+          <div class="muted">${inf.notes.join(" · ") || "No buffs yet. Put props or friends nearby."}</div></div></div>
+          <div class="row" style="margin-top:8px"><span class="muted grow">Tap another tile to move or swap.</span><button class="btn sm ghost" data-act="open" data-arg="${t.id}">Profile</button><button class="btn sm alt" data-act="unplace">Off the floor</button></div></div>`;
+      } else {
+        const P = PROPS[t.k];
+        info = `<div class="panel info"><div class="row"><span style="font-size:2rem">${P.emoji}</span><div class="grow"><b>${P.name}</b><div class="muted">${P.desc}</div></div>
+          <button class="btn sm alt" data-act="sell">Sell (${fmt(Math.round(propCost(t.k) / 1.6 / 2))})</button></div><div class="muted" style="margin-top:6px">Tap another tile to move it.</div></div>`;
+      }
+    } else if (sel && sel.t === "prop") {
+      const P = PROPS[sel.k];
+      info = `<div class="panel info"><b>${P.emoji} ${P.name}</b> · ${fmt(propCost(sel.k))} zen<div class="muted">${P.desc} ${ui.aim == null ? "Tap an empty tile to preview its range." : "Tap the same tile again to buy and place it."}</div></div>`;
+    } else if (sel && sel.t === "yogi") {
+      info = `<div class="panel info muted">Tap a tile to put <b>${C[sel.id].name}</b> on the floor. Friends next to each other earn more (💞); rivals earn less (⚡).</div>`;
+    }
+
+    const bench = Object.keys(state.owned).filter(id => !inStudio(id) && !onRetreat(id));
+    const benchHTML = bench.length ? bench.map(id => { const c = C[id], o = state.owned[id];
+      return `<button class="chip ${sel && sel.t === "yogi" && sel.id === id ? "on" : ""}" data-act="selYogi" data-arg="${id}">${porHTML(c)}<span><b>${c.short}</b><small>Lv ${o.lvl} · ${fmt(c.s.vibes * 0.08 * powMult(o.lvl, o.rank, c))}/s</small></span></button>`; }).join("")
+      : `<span class="muted">Everyone's teaching. Recruit more yogis!</span>`;
+    const propsHTML = Object.keys(PROPS).map(k => `<button class="chip ${sel && sel.t === "prop" && sel.k === k ? "on" : ""}" data-act="selProp" data-arg="${k}"><span class="pe">${PROPS[k].emoji}</span><span><b>${PROPS[k].name}</b><small>${fmt(propCost(k))} zen</small></span></button>`).join("");
+
+    return `<div class="row" style="margin-bottom:8px"><div class="grow"><h2 style="margin:0">Your Studio</h2><div class="muted">${placedCount()}/${state.slots} instructors teaching · +${fmt(RATE)} zen/s</div></div>
+      ${state.slots < 8 ? `<button class="btn sm gold" data-act="buySlot" ${state.zen < slotCost() ? "disabled" : ""}>+1 slot · ${fmt(slotCost())}</button>` : ""}</div>
+      <div class="grid" id="sgrid">${tiles}</div>${info}
+      <h3>Off duty</h3><div class="tray">${benchHTML}</div>
+      <h3>Props</h3><div class="tray">${propsHTML}</div>
+      <p class="muted">Instructors earn zen even while you're away (up to 12h). Same-style neighbors +10%, friends +30%, rivals −25%. Props multiply.</p>`;
+  }
+
+  function renderRoster() {
+    const ownedN = Object.keys(state.owned).length;
+    const list = CHARS.slice().sort((a, b) => (!!state.owned[b.id] - !!state.owned[a.id]) || (RARITY[b.rarity].i - RARITY[a.rarity].i));
+    const cards = list.map(c => {
+      const o = state.owned[c.id], sh = state.shards[c.id] || 0;
+      if (!o) {
+        const need = RARITY[c.rarity].unlock;
+        return `<button class="card" style="--rc:${RARITY[c.rarity].color}" data-act="open" data-arg="${c.id}">${porHTML(c, "", true)}<b>???</b>
+          <small>${sh}/${need} shards</small><div class="bar"><i style="width:${Math.min(100, sh / need * 100)}%;background:${sh >= need ? "var(--gold)" : ""}"></i></div></button>`;
+      }
+      const canUp = o.lvl < lvlCap(o.rank) && state.zen >= levelCost(c.id);
+      const canCert = o.rank < 5 && sh >= CERT_SHARDS[o.rank];
+      const tags = (inStudio(c.id) ? "🏠" : "") + (state.team.includes(c.id) ? "🏆" : "") + (onRetreat(c.id) ? "🧳" : "");
+      return `<button class="card" style="--rc:${RARITY[c.rarity].color}" data-act="open" data-arg="${c.id}">${canCert ? `<span class="up">🎓</span>` : canUp ? `<span class="up">▲</span>` : ""}<span class="tags">${tags}</span>
+        ${porHTML(c)}<b>${c.name}</b><small>Lv ${o.lvl} · ${STYLES[c.style].icon}</small><span class="stars">${stars(o.rank)}</span></button>`;
+    }).join("");
+    return `<h2>Roster <span class="muted">· ${ownedN}/${CHARS.length} collected</span></h2>
+      <p class="muted" style="margin-top:-4px">Tap a yogi to train, certify or send on retreat. Win Pose-Offs to collect shards of rival yogis and recruit them.</p>
+      <div class="cards">${cards}</div>`;
+  }
+
+  function renderRecruit() {
+    return `<div class="banner"><span class="emo">📜</span><h2>Open House</h2><div style="max-width:78%;font-weight:600;font-size:.9rem">Hang flyers around the neighborhood. Someone will show up. Probably.</div></div>
+      <div class="panel" style="margin-top:10px">
+        <div class="row"><button class="btn grow" data-act="recruit" data-arg="1" ${state.flyers < 1 ? "disabled" : ""}>Recruit ×1 · 1 📜</button>
+        <button class="btn alt grow" data-act="recruit" data-arg="10" ${state.flyers < 10 ? "disabled" : ""}>Recruit ×10 · 10 📜</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost grow" data-act="recruit" data-arg="z" ${state.zen < 400 ? "disabled" : ""}>Recruit ×1 · 400 zen</button></div>
+        <p class="muted" style="text-align:center;margin:10px 0 0">Guaranteed <b>Epic or better</b> within <b>${10 - state.pity}</b> recruit${10 - state.pity > 1 ? "s" : ""}.</p>
+      </div>
+      <div class="panel"><b>Who shows up</b>
+        ${Object.keys(RARITY).map(k => `<div class="kv"><span class="rar" style="--rc:${RARITY[k].color}">${RARITY[k].name}</span><span>${RARITY[k].w}% · starts at ${RANKS[RARITY[k].i]}</span></div>`).join("")}
+        <p class="muted">Already have them? You get shards to certify them instead. Earn 📜 from Pose-Offs, retreats and the daily schedule.</p></div>`;
+  }
+
+  function renderPoseOff() {
+    const team = state.team;
+    const links = flowLinks(team);
+    const slots = [];
+    for (let i = 0; i < 5; i++) {
+      if (i > 0) slots.push(`<div class="link ${links[i] ? "on" : ""}">🔗</div>`);
+      const id = team[i];
+      if (!id) { slots.push(`<button class="slot empty" data-act="slot" data-arg="${i}">empty</button>`); continue; }
+      const c = C[id], o = state.owned[id];
+      slots.push(`<button class="slot ${ui.teamSel === i ? "on" : ""}" data-act="slot" data-arg="${i}">${porHTML(c)}<b>${c.short}</b><small style="font-size:.6rem;font-weight:700">Lv ${o.lvl}</small><span class="st">${STANCE[c.pose.from].icon}➜${STANCE[c.pose.to].icon}</span></button>`);
+    }
+    const nLinks = links.filter(Boolean).length, perfect = team.length >= 3 && nLinks === team.length - 1;
+    const bench = Object.keys(state.owned).filter(id => !team.includes(id) && !onRetreat(id));
+    const myPow = teamPower(myTeamList());
+    const stages = [];
+    for (let s = Math.max(1, state.stage - 3); s <= state.stage + 1; s++) {
+      const foes = enemyTeam(s), p = teamPower(foes), locked = s > state.stage, done = s < state.stage;
+      stages.push(`<div class="panel stage ${locked ? "locked" : ""} ${done ? "done" : ""}"><div class="num">${s}</div><div class="grow"><b>${rivalName(s)}</b>
+        <div class="foes">${foes.map(f => C[f.id].emoji).join(" ")} <span class="muted">Lv ${foes[0].lvl}</span></div>
+        <div class="muted">Power <b style="color:${p > myPow * 1.15 ? "var(--danger)" : p < myPow * 0.85 ? "var(--ok)" : "var(--ink)"}">${fmt(p)}</b> · ${done ? "Replay: " + fmt(stageReward(s, false).zen) + " zen" : "First clear: " + fmt(stageReward(s, true).zen) + " zen + 2 📜"}</div></div>
+        ${locked ? "🔒" : `<button class="btn ${done ? "ghost" : "alt"}" data-act="fight" data-arg="${s}" ${team.length ? "" : "disabled"}>${done ? "Replay" : "Fight"}</button>`}</div>`);
+    }
+    return `<h2>Pose-Off League</h2>
+      <div class="panel"><div class="row" style="margin-bottom:8px"><b class="grow">Your class</b><span class="muted">Power <b>${fmt(myPow)}</b></span></div>
+        <div class="team">${slots.join("")}</div>
+        <p class="muted" style="margin:8px 0 0">🔗 <b>${nLinks}/${Math.max(0, team.length - 1)} flow links</b>${perfect ? " · <b style='color:var(--ok)'>Perfect Flow! +15% composure</b>" : ""}. A yogi whose pose starts where the previous one ends (🧍🧎🛌) hits 25% harder. The front yogi takes the hits.</p>
+        <p class="muted" style="margin:4px 0 0">${ui.teamSel != null ? "Tap another slot to swap, the same slot to bench, or a yogi below to replace." : "Tap a slot to reorder. Tap a yogi below to add."}</p>
+        <div class="tray" style="margin-top:6px">${bench.map(id => { const c = C[id], o = state.owned[id];
+          return `<button class="chip" data-act="bench" data-arg="${id}">${porHTML(c)}<span><b>${c.short} · ${o.lvl}</b><small>${STYLES[c.style].icon} ${STANCE[c.pose.from].icon}➜${STANCE[c.pose.to].icon}</small></span></button>`; }).join("") || `<span class="muted">No one on the bench.</span>`}</div>
+      </div>
+      <p class="muted">🔥 Power beats 🌊 Flow beats 🌿 Restore beats 🔥 Power. 🌀 Chaos is… chaos.</p>
+      ${stages.reverse().join("")}`;
+  }
+
+  // ---------- Modals ----------
+  function openModal(kind, data) { ui.modal = { kind, data }; $("modal").classList.remove("hidden"); renderModal(); }
+  function closeModal() { ui.modal = null; $("modal").classList.add("hidden"); render(); }
+  function renderModal() {
+    const m = ui.modal; if (!m) return;
+    const sh = $("sheet"); const top = sh.scrollTop;
+    let h = `<button class="close-x" data-act="closeModal">✕</button>`;
+    if (m.kind === "detail") h += detailHTML(m.data);
+    else if (m.kind === "reveal") h += `<h2>Open House results</h2><div class="reveal">${m.data.map((g, i) => `<div class="card" style="--rc:${RARITY[g.c.rarity].color};animation-delay:${i * 0.08}s">${porHTML(g.c)}<b>${g.c.name}</b><span class="rar" style="--rc:${RARITY[g.c.rarity].color}">${RARITY[g.c.rarity].name}</span>${g.isNew ? `<span class="new">NEW!</span>` : `<small>+${g.dupe} shards</small>`}</div>`).join("")}</div><button class="btn" style="width:100%" data-act="closeModal">Namaste</button>`;
+    else if (m.kind === "daily") h += dailyHTML();
+    else if (m.kind === "stash") h += m.data;
+    sh.innerHTML = h; sh.scrollTop = top;
+  }
+  function detailHTML(id) {
+    const c = C[id], o = state.owned[id], sh = state.shards[id] || 0;
+    const bonds = BONDS.filter(b => b[0] === id || b[1] === id).map(b => { const other = C[b[0] === id ? b[1] : b[0]];
+      return `<div class="kv"><span>${b[2] === "bond" ? "💞" : "⚡"} ${b[3]}</span><span>${state.owned[other.id] ? other.emoji + " " + other.short : "???"}</span></div>`; }).join("");
+    const head = `<div class="row" style="align-items:flex-start;padding-right:36px">${porHTML(c, "lg", !o)}<div class="grow"><h2 style="margin:0">${o ? c.name : "???"}</h2>
+      <div class="muted" style="font-style:italic">${o ? `“${c.nick}”` : "Win Pose-Offs against them to collect shards."}</div>
+      <div class="row" style="margin-top:6px;gap:6px">${styleTag(c)}<span class="rar" style="--rc:${RARITY[c.rarity].color}">${RARITY[c.rarity].name}</span></div></div></div>`;
+    if (!o) {
+      const need = RARITY[c.rarity].unlock;
+      return head + `<div class="panel" style="margin-top:12px"><div class="kv"><span>Shards</span><b>${sh}/${need}</b></div><div class="bar" style="margin:6px 0 10px"><i style="width:${Math.min(100, sh / need * 100)}%"></i></div>
+        <button class="btn gold" style="width:100%" data-act="unlock" data-arg="${id}" ${sh < need ? "disabled" : ""}>Recruit with shards</button></div>`;
+    }
+    const m = powMult(o.lvl, o.rank, c), u = buildSide([{ id, lvl:o.lvl, rank:o.rank }], 0)[0];
+    const statRows = ["flex","bal","str","zen","vibes"].map(k => { const v = c.s[k] * m;
+      return `<div class="statrow"><span>${{flex:"Flex",bal:"Balance",str:"Strength",zen:"Zen",vibes:"Vibes"}[k]}</span><div class="bar"><i style="width:${Math.min(100, v / 30 * 100)}%"></i></div><span>${v.toFixed(0)}</span></div>`; }).join("");
+    const cap = lvlCap(o.rank), atCap = o.lvl >= cap;
+    const ret = state.retreats[id];
+    ensureDaily();
+    return head + `
+      <div class="panel" style="margin-top:12px"><div class="row"><b class="grow">Lv ${o.lvl}/${cap} · ${RANKS[o.rank]}</b><span class="stars">${stars(o.rank)}</span></div>
+        <div class="row" style="margin-top:8px"><button class="btn grow" data-act="lvl" data-arg="${id}" ${atCap || state.zen < levelCost(id) ? "disabled" : ""}>${atCap ? "Level cap" : `Level up · ${fmt(levelCost(id))} zen`}</button></div>
+        ${o.rank < 5 ? `<div class="kv" style="margin-top:8px"><span>Certify to ${RANKS[o.rank + 1]}</span><span>${sh}/${CERT_SHARDS[o.rank]} shards · ${fmt(certZen(o.rank))} zen</span></div>
+        <button class="btn gold" style="width:100%;margin-top:6px" data-act="cert" data-arg="${id}" ${sh < CERT_SHARDS[o.rank] || state.zen < certZen(o.rank) ? "disabled" : ""}>🎓 Certify (+35% power, +10 level cap)</button>` : `<p class="muted">Fully Enlightened. Nothing left to learn. Allegedly.</p>`}
+      </div>
+      <div class="panel"><b>Signature pose:</b> ${c.pose.name} ${stanceHTML(c.pose)}
+        <div class="muted" style="margin-top:4px">Starts ${STANCE[c.pose.from].name.toLowerCase()}, ends ${STANCE[c.pose.to].name.toLowerCase()}. Chain with a yogi whose pose starts ${STANCE[c.pose.to].name.toLowerCase()} for a flow link.</div>
+        <div style="margin-top:8px"><b>✨ ${c.skill.name}</b> <span class="muted">(every 3rd turn)</span><div class="muted">${c.skill.desc}</div></div></div>
+      <div class="panel">${statRows}<div class="kv" style="margin-top:6px"><span>Composure (HP) / Attack</span><b>${u.maxhp} / ${u.atk.toFixed(0)}</b></div>
+        <div class="kv"><span>Studio income</span><b>${fmt(c.s.vibes * 0.08 * m)} zen/s base</b></div></div>
+      ${bonds ? `<div class="panel"><b>Relationships</b>${bonds}<div class="muted" style="margin-top:4px">💞 friends: +30% studio income side by side, +10% attack on the same team. ⚡ rivals: the opposite.</div></div>` : ""}
+      <div class="panel"><b>🌬️ Breath Workshop</b> <span class="muted">· ${state.daily.workshops}/3 left today</span>
+        <div class="muted">Tap in rhythm with the breath. Good timing earns up to 3 free levels.</div>
+        <div class="row" style="margin-top:8px"><button class="btn grow" data-act="breath" data-arg="${id}" ${state.daily.workshops < 1 || atCap ? "disabled" : ""}>Start</button>
+        ${state.workshopBest >= 0.8 ? `<button class="btn ghost grow" data-act="sweep" data-arg="${id}" ${state.daily.workshops < 1 || atCap ? "disabled" : ""}>Auto-sweep (${Math.round(state.workshopBest * 100)}%)</button>` : ""}</div></div>
+      <div class="panel"><b>🧳 Retreats</b>${ret ? `<p class="muted">On ${RETREATS.find(r => r.id === ret.dest).name} ${RETREATS.find(r => r.id === ret.dest).emoji}, back in <b>${fmtTime((ret.end - Date.now()) / 1000)}</b>.</p>`
+        : `<div class="muted">Away yogis can't teach or compete.</div>` + RETREATS.map(r => `<div class="row" style="margin-top:6px"><span style="font-size:1.4rem">${r.emoji}</span><div class="grow"><b style="font-size:.85rem">${r.name}</b><div class="muted">${r.mins} min · ${r.desc}</div></div><button class="btn sm ghost" data-act="retreat" data-arg="${id}:${r.id}">Send</button></div>`).join("")}</div>
+      <div class="panel muted" style="font-style:italic">“${c.quips[0]}”</div>`;
+  }
+  function dailyHTML() {
+    ensureDaily(); const d = state.daily;
+    const cal = LOGIN.map((r, i) => { const done = i < d.loginDay || (i === d.loginDay && d.loginClaimed), now = i === d.loginDay && !d.loginClaimed;
+      return `<div class="${done ? "done" : ""} ${now ? "now" : ""}"><i>${r.flyers ? "📜" : r.zen ? "☯️" : "💎"}</i>${r.flyers ? "×" + r.flyers : r.zen ? fmt(r.zen) : r.rareShards}</div>`; }).join("");
+    const qs = d.quests.map((q, i) => { const Q = QUESTS[q.k], ready = q.p >= Q.target;
+      return `<div class="quest"><div class="grow"><b style="font-size:.88rem">${Q.text}</b><div class="bar" style="margin:4px 0"><i style="width:${q.p / Q.target * 100}%"></i></div><div class="muted">${q.p}/${Q.target} · ${rewardText(Q.reward)}</div></div>
+        ${q.done ? "✅" : `<button class="btn sm ${ready ? "gold" : "ghost"}" data-act="claimQuest" data-arg="${i}" ${ready ? "" : "disabled"}>Claim</button>`}</div>`; }).join("");
+    return `<h2>📅 Daily Schedule</h2>
+      <div class="panel"><div class="row" style="margin-bottom:8px"><b class="grow">Check-in · day ${d.loginDay + 1} of 7</b>
+        <button class="btn sm gold" data-act="claimLogin" ${d.loginClaimed ? "disabled" : ""}>${d.loginClaimed ? "Claimed" : "Claim " + rewardText(LOGIN[d.loginDay])}</button></div>
+        <div class="cal">${cal}</div><p class="muted" style="margin:8px 0 0">Missing a day never resets your progress. Rest days are part of the practice.</p></div>
+      <div class="panel"><b>Today's classes</b>${qs}</div>
+      <div class="panel muted">🌬️ Breath Workshops left today: <b>${d.workshops}/3</b>. Start one from any yogi's profile.</div>
+      <button class="btn ghost sm" data-act="reset" style="opacity:.6">Reset save (prototype)</button>`;
+  }
+
+  // ---------- Battle overlay ----------
+  function startBattle(s) {
+    const mine = myTeamList(); if (!mine.length) return toast("Add yogis to your class first.");
+    const foes = enemyTeam(s);
+    const res = simulate(mine, foes);
+    ui.battle = { s, mine, foes, res, i:0, speed:1, timer:null, done:false };
+    const ov = $("overlay"); ov.classList.remove("hidden");
+    ov.innerHTML = `<div class="bhead">Stage ${s} · vs ${rivalName(s)}<small>Pose-Off</small></div>
+      <div class="side foe" id="b-foe" style="margin-top:10px"></div><div class="blog" id="b-log"></div><div class="side" id="b-me"></div>
+      <div class="row" style="justify-content:center;margin-top:14px" id="b-ctl"><button class="btn ghost" data-act="bSpeed">⏩ 1×</button><button class="btn ghost" data-act="bSkip">Skip ⏭</button></div>`;
+    const card = (u, side) => `<div class="unit" data-s="${side}" data-i="${u.i}">${porHTML(C[u.id])}<b>${C[u.id].short}</b><div class="hp"><i></i><s></s></div><div class="pips"></div></div>`;
+    $("b-foe").innerHTML = foes.map((u, i) => card({ ...u, i }, 1)).join("");
+    $("b-me").innerHTML = mine.map((u, i) => card({ ...u, i }, 0)).join("");
+    drawSnap(res.ev[0]); $("b-log").textContent = res.ev[0].text;
+    stepBattle();
+  }
+  function drawSnap(e) {
+    e.snap.forEach((side, s) => side.forEach((u, i) => {
+      const el = document.querySelector(`.unit[data-s="${s}"][data-i="${i}"]`); if (!el) return;
+      el.querySelector(".hp > i").style.width = (u.hp / u.max * 100) + "%";
+      el.querySelector(".hp > s").style.width = Math.min(100, u.sh / u.max * 100) + "%";
+      el.querySelector(".pips").textContent = "●".repeat(u.ch) + "○".repeat(Math.max(0, 2 - u.ch));
+      el.classList.toggle("ko", u.hp <= 0);
+      let st = el.querySelector(".stun"); if (u.st && !st) el.insertAdjacentHTML("beforeend", `<span class="stun">💫</span>`); else if (!u.st && st) st.remove();
+      el.classList.toggle("act", !!(e.actor && e.actor[0] === s && e.actor[1] === i));
+    }));
+  }
+  function stepBattle() {
+    const b = ui.battle; if (!b) return;
+    b.i++;
+    if (b.i >= b.res.ev.length) return finishBattle();
+    const e = b.res.ev[b.i];
+    drawSnap(e); $("b-log").textContent = e.text;
+    e.fx.forEach((f, k) => { const el = document.querySelector(`.unit[data-s="${f.s}"][data-i="${f.i}"]`); if (!el) return;
+      const p = document.createElement("span"); p.className = "pop " + f.k; p.textContent = f.v; p.style.animationDelay = (k * 0.06) + "s"; el.appendChild(p); setTimeout(() => p.remove(), 1100); });
+    b.timer = setTimeout(stepBattle, 900 / b.speed);
+  }
+  function finishBattle() {
+    const b = ui.battle; if (!b || b.done) return; b.done = true; clearTimeout(b.timer);
+    const last = b.res.ev[b.res.ev.length - 1]; drawSnap(last);
+    let html;
+    if (b.res.win) {
+      const first = b.s === state.stage;
+      const r = stageReward(b.s, first); grant(r);
+      const foe = pick(b.foes); const n = first ? 10 : 5; addShards(foe.id, n);
+      if (first) state.stage++;
+      state.wins++; questEvent("win2");
+      if (b.res.links >= 2) questEvent("flow2");
+      if (b.mine.some(u => C[u.id].style === "restore")) questEvent("style");
+      html = `<div class="result"><div class="big">🏆 Victory!</div><div class="muted">${rivalName(b.s)} has been out-stretched.</div>
+        <p><b>${rewardText(r)}</b><br>+${n} ${state.owned[foe.id] ? C[foe.id].name : "??? " + C[foe.id].emoji} shards</p>
+        ${b.res.perfect ? "<p class='muted'>Perfect Flow bonus was active ✨</p>" : ""}</div>`;
+    } else {
+      html = `<div class="result"><div class="big">😮‍💨 Defeat</div><div class="muted">Your class lost composure. Try leveling up, using style advantage (🔥 &gt; 🌊 &gt; 🌿 &gt; 🔥), or linking poses for flow bonuses.</div></div>`;
+    }
+    $("b-log").innerHTML = html;
+    $("b-ctl").innerHTML = `<button class="btn" data-act="bDone" style="min-width:160px">Continue</button>`;
+    recalc(); updateHUD();
+  }
+
+  // ---------- Breath minigame ----------
+  const BREATH_T = 3200, BREATH_N = 6;
+  function startBreath(id) {
+    ensureDaily(); if (state.daily.workshops < 1) return;
+    state.daily.workshops--;
+    closeModal();
+    ui.breath = { id, t0:performance.now() + 900, taps:[], expect:"in", last:-1e9, done:false };
+    const ov = $("overlay"); ov.classList.remove("hidden");
+    ov.innerHTML = `<div class="bhead">🌬️ Breath Workshop · ${C[id].name}<small>Tap anywhere at the top of each inhale and the bottom of each exhale</small></div>
+      <div class="bprompt" id="br-p" style="margin-top:12px">Get ready…</div>
+      <div class="breath-wrap" id="br-wrap"><div class="bring" style="width:268px;height:268px"></div><div class="bring" style="width:100px;height:100px"></div><div class="bcircle" id="br-c">${C[id].emoji}</div></div>
+      <div class="muted" style="text-align:center" id="br-s">0/${BREATH_N}</div>`;
+    requestAnimationFrame(breathFrame);
+  }
+  function breathPhase(now) { const b = ui.breath; return (((now - b.t0) / BREATH_T) % 1 + 1) % 1; }
+  function breathFrame(now) {
+    const b = ui.breath; if (!b || b.done) return;
+    const el = $("br-c"); if (!el) return;
+    if (now < b.t0) { requestAnimationFrame(breathFrame); return; }
+    const p = breathPhase(now), s = 0.35 + 0.65 * (0.5 - 0.5 * Math.cos(2 * Math.PI * p));
+    el.style.transform = `scale(${s})`;
+    $("br-p").textContent = b.expect === "in" ? "Inhale… tap at the TOP ⬆" : "Exhale… tap at the BOTTOM ⬇";
+    requestAnimationFrame(breathFrame);
+  }
+  function breathTap() {
+    const b = ui.breath; if (!b || b.done) return;
+    const now = performance.now(); if (now < b.t0 || now - b.last < BREATH_T * 0.3) return;
+    b.last = now;
+    const p = breathPhase(now), target = b.expect === "in" ? 0.5 : 0;
+    let d = Math.abs(p - target); d = Math.min(d, 1 - d);
+    const score = d < 0.06 ? 1 : d < 0.14 ? 0.6 : 0;
+    b.taps.push(score); b.expect = b.expect === "in" ? "out" : "in";
+    const g = document.createElement("div"); g.className = "grade"; g.textContent = score === 1 ? "Perfect ✨" : score ? "Good" : "Miss";
+    g.style.color = score === 1 ? "var(--gold)" : score ? "var(--ok)" : "var(--danger)"; $("br-wrap").appendChild(g); setTimeout(() => g.remove(), 1000);
+    $("br-s").textContent = `${b.taps.length}/${BREATH_N}`;
+    if (b.taps.length >= BREATH_N) setTimeout(() => endBreath(b.taps.reduce((a, x) => a + x, 0) / BREATH_N), 600);
+  }
+  function workshopReward(id, pct) {
+    const o = state.owned[id]; const want = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
+    const got = Math.min(want, lvlCap(o.rank) - o.lvl); o.lvl += got;
+    questEvent("breath"); recalc();
+    return got;
+  }
+  function endBreath(pct) {
+    const b = ui.breath; b.done = true;
+    state.workshopBest = Math.max(state.workshopBest, pct);
+    const got = workshopReward(b.id, pct);
+    $("br-p").textContent = pct >= 0.9 ? "Transcendent." : pct >= 0.6 ? "Nicely centered." : "Breathing is hard, honestly.";
+    $("br-s").innerHTML = `<div class="result"><div class="big">${Math.round(pct * 100)}%</div><p><b>${C[b.id].name} gained ${got} level${got === 1 ? "" : "s"}!</b></p>
+      ${pct >= 0.8 ? "<p class='muted'>80%+ unlocks Auto-sweep for future workshops.</p>" : ""}<button class="btn" data-act="breathDone" style="min-width:160px">Namaste</button></div>`;
+    save();
+  }
+
+  // ---------- Offline ----------
+  function applyElapsed(sec, showStash) {
+    const s = Math.min(sec, OFFLINE_CAP_S);
+    const earned = RATE * s; state.zen += earned;
+    const back = checkRetreats(true);
+    if (!showStash || (sec < 60 && !back.length)) return;
+    const yogis = state.grid.filter(t => t && t.t === "yogi").map(t => C[t.id]);
+    const lines = yogis.flatMap(c => c.quips).sort(() => Math.random() - 0.5).slice(0, 3);
+    openModal("stash", `<h2>🛌 Savasana Stash</h2><p class="muted">You were away ${fmtTime(sec)}${sec > OFFLINE_CAP_S ? " (capped at 12h)" : ""}. The studio kept teaching.</p>
+      <div class="panel" style="text-align:center"><div style="font-size:1.8rem;font-weight:900;color:var(--sage-dk)">+${fmt(earned)} zen</div></div>
+      ${lines.length ? `<div class="panel"><b>While you were gone…</b>${lines.map(l => `<div class="kv"><span>${l}</span></div>`).join("")}</div>` : ""}
+      ${back.length ? `<div class="panel"><b>Back from retreat</b>${back.map(l => `<div class="kv"><span>${l}</span></div>`).join("")}</div>` : ""}
+      <button class="btn" style="width:100%" data-act="closeModal">Namaste</button>`);
+  }
+
+  // ---------- Input ----------
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-act]"); if (!el) return;
+    const a = el.dataset.act, arg = el.dataset.arg;
+    switch (a) {
+      case "tab": ui.tab = arg; ui.sel = null; ui.aim = null; ui.teamSel = null; $("view").scrollTop = 0; render(); break;
+      case "tile": tapTile(+arg); break;
+      case "selYogi": ui.sel = ui.sel && ui.sel.t === "yogi" && ui.sel.id === arg ? null : { t:"yogi", id:arg }; ui.aim = null; render(); break;
+      case "selProp": ui.sel = ui.sel && ui.sel.t === "prop" && ui.sel.k === arg ? null : { t:"prop", k:arg }; ui.aim = null; render(); break;
+      case "unplace": state.grid[ui.sel.i] = null; ui.sel = null; recalc(); render(); break;
+      case "sell": { const k = state.grid[ui.sel.i].k; state.propsBought[k] = Math.max(0, (state.propsBought[k] || 1) - 1); state.zen += Math.round(propCost(k) / 2); state.grid[ui.sel.i] = null; ui.sel = null; recalc(); render(); break; }
+      case "buySlot": { const c = slotCost(); if (state.zen >= c && state.slots < 8) { state.zen -= c; state.slots++; } render(); break; }
+      case "open": openModal("detail", arg); break;
+      case "closeModal": closeModal(); break;
+      case "lvl": levelUp(arg); break;
+      case "cert": certify(arg); break;
+      case "unlock": unlockWithShards(arg); break;
+      case "retreat": { const [id, d] = arg.split(":"); sendRetreat(id, d); break; }
+      case "recruit": recruit(arg === "z" ? 1 : +arg, arg === "z"); break;
+      case "slot": {
+        const i = +arg, id = state.team[i];
+        if (ui.teamSel == null) { if (id) ui.teamSel = i; }
+        else if (ui.teamSel === i) { state.team.splice(i, 1); ui.teamSel = null; }
+        else if (id) { const t = state.team; [t[i], t[ui.teamSel]] = [t[ui.teamSel], t[i]]; ui.teamSel = null; }
+        else { const [x] = state.team.splice(ui.teamSel, 1); state.team.push(x); ui.teamSel = null; }
+        render(); break;
+      }
+      case "bench":
+        if (ui.teamSel != null) { state.team[ui.teamSel] = arg; ui.teamSel = null; }
+        else if (state.team.length < 5) state.team.push(arg);
+        else toast("Class is full. Tap a slot, then a yogi to swap.");
+        render(); break;
+      case "fight": startBattle(+arg); break;
+      case "bSpeed": { const b = ui.battle; b.speed = b.speed === 1 ? 2.5 : b.speed === 2.5 ? 5 : 1; el.textContent = `⏩ ${b.speed}×`; break; }
+      case "bSkip": finishBattle(); break;
+      case "bDone": ui.battle = null; $("overlay").classList.add("hidden"); save(); render(); break;
+      case "breath": startBreath(arg); break;
+      case "breathDone": ui.breath = null; $("overlay").classList.add("hidden"); render(); break;
+      case "sweep": { ensureDaily(); if (state.daily.workshops < 1) break; state.daily.workshops--; const g = workshopReward(arg, state.workshopBest); toast(`Auto-sweep: +${g} level${g === 1 ? "" : "s"}`); render(); break; }
+      case "daily": openModal("daily"); break;
+      case "claimLogin": { const d = state.daily; if (d.loginClaimed) break; const r = LOGIN[d.loginDay]; grant(r); d.loginClaimed = true; toast(rewardText(r) || "Claimed"); render(); break; }
+      case "claimQuest": { const q = state.daily.quests[+arg]; if (q.done || q.p < QUESTS[q.k].target) break; q.done = true; grant(QUESTS[q.k].reward); toast(rewardText(QUESTS[q.k].reward)); render(); break; }
+      case "reset": if (confirm("Reset all progress?")) { localStorage.removeItem(SAVE_KEY); state = freshState(); ensureDaily(); recalc(); closeModal(); } break;
+    }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (ui.modal) closeModal(); else { ui.sel = null; ui.aim = null; ui.teamSel = null; render(); } } });
+  document.addEventListener("pointerdown", (e) => { if (ui.breath && e.target.closest("#overlay") && !e.target.closest("button")) { e.preventDefault(); breathTap(); } });
+
+  // ---------- Loop ----------
+  let lastTick = Date.now(), lastSave = Date.now(), lastFloat = 0;
+  function tick() {
+    const now = Date.now(); const dt = (now - lastTick) / 1000; lastTick = now;
+    if (dt > 60) applyElapsed(dt, true); else state.zen += RATE * dt;
+    if (Object.keys(state.retreats).length) checkRetreats(false);
+    ensureDaily();
+    updateHUD();
+    if (ui.modal && ui.modal.kind === "detail" && state.retreats[ui.modal.data]) renderModal();
+    if (ui.tab === "studio" && now - lastFloat > 2200 && document.visibilityState === "visible") {
+      lastFloat = now;
+      const idx = state.grid.map((t, i) => t && t.t === "yogi" ? i : -1).filter(i => i >= 0);
+      if (idx.length) { const i = pick(idx); const el = document.querySelector(`#sgrid [data-i="${i}"]`);
+        if (el) { const f = document.createElement("span"); f.className = "float"; f.textContent = "+" + fmt(tileInfo(i).rate * 2.2); el.appendChild(f); setTimeout(() => f.remove(), 1200); } }
+    }
+    if (now - lastSave > 5000) { lastSave = now; save(); }
+  }
+
+  // ---------- Boot ----------
+  state = load() || freshState();
+  ensureDaily();
+  recalc();
+  render();
+  applyElapsed((Date.now() - state.lastSeen) / 1000, true);
+  render();
+  setInterval(tick, 250);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+  window.addEventListener("pagehide", save);
+
+  // Test hooks
+  window.YM = { get state() { return state; }, simulate, enemyTeam, teamPower, myTeamList, recalc, render, rate:() => RATE, save, C, TUNE, ui };
+})();
+</script>
+</body>
+</html>

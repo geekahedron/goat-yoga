@@ -23,3 +23,16 @@ This is a prototype to test whether the core loop is fun on a phone. You can als
 A new prototype of the same loop, reframed as a human neighborhood yoga studio (Goat Yoga is a later unlock). Yogis run classes, earn XP, and train in short minigames. Play it here: https://geekahedron.github.io/goat-yoga/yoga-mogul/
 
 The original Goat Yoga prototype at the repo root is unchanged.
+
+## Yoga Mogul: Pose-Off (collector prototype)
+
+A third prototype that turns Yoga Mogul into a character collector. Recruit comically stylized yogis, level them up and get them certified, put them to work in a 4×4 studio for idle zen, and send a class of up to five into automatic Pose-Offs against rival studios. Play it here: https://geekahedron.github.io/goat-yoga/pose-off/
+
+- **Studio:** instructors earn zen per second, including offline (capped at 12h). Props multiply nearby tiles by their shape. Same-style neighbors get +10%, friends +30% 💞, rivals −25% ⚡.
+- **Recruit:** spend 📜 flyers (or zen) at the Open House. Duplicates become shards. You're guaranteed an Epic or better within 10 recruits.
+- **Pose-Off:** battles resolve automatically. 🔥 Power beats 🌊 Flow beats 🌿 Restore beats 🔥 Power; 🌀 Chaos is random. Each signature pose starts and ends in a stance (🧍🧎🛌). Order your class so each pose starts where the last one ended: every link gives +25% attack, and linking the whole class (Perfect Flow) gives +15% composure. The front yogi takes the hits.
+- **Power up:** level up with zen. Certify (Drop-in → Regular → RYT-200 → RYT-500 → Guru → Enlightened) with shards to raise power and the level cap. Wins give shards of rival yogis, so you can eventually recruit them.
+- **Daily:** a 7-day check-in that never resets, three daily "classes" (quests), and three Breath Workshops (a rhythm-tap minigame that gives free levels; scoring 80% or more unlocks auto-sweep).
+- **Retreats:** send a yogi away for 2, 10 or 30 minutes (short timers for the prototype) to bring back zen, flyers and shards.
+
+Enemy difficulty is controlled by `TUNE` near the top of the script.

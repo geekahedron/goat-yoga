@@ -1,0 +1,84 @@
+# Builds an installable Android test APK of Yoga Mogul (/mogul) on every push.
+# - Every push: the APK is attached to the workflow run as an artifact (Actions tab → run → Artifacts).
+# - Pushes to main: also published as the rolling "android-latest" pre-release, so it can be
+#   downloaded straight from a phone: https://github.com/<owner>/<repo>/releases/tag/android-latest
+name: Android APK
+
+on:
+  push:
+    paths: ["mogul/**", "native/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: native/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install Capacitor
+        run: npm ci
+
+      - name: Generate the Android project from /mogul
+        run: |
+          npm run web
+          npx cap add android
+          npx cap sync android
+          # App icon (legacy PNGs, no adaptive XML)
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -R resources/android/. android/app/src/main/res/
+          # Version: package.json version + run number, so every build installs over the last one
+          VERSION=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VERSION-${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: Use the shared debug key (lets updates install over previous test builds)
+        run: mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
+
+      - name: Build debug APK
+        working-directory: native/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          SHA=$(echo ${{ github.sha }} | cut -c1-7)
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/yoga-mogul-${{ github.run_number }}-$SHA.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yoga-mogul-apk-${{ github.run_number }}
+          path: yoga-mogul-*.apk
+          retention-days: 30
+
+      - name: Publish rolling "android-latest" pre-release (main only)
+        if: github.ref == 'refs/heads/main'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest yoga-mogul-*.apk \
+            --prerelease --target "${{ github.sha }}" \
+            --title "Yoga Mogul: latest Android test build (#${{ github.run_number }})" \
+            --notes "Debug build of ${{ github.sha }}. On Android: download the .apk, open it, and allow installing from this source. Test builds share one debug key, so each new one installs over the last. Not for store release."

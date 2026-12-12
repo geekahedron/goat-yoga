@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.geekahedron.yogamogul",
+  "appName": "Yoga Mogul",
+  "webDir": "www",
+  "android": { "backgroundColor": "#c9a07a" }
+}

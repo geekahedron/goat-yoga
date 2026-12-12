@@ -1357,7 +1357,11 @@
   save(); hud();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
   window.addEventListener("pagehide", save);
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => {});
+  const Cap = window.Capacitor, CapApp = Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.App;
+  if (CapApp) { // native app: Android back button + save when backgrounded
+    CapApp.addListener("backButton", () => { if (!goBack()) CapApp.minimizeApp(); });
+    CapApp.addListener("pause", save);
+  } else if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => {});
   // Real-time clock: project timers, daily reset, countdowns.
   setInterval(() => {
     const changed = ensureDaily() | tickProjects();

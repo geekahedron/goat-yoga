@@ -1,5 +1,7 @@
 # Goat Yoga
 
+> **New: [Daily Flow](https://geekahedron.github.io/goat-yoga/daily/)**, a shareable daily yoga puzzle (guess a mystery client's 6-pose flow in 6 tries).
+>
 > **Newest prototype: Yoga Mogul (studio sim)**: design classes for different crowds, invent wellness trends, level up your studio. No way to fail, just slower success. Daily rewards, streaks and a (simulated) shop. Play it on a phone: https://geekahedron.github.io/goat-yoga/mogul/ (installable: *Add to Home Screen* on iOS, *Install app* on Android). **Android test APK:** https://github.com/geekahedron/goat-yoga/releases/tag/android-latest (rebuilt on every push to main). Docs: [design](docs/DESIGN.md) · [mobile](docs/MOBILE.md) · [server plan](docs/SERVER.md) · [Daily Flow puzzle](docs/DAILY_PUZZLE.md).
 > Design notes: [`docs/DESIGN.md`](docs/DESIGN.md) · Mobile plan: [`docs/MOBILE.md`](docs/MOBILE.md) · Art: [asset list](docs/art/ASSET_LIST.md), [Grok Imagine prompts](docs/art/GROK_IMAGINE_PROMPTS.md), [artist brief](docs/art/ARTIST_BRIEF.md)
 

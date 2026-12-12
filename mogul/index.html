@@ -49,6 +49,7 @@
     body.th-neon .room { box-shadow:inset 0 0 0 3px rgba(255,80,200,.35), 0 0 18px rgba(255,80,200,.35); }
     body.mat-rainbow { --mat:linear-gradient(180deg,#e57373,#ffb74d,#ffd54f,#81c784,#64b5f6,#ba68c8); }
     body.mat-galaxy { --mat:radial-gradient(circle at 30% 30%, #fff 0 1px, transparent 2px), radial-gradient(circle at 70% 60%, #fff 0 1px, transparent 2px), linear-gradient(160deg,#2c2f5a,#5b3a7a); }
+    body.mat-lotus { --mat:radial-gradient(circle at 50% 45%, rgba(255,255,255,.55) 0 18%, transparent 19%), repeating-linear-gradient(180deg, #f2b8cf 0 7px, #c9a7e8 7px 9px); }
     body.mat-golden { --mat:repeating-linear-gradient(180deg, #e0b25a 0 7px, #c99a40 7px 9px); }
     .offer { display:flex; gap:10px; align-items:center; background:var(--cream); border-radius:16px; padding:10px 12px; margin-bottom:8px; box-shadow:0 2px 0 var(--shadow); }
     .offer.feat { box-shadow:0 0 0 2px var(--gold), 0 2px 0 var(--shadow); background:#fff7e8; }
@@ -409,7 +410,7 @@
   const THEMES = { classic:{ n:"Classic Wood", cost:0, sw:"#deb890" }, boho:{ n:"Boho Sunset", cost:150, sw:"#e2b996" }, zen:{ n:"Minimal Zen", cost:150, sw:"#d9d6cb" },
     jungle:{ n:"Jungle Studio", cost:250, sw:"#b9cf9c" }, neon:{ n:"Neon Disco", cost:250, sw:"#4d3a63" } };
   const MATS = { classic:{ n:"Terracotta", cost:0, sw:"#c97868" }, rainbow:{ n:"Rainbow", cost:80, sw:"linear-gradient(90deg,#e57373,#ffd54f,#81c784,#64b5f6,#ba68c8)" },
-    galaxy:{ n:"Galaxy", cost:120, sw:"#2c2f5a" }, golden:{ n:"Golden", cost:200, sw:"#d4a04a" } };
+    galaxy:{ n:"Galaxy", cost:120, sw:"#2c2f5a" }, golden:{ n:"Golden", cost:200, sw:"#d4a04a" }, lotus:{ n:"Lotus (7-day Daily Flow streak)", cost:null, sw:"linear-gradient(135deg,#f7c6d9,#c9a7e8)" } };
 
   // Side hustles: silly, but a real catch-up strategy (pay doubles while cash is low and scales with level).
   const FF_ITEMS = { burger:["🍔", "Tofu burger"], fries:["🍟", "Sweet potato fries"], shake:["🥤", "Kale shake"], salad:["🥗", "Sad salad"], wrap:["🌯", "Chakra wrap"] };
@@ -542,7 +543,26 @@
     return true;
   }
   function questProg(k, n = 1) { const q = state.daily && state.daily.quests.find(x => x.k === k); if (q && !q.claimed) q.p = Math.min(QUESTS[k].n, q.p + n); }
-  const dailyReady = () => state.daily && (!state.daily.checked || state.daily.quests.some(q => !q.claimed && q.p >= QUESTS[q.k].n));
+  // ================= Daily Flow bridge (the standalone puzzle at ../daily/ shares this origin's localStorage) =================
+  const FLOW_KEY = "daily-flow-v1", FLOW_GEMS = [30, 25, 20, 15, 12, 10];
+  const flowNum = () => { const d = new Date(now()); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 1)) / 864e5) + 1; };
+  function flowStore() { try { return JSON.parse(localStorage.getItem(FLOW_KEY)) || {}; } catch (e) { return {}; } }
+  function flowToday() { const r = (flowStore().results || {})[flowNum()]; return r && r.done ? r : null; }
+  function flowStreak() {
+    const res = flowStore().results || {}; let n = flowNum(); if (!(res[n] && res[n].solved)) n--;
+    let k = 0; while (res[n] && res[n].solved) { k++; n--; } return k;
+  }
+  const flowReward = (r) => ({ gems:r.solved ? FLOW_GEMS[r.guesses.length - 1] : 5 });
+  function flowHTML() {
+    const r = flowToday(), D = state.daily, st = flowStreak(), lotus = state.cos.owned.includes("mat:lotus");
+    const body = !r ? `<div class="grow"><b>🧩 Daily Flow</b><div class="muted">Today's puzzle: find a mystery client's 6-pose flow in 6 tries. Solve it for up to ${gemsTxt(FLOW_GEMS[0])}.</div></div><button class="btn sm gold" data-act="openFlow">Play</button>`
+      : `<div class="grow"><b>🧩 Daily Flow ${r.solved ? `solved in ${r.guesses.length}` : "attempted"}</b><div class="muted">${r.answer.map(k => POSES[k].e).join("")}😌 · ${r.client}</div>
+        ${D.flowClass ? "" : `<button class="btn sm ghost" data-act="learnFlow" style="margin-top:6px" ${state.classes.length >= 8 ? "disabled" : ""}>📚 Save as a class</button>`}</div>
+        ${D.flow ? `<span class="chip">✓</span>` : `<button class="btn sm gold" data-act="claimFlow">Claim ${gemsTxt(flowReward(r).gems)}</button>`}`;
+    return `<h3>Daily puzzle</h3><div class="opt" style="align-items:flex-start">${body}</div>
+      <p class="muted" style="margin:0 0 6px">🔥 Flow streak: ${st} day${st === 1 ? "" : "s"}${lotus ? " · Lotus mats unlocked 🪷" : st >= 7 ? " · claim today's reward to unlock Lotus mats 🪷" : ` · ${7 - st} more for the exclusive Lotus mat skin`}</p>`;
+  }
+  const dailyReady = () => state.daily && (!state.daily.checked || state.daily.quests.some(q => !q.claimed && q.p >= QUESTS[q.k].n) || (!!flowToday() && !state.daily.flow));
   function claimCheckin() {
     const D = state.daily; if (D.checked) return;
     const s = state.streak, y = dayKey(now() - 86400000);
@@ -972,7 +992,7 @@
       ${done ? `<span class="chip">Owned</span>` : `<button class="btn sm" data-act="gemBuy" data-arg="${id}" ${state.gems >= cost ? "" : "disabled"}>💎${cost}</button>`}</div>`;
     const cos = (kind, table) => Object.keys(table).map(k => { const c = table[k], id = kind === "mat" ? "mat:" + k : k, own = state.cos.owned.includes(id), on = state.cos[kind] === k;
       return `<div class="offer"><span class="sw" style="background:${c.sw}"></span><div class="grow"><b>${c.n}</b></div>
-        ${on ? `<span class="chip">Equipped</span>` : own ? `<button class="btn sm ghost" data-act="equip" data-arg="${kind}:${k}">Equip</button>` : `<button class="btn sm" data-act="gemBuy" data-arg="cos:${kind}:${k}" ${state.gems >= c.cost ? "" : "disabled"}>💎${c.cost}</button>`}</div>`; }).join("");
+        ${on ? `<span class="chip">Equipped</span>` : own ? `<button class="btn sm ghost" data-act="equip" data-arg="${kind}:${k}">Equip</button>` : c.cost == null ? `<button class="btn sm ghost" data-act="openFlow">🧩 Earn it</button>` : `<button class="btn sm" data-act="gemBuy" data-arg="cos:${kind}:${k}" ${state.gems >= c.cost ? "" : "disabled"}>💎${c.cost}</button>`}</div>`; }).join("");
     return `<h2>Shop</h2>
       <div class="notice">🧪 Prototype: purchases and ads are simulated. Nothing is charged.</div>
       <div class="panel" style="text-align:center"><div style="font-size:1.6rem;font-weight:900;color:#3a6ea5">${gemsTxt(state.gems)}</div><div class="muted">Free gems come from daily check-ins, quests, level-ups and weekly reviews.</div></div>
@@ -999,6 +1019,7 @@
         ${s.broken && !D.checked ? `<p class="warn" style="margin:6px 0">Your ${s.broken}-day streak broke! Save it before you check in:</p><div class="row"><button class="btn sm gold" data-act="saveStreak">💎20 Restore</button><button class="btn sm ghost" data-act="adStreak">📺 Watch a sponsor</button></div>` : ""}
         <div class="cal">${cal}</div>
         ${D.checked ? `<p class="muted" style="text-align:center;margin:0">Checked in. Come back tomorrow for day ${(idx % 7) + 1}${state.shop.vip ? " (+💎20 VIP)" : ""}.</p>` : `<button class="btn gold wide" data-act="checkin">Check in: ${rewardTxt(CHECKIN[idx])}${state.shop.vip ? " + 💎20 VIP" : ""}</button>`}</div>
+      ${flowHTML()}
       <h3>Today's quests</h3>${quests}
       <div class="panel"><div class="kv"><span>🧪 Free Trend Lab tests</span><b>${D.labFree}/${LAB_FREE}</b></div><div class="kv"><span>📺 Sponsor bonuses left</span><b>${state.shop.vip ? "∞ (VIP)" : AD_CAP - D.ads}</b></div>
         <p class="muted" style="margin:6px 0 0">Everything resets at midnight. Missing a day never loses progress, only the streak bonus.</p></div>
@@ -1304,6 +1325,12 @@
       case "saveStreak": { const s = state.streak; if (state.gems < 20 || !s.broken) break; state.gems -= 20; s.n = s.broken; s.broken = 0; s.last = dayKey(now() - 86400000); toast("🔥 Streak saved!"); render(); break; }
       case "daily": openModal("daily"); break;
       case "checkin": claimCheckin(); render(); break;
+      case "openFlow": save(); location.href = "../daily/"; break;
+      case "claimFlow": { const r = flowToday(); if (!r || state.daily.flow) break; state.daily.flow = true; const g = flowReward(r).gems; state.gems += g; addXP(r.solved ? 20 : 5);
+        if (flowStreak() >= 7 && !state.cos.owned.includes("mat:lotus")) { state.cos.owned.push("mat:lotus"); toast(`🪷 7-day streak! Lotus mats unlocked (+${gemsTxt(g)})`); } else toast(`🧩 Daily Flow: +${gemsTxt(g)}`); render(); break; }
+      case "learnFlow": { const r = flowToday(); if (!r || state.daily.flowClass || state.classes.length >= 8) break; const id = "c" + state.nextId++;
+        state.classes.push({ id, name:`${r.client}'s flow`.slice(0, 28), theme:null, poses:r.answer.concat("savasana") }); state.daily.flowClass = true;
+        toast("📚 Added to your class library."); render(); break; }
       case "claimQuest": { const q = state.daily.quests.find(x => x.k === arg); if (!q || q.claimed || q.p < QUESTS[arg].n) break; q.claimed = true; grant(QUESTS[arg].r); addXP(10); toast(`Quest done! +${rewardTxt(QUESTS[arg].r)}`); render(); break; }
       case "iap": { const o = IAP[arg]; if (o.once && state.shop[arg]) break;
         if (!confirm(`Simulated purchase\n\n${o.n} · ${o.price}\n\nThis is a prototype. Nothing is charged.`)) break;
@@ -1318,7 +1345,7 @@
         else if (arg === "goat" && !state.staff.includes("goat") && spendG(400)) { state.staff.push("goat"); toast("🐐 The Goat has joined your staff. It ate a mat."); }
         else if (arg === "builder" && !state.shop.builder2 && spendG(250)) state.shop.builder2 = true;
         else if (arg.startsWith("cos:")) { const [, kind, k] = arg.split(":"), c = (kind === "mat" ? MATS : THEMES)[k], id = kind === "mat" ? "mat:" + k : k;
-          if (!state.cos.owned.includes(id) && spendG(c.cost)) { state.cos.owned.push(id); state.cos[kind] = k; applyCosmetics(); } }
+          if (c.cost != null && !state.cos.owned.includes(id) && spendG(c.cost)) { state.cos.owned.push(id); state.cos[kind] = k; applyCosmetics(); } }
         render(); break; }
       case "equip": { const [kind, k] = arg.split(":"); state.cos[kind] = k; applyCosmetics(); render(); break; }
       case "reset": if (confirm("Reset all progress?")) { Platform.store.del(SAVE_KEY); state = freshState(); rollFeed(); ensureDaily(); applyCosmetics(); ui.editing = null; render(); } break;

@@ -156,7 +156,16 @@ Used in the class editor palette, the sequence slots and the class progress stri
 | SH-16 | Drive-Thru Dharma: the founder in a hairnet and visor (idle, frantic, proud), counter/drive-thru window background, 5 food items (tofu burger, sweet potato fries, kale shake, sad salad, chakra wrap), a car silhouette for the queue | 64–360 | P2 |
 | SH-17 | Private-lesson clients, 6 portraits: Famous DJ, Tech CEO, Minor Royalty, Billionaire's Dog, Pop Star in disguise, Retired Rodeo Champion (happy and unimpressed variants) | 128×128 | P2 |
 
-## 10. Roadmap features (P3)
+## 10. Daily Flow (added in v0.4)
+
+| ID | Asset | Size | Priority |
+|---|---|---|---|
+| DF-01 | Daily Flow logo / wordmark-free mark (a lotus made of six pose silhouettes) | 512×512 | P1 |
+| DF-02 | Social share / Open Graph card (logo + empty emoji-grid motif) | 1200×630 | P1 |
+| DF-03 | Client portraits for the 8 daily clients (office worker, retiree, gym bro, new parent, arts kid, influencer, marathoner, goat), small | 96×96 | P2 |
+| DF-04 | Lotus mat skin (streak reward), matching EN-02 | 64×72 | P2 |
+
+## 11. Roadmap features (P3)
 
 - Neighborhood map: 5 district tiles (Tech Park, Retirement Village, Arts District, Beach, Financial District) and a map background.
 - Rival businesses: Pilates studio, spin studio, barre studio storefronts; nemesis CEO character ("Bradley Flex").

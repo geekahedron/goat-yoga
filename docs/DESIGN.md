@@ -134,6 +134,8 @@ Silly in tone, but a real strategy. Both are on the Today tab and pay **×2 whil
 
 ## Iteration log
 
+- **v0.4:** Daily Flow, a standalone daily puzzle at `/daily/` (see `docs/DAILY_PUZZLE.md`), connected to the 🎁 Daily sheet: gem rewards, save the solution as a class, and a Lotus mat skin for a 7-day streak. The Android APK now bundles both pages.
+
 - **v0.3.1:** side hustles: Drive-Thru Dharma (fast-food tapping, capped by a car queue) and Private lessons (pose-memory, costs a founder class), with double pay while cash is low, an overtime ad and a "Work a side hustle" daily quest.
 
 - **v0.3:** removed rent, debt and every failure state (money is floored at $0, and the weekly review only pays out). Added studio level/XP with level-gated unlocks, real-time projects with contractors and rushing, endless Renovation, a daily check-in calendar, streaks with a streak saver, 3 daily quests, daily free lab tests, gems, simulated rewarded ads (6 placements, daily cap), and a Shop tab (gem packs, Starter, VIP, Investor, cash bundles, The Goat, second contractor, themes and mat skins). Rating and members moved from the HUD to the Today header; the HUD shows money, gems and the daily button.

@@ -6,7 +6,7 @@ name: Android APK
 
 on:
   push:
-    paths: ["mogul/**", "native/**", ".github/workflows/android.yml"]
+    paths: ["mogul/**", "daily/**", "native/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:

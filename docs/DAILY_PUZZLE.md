@@ -1,5 +1,7 @@
 # Daily Flow: a shareable daily puzzle
 
+**Play it:** https://geekahedron.github.io/goat-yoga/daily/ (prototype built in v0.4; practice mode: add `?p` to the URL)
+
 **One-line pitch:** every day, one mystery client wants one exact 6-pose yoga flow. Guess it in six tries. The poses have to chain together, and each guess tells you which poses are right and whether each spot should be harder or easier.
 
 It's designed for the Wordle crowd: one puzzle a day, the same for everyone, about 2–4 minutes, an emoji grid you can paste anywhere, and **no knowledge of Yoga Mogul needed**. Every rule is visible on the screen. It also teaches the main game's core skill (linking poses and shaping intensity) without saying so, so it doubles as a funnel into the game.
@@ -83,6 +85,23 @@ namaste 🙏 geekahedron.github.io/goat-yoga/daily
   - A 7-day solve streak unlocks a cosmetic mat skin.
   - The day's hidden flow can then be saved as a class in your library ("Learned from 🧑‍💼 Burned-out office worker"). It's a real, well-shaped class for that crowd, so the puzzle feeds the main game.
 - **Standalone page** at `/goat-yoga/daily/`: one screen, nothing to install. The result screen ends with "Run your own studio → Yoga Mogul" (web link, plus store links once they exist).
+
+## Prototype status (v0.4)
+
+Built as `daily/index.html` (single file, no dependencies):
+- **Puzzle number** = days since 1 Dec 2026, using the player's local date. The generator is seeded by that number, so everyone gets the same puzzle without a server.
+- **Generator:**
+  - Enumerates every valid chain of 5 poses from the 18-pose set (about 2k chains).
+  - Picks today's client and an answer that hugs the client's intensity curve (within 2 points of the best fit).
+  - Adds decoys up to the day's tray size: Mon 11, Tue 12, Wed–Thu 13, Fri 14, Sat–Sun 15.
+  - Rejects any tray where the stance rule alone leaves fewer than 8 possible chains.
+- **Difficulty check** (365 days, an ideal solver that always guesses a flow consistent with every clue so far): no failures, average 2.8 tries. People can't track thousands of chains in their head, so they should land around 3.5–4.5, like Wordle (ideal solvers 3.4, people about 4). **This needs real playtesting**; tray sizes are the main dial.
+- **Features:** how-to sheet on first visit, live chain checking with an explanation of the broken link, flip-reveal feedback with ✓ • ▲ ▼ ■ marks (readable without color), tray tiles colored by what you know, hard mode, stats with streak and guess distribution, a countdown to the next puzzle, practice mode (`?p`), share via the phone's share sheet or the clipboard, Open Graph tags.
+- **Yoga Mogul hookup** (same-origin `localStorage` key `daily-flow-v1`):
+  - The 🎁 Daily sheet shows today's puzzle. A solve pays 💎30/25/20/15/12/10 for 1–6 tries (💎5 for a loss) plus XP.
+  - "Save as a class" adds the solution to your class library.
+  - A 7-day solve streak unlocks the exclusive **Lotus** mat skin, which can't be bought.
+- **Android APK:** bundles `mogul/` and `daily/` side by side, so links and rewards work offline in the app.
 
 ## Build notes
 

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#c9a07a" />
+  <title>Daily Flow: a daily yoga puzzle</title>
+  <meta name="description" content="One mystery client. One perfect 6-pose flow. Six tries. A new puzzle every day." />
+  <meta property="og:title" content="Daily Flow 🧘" />
+  <meta property="og:description" content="One mystery client. One perfect 6-pose flow. Six tries. A new puzzle every day." />
+  <meta property="og:image" content="https://geekahedron.github.io/goat-yoga/mogul/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="../mogul/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="../mogul/icons/apple-touch-icon.png" />
+  <style>
+    :root { --ink:#3a2a22; --soft:#6a5348; --cream:#faf4ea; --paper:#f3e6d4; --bg:#e8cfac; --green:#6aa55a; --yellow:#e0b443; --up:#d9785a; --down:#5a8fc4; --same:#8c8177;
+      --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Segoe UI",system-ui,sans-serif; -webkit-user-select:none; user-select:none; touch-action:manipulation; }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    #app { max-width:520px; margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; padding:calc(6px + var(--safe-t)) 10px calc(10px + var(--safe-b)); }
+    header { display:flex; align-items:center; gap:6px; padding:4px 0 8px; border-bottom:2px solid rgba(58,42,34,.12); }
+    header h1 { margin:0; font-size:1.25rem; letter-spacing:-.02em; flex:1; text-align:center; }
+    header h1 small { display:block; font-size:.68rem; color:var(--soft); font-weight:700; letter-spacing:.04em; }
+    .ib { border:0; background:var(--cream); width:40px; height:40px; border-radius:12px; font-size:1.15rem; box-shadow:0 2px 0 rgba(58,42,34,.15); }
+    .client { display:flex; gap:10px; align-items:center; background:var(--cream); border-radius:16px; padding:8px 12px; margin:10px 0 8px; box-shadow:0 2px 0 rgba(58,42,34,.15); }
+    .client .e { font-size:2.2rem; }
+    .client b { display:block; font-size:.95rem; }
+    .client span { font-size:.82rem; color:var(--soft); }
+    .board { display:grid; gap:5px; }
+    .row { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
+    .cell { position:relative; aspect-ratio:1; border-radius:10px; background:rgba(250,244,234,.5); box-shadow:inset 0 0 0 2px rgba(58,42,34,.12); display:grid; place-items:center; font-size:1.55rem; border:0; padding:0; }
+    .cell.filled { background:var(--cream); box-shadow:inset 0 0 0 2px rgba(58,42,34,.35); }
+    .cell.sel { box-shadow:inset 0 0 0 3px var(--ink); }
+    .cell.broken { box-shadow:inset 0 0 0 3px #c44b3a; background:#fbe2dc; }
+    .cell .st { position:absolute; bottom:1px; left:0; right:0; font-size:.5rem; text-align:center; letter-spacing:-1px; opacity:.85; }
+    .cell .mk { position:absolute; top:1px; right:4px; font-size:.62rem; font-weight:900; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.35); }
+    .cell.g { background:var(--green); box-shadow:none; } .cell.y { background:var(--yellow); box-shadow:none; }
+    .cell.u { background:var(--up); box-shadow:none; } .cell.d { background:var(--down); box-shadow:none; } .cell.s { background:var(--same); box-shadow:none; }
+    .cell.rev { animation:flip .45s ease both; }
+    @keyframes flip { 0% { transform:rotateX(0); } 50% { transform:rotateX(90deg); } 100% { transform:rotateX(0); } }
+    .row.shake { animation:shake .35s; } @keyframes shake { 25% { transform:translateX(-7px); } 75% { transform:translateX(7px); } }
+    .msg { min-height:36px; text-align:center; font-size:.82rem; font-weight:700; padding:7px 4px 3px; color:var(--soft); }
+    .msg.bad { color:#c44b3a; }
+    .tray { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+    .tile { border:0; border-radius:12px; background:var(--cream); padding:5px 2px 4px; box-shadow:0 3px 0 rgba(58,42,34,.18); display:flex; flex-direction:column; align-items:center; min-height:72px; position:relative; }
+    .tile .e { font-size:1.45rem; line-height:1.15; }
+    .tile b { font-size:.6rem; line-height:1.05; text-align:center; }
+    .tile small { font-size:.58rem; color:var(--soft); font-weight:700; }
+    .tile .dots { color:#c26a48; letter-spacing:-1px; font-size:.5rem; }
+    .tile.used { opacity:.6; box-shadow:inset 0 0 0 2px var(--ink), 0 3px 0 rgba(58,42,34,.18); }
+    .tile.k-g { box-shadow:0 0 0 3px var(--green), 0 3px 0 rgba(58,42,34,.18); }
+    .tile.k-y { box-shadow:0 0 0 3px var(--yellow), 0 3px 0 rgba(58,42,34,.18); }
+    .tile.k-x { opacity:.28; filter:grayscale(1); }
+    .tile.links { background:#eef6e9; }
+    .actions { display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:10px; }
+    .btn { border:0; border-radius:14px; padding:12px; min-height:48px; font-weight:900; background:#6b7f5a; color:#fff; box-shadow:0 3px 0 #4d5e40; }
+    .btn.ghost { background:var(--cream); color:var(--ink); box-shadow:0 3px 0 rgba(58,42,34,.2); }
+    .btn.alt { background:#c26a48; box-shadow:0 3px 0 #94492e; }
+    .btn[disabled] { opacity:.45; pointer-events:none; }
+    .btn:active { transform:translateY(2px); }
+    .modal { position:fixed; inset:0; background:rgba(40,28,20,.5); display:flex; align-items:flex-end; justify-content:center; z-index:20; }
+    .hidden { display:none !important; }
+    .sheet { width:100%; max-width:520px; max-height:92dvh; overflow-y:auto; background:var(--cream); border-radius:22px 22px 0 0; padding:18px 16px calc(18px + var(--safe-b)); position:relative; animation:up .2s ease-out; }
+    @keyframes up { from { transform:translateY(40px); opacity:0; } }
+    .sheet h2 { margin:0 0 8px; }
+    .sheet p { font-size:.88rem; line-height:1.4; }
+    .x { position:absolute; top:10px; right:10px; border:0; background:var(--paper); width:36px; height:36px; border-radius:50%; font-weight:900; }
+    .legend { display:grid; grid-template-columns:34px 1fr; gap:6px 10px; align-items:center; font-size:.85rem; margin:8px 0; }
+    .legend .cell { width:34px; font-size:1rem; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); text-align:center; margin:8px 0 12px; }
+    .stats b { display:block; font-size:1.5rem; } .stats span { font-size:.66rem; color:var(--soft); font-weight:700; }
+    .dist { font-size:.8rem; font-weight:800; }
+    .dist div { display:flex; align-items:center; gap:6px; margin:3px 0; }
+    .dist i { display:block; background:var(--same); color:#fff; font-style:normal; text-align:right; padding:2px 6px; border-radius:4px; min-width:22px; }
+    .dist i.me { background:var(--green); }
+    .share { white-space:pre; font-size:1.05rem; line-height:1.25; text-align:center; background:var(--paper); border-radius:14px; padding:10px; margin:10px 0; }
+    .cta { background:linear-gradient(135deg,#f3d2b2,#e2b996); border-radius:16px; padding:12px; margin-top:12px; display:flex; gap:10px; align-items:center; text-decoration:none; color:var(--ink); }
+    .cta .e { font-size:2rem; } .cta b { display:block; }
+    .cta span { font-size:.8rem; color:var(--soft); }
+    #toast { position:fixed; left:50%; top:70px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 14px; border-radius:12px; font-weight:800; font-size:.85rem; opacity:0; transition:opacity .2s; pointer-events:none; z-index:40; }
+    #toast.on { opacity:1; }
+    .practice { text-align:center; font-size:.75rem; font-weight:900; color:#fff; background:#8a4fa8; border-radius:999px; padding:2px 10px; margin:6px auto 0; width:max-content; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ib" data-act="help" aria-label="How to play">❔</button>
+    <h1>Daily Flow<small id="sub">#1</small></h1>
+    <button class="ib" data-act="stats" aria-label="Statistics">📊</button>
+  </header>
+  <div id="practice" class="practice hidden">PRACTICE · not counted</div>
+  <div class="client" id="client"></div>
+  <div class="board" id="board"></div>
+  <div class="msg" id="msg"></div>
+  <div class="tray" id="tray"></div>
+  <div class="actions"><button class="btn ghost" data-act="clear">⌫ Clear</button><button class="btn" data-act="submit" id="submit">Submit flow</button></div>
+  <a class="cta" id="mogul-link" href="../mogul/"><span class="e">🧘</span><div><b>Run your own studio</b><span>Yoga Mogul: design classes, invent wellness trends, build an empire.</span></div></a>
+</div>
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const STORE = "daily-flow-v1", EPOCH = Date.UTC(2026, 11, 1), SLOTS = 5, TRIES = 6;
+  const STANCE = { stand:"🧍", kneel:"🧎", floor:"🛌" };
+  // Same pose data as Yoga Mogul (a subset: starter poses plus a few intermediate ones).
+  const POSES = {
+    mountain:{ n:"Mountain", e:"🧍", f:"stand", t:"stand", i:1 }, tree:{ n:"Tree", e:"🌳", f:"stand", t:"stand", i:2 },
+    warrior:{ n:"Warrior II", e:"⚔️", f:"stand", t:"stand", i:3 }, sunsal:{ n:"Sun Salutation", e:"☀️", f:"stand", t:"floor", i:3 },
+    chair:{ n:"Chair", e:"🪑", f:"stand", t:"kneel", i:3 }, downdog:{ n:"Down Dog", e:"🐕", f:"kneel", t:"stand", i:2 },
+    catcow:{ n:"Cat-Cow", e:"🐈", f:"kneel", t:"kneel", i:1 }, child:{ n:"Child's Pose", e:"🧸", f:"kneel", t:"floor", i:1 },
+    cobra:{ n:"Cobra", e:"🐍", f:"floor", t:"kneel", i:2 }, bridge:{ n:"Bridge", e:"🌉", f:"floor", t:"floor", i:3 },
+    twist:{ n:"Seated Twist", e:"🌀", f:"floor", t:"floor", i:1 }, fold:{ n:"Forward Fold", e:"🙇", f:"stand", t:"kneel", i:2 },
+    lunge:{ n:"High Lunge", e:"🦵", f:"kneel", t:"stand", i:3 }, plank:{ n:"Plank", e:"🪵", f:"kneel", t:"floor", i:4 },
+    pigeon:{ n:"Pigeon", e:"🕊️", f:"kneel", t:"floor", i:2 }, boat:{ n:"Boat", e:"⛵", f:"floor", t:"floor", i:4 },
+    halfmoon:{ n:"Half Moon", e:"🌙", f:"stand", t:"stand", i:4 }, eagle:{ n:"Eagle", e:"🦅", f:"stand", t:"stand", i:4 },
+  };
+  const SAVASANA = { n:"Savasana", e:"😌", f:"floor", t:"floor", i:1 };
+  const CLIENTS = [
+    { e:"🧑‍💼", n:"Burned-out office worker", c:[2,3,3,2,1], say:"Start gentle, build a little, then wind all the way down." },
+    { e:"👵", n:"Retiree", c:[1,2,2,1,1], say:"Slow and steady. No surprises, please." },
+    { e:"💪", n:"Gym bro", c:[3,4,4,3,1], say:"Go hard early. Crash at the end." },
+    { e:"🍼", n:"Exhausted new parent", c:[1,2,3,2,1], say:"Ease in, one small peak, then let me lie down." },
+    { e:"🎨", n:"Arts kid", c:[2,3,2,3,1], say:"Something with rhythm. Up, down, up, down." },
+    { e:"🤳", n:"Influencer", c:[3,3,4,2,1], say:"Make the middle photogenic. Then a cute cooldown." },
+    { e:"🏃", n:"Marathoner", c:[2,3,4,4,2], say:"Build steadily to a big finish, then collapse." },
+    { e:"🐐", n:"A goat", c:[2,2,3,2,2], say:"Bleat. (It seems to want something medium.)" },
+  ];
+  const TRAY_BY_DOW = [15, 11, 12, 13, 13, 14, 15]; // Sun..Sat: easiest on Monday, hardest on Sunday
+
+  // ---------- RNG / dates ----------
+  const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const todayNum = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1; };
+  const dateOf = (num) => new Date(EPOCH + (num - 1) * 864e5);
+
+  // ---------- Generator ----------
+  function chains(keys, end) { // all ordered chains of SLOTS distinct poses, last one ending on the floor
+    const out = [], seq = [];
+    (function go() {
+      if (seq.length === SLOTS) { if (POSES[seq[SLOTS - 1]].t === "floor") out.push(seq.slice()); return; }
+      for (const k of keys) { if (seq.includes(k)) continue; if (seq.length && POSES[seq[seq.length - 1]].t !== POSES[k].f) continue; seq.push(k); go(); seq.pop(); if (end && out.length >= end) return; }
+    })();
+    return out;
+  }
+  const ALL = chains(Object.keys(POSES));
+  function makePuzzle(seed) {
+    const num = seed, dow = dateOf(num).getUTCDay();
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const r = mulberry(num * 7919 + 13 + attempt * 104729);
+      const client = CLIENTS[Math.floor(r() * CLIENTS.length)];
+      const score = (ch) => ch.reduce((s, k, i) => s + Math.abs(POSES[k].i - client.c[i]), 0);
+      const best = Math.min(...ALL.map(score));
+      const cands = ALL.filter(ch => score(ch) <= best + 2);
+      const answer = cands[Math.floor(r() * cands.length)];
+      const rest = Object.keys(POSES).filter(k => !answer.includes(k)).sort(() => r() - 0.5);
+      const tray = answer.concat(rest.slice(0, TRAY_BY_DOW[dow] - SLOTS)).sort(() => r() - 0.5);
+      if (chains(tray, 40).length < 8) continue; // stance rule alone mustn't give the answer away
+      return { num, client, answer, tray, dow };
+    }
+  }
+
+  // ---------- Feedback ----------
+  function grade(guess, answer) {
+    return guess.map((k, i) => {
+      if (k === answer[i]) return "g";
+      if (answer.includes(k)) return "y";
+      const d = POSES[answer[i]].i - POSES[k].i;
+      return d > 0 ? "u" : d < 0 ? "d" : "s";
+    });
+  }
+  const EMO = { g:"🟩", y:"🟨", u:"🔼", d:"🔽", s:"⬛" }, MARK = { g:"✓", y:"•", u:"▲", d:"▼", s:"■" };
+  const LABEL = { g:"right pose, right spot", y:"in the flow, wrong spot", u:"needs a more intense pose", d:"needs a gentler pose", s:"wrong pose, right intensity" };
+
+  // ---------- State ----------
+  const params = new URLSearchParams(location.search);
+  const practice = params.has("p"), NUM = practice ? (+params.get("p") || Math.floor(Math.random() * 1e6) + 1e5) : todayNum();
+  const P = makePuzzle(NUM);
+  let store; try { store = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { store = {}; }
+  store.results = store.results || {}; store.hard = !!store.hard;
+  const blank = () => ({ guesses:[], done:false, solved:false });
+  let game = practice ? blank() : (store.results[NUM] || blank());
+  let cur = Array(SLOTS).fill(null), sel = 0, revealing = false;
+  const save = () => { if (practice) return; store.results[NUM] = { ...game, answer:P.answer, client:P.client.n, at:Date.now() }; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) {} };
+
+  // ---------- Knowledge for tray colours ----------
+  function known() {
+    const k = {};
+    game.guesses.forEach(g => grade(g, P.answer).forEach((r, i) => { const p = g[i]; if (r === "g") k[p] = "g"; else if (r === "y") { if (k[p] !== "g") k[p] = "y"; } else if (!k[p]) k[p] = "x"; }));
+    return k;
+  }
+  function brokenAt(seq) { // index of first pose whose start doesn't match the previous end (5 = Savasana link)
+    for (let i = 1; i <= SLOTS; i++) { const a = seq[i - 1], b = i < SLOTS ? seq[i] : "sav"; if (!a || !b) continue; const A = POSES[a], B = b === "sav" ? SAVASANA : POSES[b]; if (A.t !== B.f) return i; }
+    return -1;
+  }
+
+  // ---------- Render ----------
+  function cellHTML(k, cls = "", extra = "", act = "") {
+    const p = k === "sav" ? SAVASANA : k && POSES[k];
+    return `<button class="cell ${p ? "filled" : ""} ${cls}" ${act} ${p ? `aria-label="${p.n}"` : ""}>${p ? p.e : ""}${extra}</button>`;
+  }
+  function render(animRow = -1) {
+    $("sub").textContent = practice ? "Practice" : `#${NUM} · ${dateOf(NUM).toLocaleDateString(undefined, { month:"short", day:"numeric", timeZone:"UTC" })}`;
+    $("practice").classList.toggle("hidden", !practice);
+    $("client").innerHTML = `<span class="e">${P.client.e}</span><div><b>${P.client.n}</b><span>“${P.client.say}”</span></div>`;
+    const rows = [];
+    for (let r = 0; r < TRIES; r++) {
+      const g = game.guesses[r];
+      if (g) { const res = grade(g, P.answer);
+        rows.push(`<div class="row">${g.map((k, i) => cellHTML(k, `${res[i]} ${r === animRow ? "rev" : ""}`, `<span class="mk">${MARK[res[i]]}</span>`, `style="animation-delay:${i * 0.12}s" title="${LABEL[res[i]]}"`)).join("")}${cellHTML("sav", `g ${r === animRow ? "rev" : ""}`, `<span class="mk">✓</span>`, `style="animation-delay:${SLOTS * 0.12}s"`)}</div>`); }
+      else if (r === game.guesses.length && !game.done) { const b = brokenAt(cur);
+        rows.push(`<div class="row" id="cur">${cur.map((k, i) => cellHTML(k, `${i === sel ? "sel" : ""} ${b === i ? "broken" : ""}`, k ? `<span class="st">${STANCE[POSES[k].f]}➜${STANCE[POSES[k].t]}</span>` : "", `data-act="slot" data-arg="${i}"`)).join("")}${cellHTML("sav", b === SLOTS ? "broken" : "", `<span class="st">🛌➜🛌</span>`)}</div>`); }
+      else rows.push(`<div class="row">${Array(SLOTS).fill(0).map(() => cellHTML(null)).join("")}${cellHTML("sav", "", "", `style="opacity:.35"`)}</div>`);
+    }
+    $("board").innerHTML = rows.join("");
+    const kn = known(), prev = sel > 0 ? cur[sel - 1] : null;
+    $("tray").innerHTML = P.tray.map(k => { const p = POSES[k];
+      return `<button class="tile ${cur.includes(k) ? "used" : ""} ${kn[k] ? "k-" + kn[k] : ""} ${prev && !cur[sel] && POSES[prev].t === p.f && !cur.includes(k) ? "links" : ""}" data-act="tile" data-arg="${k}" ${game.done ? "disabled" : ""}>
+        <span class="e">${p.e}</span><b>${p.n}</b><small>${STANCE[p.f]}➜${STANCE[p.t]}</small><span class="dots">${"●".repeat(p.i)}</span></button>`; }).join("");
+    const b = brokenAt(cur), full = cur.every(Boolean);
+    $("submit").disabled = game.done || !full || b >= 0 || revealing;
+    if (!game.done) {
+      const m = $("msg");
+      if (b >= 0) { const a = POSES[cur[b - 1]], n = b === SLOTS ? SAVASANA : POSES[cur[b]]; m.className = "msg bad"; m.textContent = `✕ ${a.n} ends ${a.t === "stand" ? "standing" : a.t === "kneel" ? "kneeling" : "lying down"}, but ${n.n} starts ${n.f === "stand" ? "standing" : n.f === "kneel" ? "kneeling" : "lying down"}.`; }
+      else if (!game.guesses.length && !cur.some(Boolean)) { m.className = "msg"; m.textContent = "Tap poses to build the flow. Each one must start where the last ended."; }
+      else if (!revealing) { m.className = "msg"; m.textContent = full ? "Looks smooth. Submit it!" : `${TRIES - game.guesses.length} tries left`; }
+    }
+  }
+
+  // ---------- Actions ----------
+  function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
+  function placeTile(k) {
+    if (game.done || revealing) return;
+    const at = cur.indexOf(k); if (at >= 0) { cur[at] = null; sel = at; return render(); }
+    cur[sel] = k; const nx = cur.indexOf(null, sel + 1); sel = nx >= 0 ? nx : Math.max(0, cur.indexOf(null)); if (sel < 0) sel = SLOTS - 1;
+    if (navigator.vibrate) navigator.vibrate(6); render();
+  }
+  function submit() {
+    if (game.done || revealing || !cur.every(Boolean) || brokenAt(cur) >= 0) return;
+    const key = cur.join(",");
+    if (game.guesses.some(g => g.join(",") === key)) { shake("You already tried that flow."); return; }
+    if (store.hard && game.guesses.length) { const last = game.guesses[game.guesses.length - 1], res = grade(last, P.answer);
+      for (let i = 0; i < SLOTS; i++) { if (res[i] === "g" && cur[i] !== last[i]) return shake(`Hard mode: keep ${POSES[last[i]].n} in spot ${i + 1}.`); if (res[i] === "y" && !cur.includes(last[i])) return shake(`Hard mode: use ${POSES[last[i]].n}.`); } }
+    game.guesses.push(cur.slice()); const won = cur.join(",") === P.answer.join(",");
+    if (won || game.guesses.length >= TRIES) { game.done = true; game.solved = won; }
+    save(); revealing = true; const row = game.guesses.length - 1;
+    cur = Array(SLOTS).fill(null); sel = 0; render(row);
+    setTimeout(() => { revealing = false; render();
+      if (game.done) { $("msg").className = "msg"; $("msg").textContent = won ? ["🤯 Enlightened!", "🌟 Flawless flow!", "✨ Beautiful!", "🙂 Nice flow!", "😅 Phew!", "😮‍💨 Just in time!"][row] : `The flow was ${P.answer.map(k => POSES[k].e).join("")}😌`;
+        if (navigator.vibrate) navigator.vibrate(won ? [20, 40, 20] : 60); setTimeout(() => openStats(true), 900); }
+    }, SLOTS * 120 + 500);
+  }
+  function shake(t) { const r = $("cur"); if (r) { r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); } $("msg").className = "msg bad"; $("msg").textContent = t; }
+
+  // ---------- Stats & share ----------
+  function stats() {
+    const nums = Object.keys(store.results).map(Number).sort((a, b) => a - b), done = nums.filter(n => store.results[n].done);
+    const wins = done.filter(n => store.results[n].solved), dist = [0, 0, 0, 0, 0, 0];
+    wins.forEach(n => dist[store.results[n].guesses.length - 1]++);
+    let streak = 0, best = 0, run = 0, prev = null;
+    done.forEach(n => { const w = store.results[n].solved; run = w && prev === n - 1 && run ? run + 1 : w ? 1 : 0; prev = n; best = Math.max(best, run); });
+    const t = todayNum(), last = done[done.length - 1];
+    if (last && (last === t || last === t - 1) && store.results[last].solved) streak = run;
+    return { played:done.length, winPct:done.length ? Math.round(wins.length / done.length * 100) : 0, streak, best, dist };
+  }
+  function shareText() {
+    const rows = game.guesses.map(g => grade(g, P.answer).map(r => EMO[r]).join("") + "🟩").join("\n");
+    return `Daily Flow ${practice ? "(practice)" : "#" + NUM} ${P.client.e} ${game.solved ? game.guesses.length : "X"}/${TRIES}${store.hard ? "*" : ""}\n${rows}\nnamaste 🙏 geekahedron.github.io/goat-yoga/daily`;
+  }
+  async function share() {
+    const text = shareText();
+    try { if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(text); toast("Copied! Paste it anywhere."); }
+    catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("Copied! Paste it anywhere."); }
+  }
+  function countdown() { const n = new Date(); const m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n; const h = Math.floor(m / 36e5), mi = Math.floor(m % 36e5 / 6e4), s = Math.floor(m % 6e4 / 1e3); return `${h}:${String(mi).padStart(2, "0")}:${String(s).padStart(2, "0")}`; }
+  function openModal(html) { $("sheet").innerHTML = `<button class="x" data-act="close" aria-label="Close">✕</button>${html}`; $("modal").classList.remove("hidden"); }
+  function openStats(end) {
+    const s = stats(), max = Math.max(1, ...s.dist), mine = game.solved ? game.guesses.length - 1 : -1;
+    openModal(`${game.done ? `<h2>${game.solved ? "🧘 Namaste!" : "😵 So close"}</h2>
+        <p>${game.solved ? `You found ${P.client.n.toLowerCase()}'s flow in ${game.guesses.length}.` : "Today's flow was:"}</p>
+        <div class="row" style="max-width:300px;margin:0 auto">${P.answer.map(k => cellHTML(k, "g")).join("")}${cellHTML("sav", "g")}</div>
+        <div class="share">${shareText().split("\n").slice(0, -1).join("\n")}</div>
+        <button class="btn alt" style="width:100%" data-act="share">Share result 📤</button>` : `<h2>Statistics</h2>`}
+      ${practice ? `<p style="text-align:center"><button class="btn ghost" data-act="again">Another practice flow ↻</button></p>` : `
+      <div class="stats"><div><b>${s.played}</b><span>Played</span></div><div><b>${s.winPct}</b><span>Win %</span></div><div><b>${s.streak}</b><span>Streak</span></div><div><b>${s.best}</b><span>Best</span></div></div>
+      <div class="dist">${s.dist.map((n, i) => `<div><span>${i + 1}</span><i class="${i === mine ? "me" : ""}" style="width:${8 + n / max * 82}%">${n}</i></div>`).join("")}</div>
+      ${game.done ? `<p style="text-align:center">Next flow in <b id="cd">${countdown()}</b> · <a href="?p" style="color:inherit">practice</a></p>` : ""}`}
+      <a class="cta" href="../mogul/"><span class="e">🎁</span><div><b>${game.solved && !practice ? "Claim gems in Yoga Mogul" : "Play Yoga Mogul"}</b><span>${game.solved && !practice ? "Today's solve pays gems, and the flow becomes a class in your studio." : "Run a yoga studio. No sign-up, plays in your browser."}</span></div></a>`);
+    if (end) { clearInterval(openStats.t); openStats.t = setInterval(() => { const c = $("cd"); if (c) c.textContent = countdown(); else clearInterval(openStats.t); }, 1000); }
+  }
+  function openHelp() {
+    openModal(`<h2>How to play</h2>
+      <p>A mystery client wants one exact flow of <b>5 poses</b>, always ending in 😌 Savasana. Find it in <b>6 tries</b>.</p>
+      <p>🔗 <b>Every pose must start where the last one ended:</b> 🧍 standing, 🧎 kneeling or 🛌 lying down. Each tile shows its start ➜ end, and dots for intensity (● gentle … ●●●● intense). The last pose has to end lying down.</p>
+      <p>After each try, every spot tells you:</p>
+      <div class="legend">
+        <span class="cell g">🌳<span class="mk">✓</span></span><span>Right pose, right spot</span>
+        <span class="cell y">🌳<span class="mk">•</span></span><span>In the flow, but in another spot</span>
+        <span class="cell u">🌳<span class="mk">▲</span></span><span>Not in the flow. This spot needs a <b>more intense</b> pose</span>
+        <span class="cell d">🌳<span class="mk">▼</span></span><span>Not in the flow. This spot needs a <b>gentler</b> pose</span>
+        <span class="cell s">🌳<span class="mk">■</span></span><span>Not in the flow, but the intensity is right</span>
+      </div>
+      <p>The client's quote hints at the shape. A new client every day; Mondays are easiest, Sundays hardest.</p>
+      <p><label><input type="checkbox" data-act="hard" ${store.hard ? "checked" : ""}> <b>Hard mode</b>: revealed hints must be used in later tries.</label></p>
+      <button class="btn" style="width:100%" data-act="close">Let's flow</button>`);
+  }
+
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-act]"); if (!el) return;
+    const a = el.dataset.act, arg = el.dataset.arg;
+    if (a === "tile") placeTile(arg);
+    else if (a === "slot") { const i = +arg; if (game.done) return; if (sel === i && cur[i]) cur[i] = null; sel = i; render(); }
+    else if (a === "clear") { if (!game.done && !revealing) { cur = Array(SLOTS).fill(null); sel = 0; render(); } }
+    else if (a === "submit") submit();
+    else if (a === "help") openHelp();
+    else if (a === "stats") openStats(game.done);
+    else if (a === "close") $("modal").classList.add("hidden");
+    else if (a === "share") share();
+    else if (a === "again") location.search = "?p";
+    else if (a === "hard") { if (game.guesses.length && !game.done && !store.hard) { e.preventDefault(); toast("Hard mode can only be turned on before your first try."); return; } store.hard = el.checked; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (x) {} }
+  });
+  $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("modal").classList.add("hidden"); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") $("modal").classList.add("hidden");
+    else if (e.key === "Enter") submit();
+    else if (e.key === "Backspace" && !game.done) { const i = cur[sel] ? sel : Math.max(0, sel - 1); cur[i] = null; sel = i; render(); }
+  });
+
+  const Cap = window.Capacitor, CapApp = Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.App;
+  if (CapApp) CapApp.addListener("backButton", () => { if (!$("modal").classList.contains("hidden")) $("modal").classList.add("hidden"); else location.href = "../mogul/"; });
+
+  render();
+  if (game.done) setTimeout(() => openStats(true), 300);
+  else if (!store.seenHelp) { store.seenHelp = true; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) {} openHelp(); }
+  window.DF = { P, get game() { return game; }, grade, chains, makePuzzle, shareText, stats, POSES };
+})();
+</script>
+</body>
+</html>

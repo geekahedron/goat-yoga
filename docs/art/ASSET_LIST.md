@@ -153,6 +153,8 @@ Used in the class editor palette, the sequence slots and the class progress stri
 | SH-13 | Mat skins as EN-02 variants: Rainbow, Galaxy, Golden | 64×72 each | P2 |
 | SH-14 | Renovation icon (hard hat + paint roller) | 64×64 | P2 |
 | SH-15 | Shop tab icon (shopping bag with lotus) | 32×32 | P1 |
+| SH-16 | Drive-Thru Dharma: the founder in a hairnet and visor (idle, frantic, proud), counter/drive-thru window background, 5 food items (tofu burger, sweet potato fries, kale shake, sad salad, chakra wrap), a car silhouette for the queue | 64–360 | P2 |
+| SH-17 | Private-lesson clients, 6 portraits: Famous DJ, Tech CEO, Minor Royalty, Billionaire's Dog, Pop Star in disguise, Retired Rodeo Champion (happy and unimpressed variants) | 128×128 | P2 |
 
 ## 10. Roadmap features (P3)
 

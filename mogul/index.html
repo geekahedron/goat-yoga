@@ -64,6 +64,18 @@
     .proj { display:flex; gap:8px; align-items:center; background:var(--cream); border-radius:14px; padding:8px 10px; margin-bottom:6px; box-shadow:0 2px 0 var(--shadow); }
     .proj .pe { font-size:1.4rem; } .proj .cd { font-weight:900; font-variant-numeric:tabular-nums; font-size:.85rem; color:var(--sage-dk); }
     .lvlup { text-align:center; background:linear-gradient(180deg,#fff3d6,#fde3a7); border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 0 0 2px var(--gold); }
+    .hustle { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px; }
+    .hustle button { border:0; border-radius:14px; background:var(--cream); min-height:64px; font-size:1.8rem; box-shadow:0 3px 0 var(--shadow); }
+    .hustle button:active { transform:translateY(2px); }
+    .ticket { background:#fff; border-radius:14px; padding:10px; box-shadow:0 2px 0 var(--shadow); text-align:center; margin-top:8px; }
+    .ticket .items { font-size:1.9rem; letter-spacing:4px; }
+    .ticket .items .got { opacity:.25; }
+    .tray { min-height:44px; font-size:1.5rem; text-align:center; margin-top:8px; background:rgba(250,244,234,.6); border-radius:12px; padding:6px; }
+    .pv-show { font-size:4.2rem; height:110px; display:grid; place-items:center; }
+    .pv-pal { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+    .pv-pal button { border:0; border-radius:14px; background:var(--cream); padding:8px 4px; min-height:70px; box-shadow:0 3px 0 var(--shadow); display:flex; flex-direction:column; align-items:center; font-size:1.7rem; }
+    .pv-pal button b { font-size:.62rem; }
+    .shake { animation:shake .3s; } @keyframes shake { 25% { transform:translateX(-6px); } 75% { transform:translateX(6px); } }
     #ad { position:absolute; inset:0; z-index:60; background:rgba(20,14,10,.88); display:flex; align-items:center; justify-content:center; padding:20px; }
     .adcard { background:#fff; border-radius:22px; padding:22px 18px; width:100%; max-width:360px; text-align:center; position:relative; }
     .adcard .pe { font-size:4rem; animation:bob 1.2s ease-in-out infinite alternate; display:inline-block; }
@@ -381,6 +393,7 @@
     invest:  { t:"Start a studio project", n:1, r:{gems:10} },
     theme:   { t:"Run a class with a trend theme", n:1, r:{gems:5, money:100} },
     full:    { t:"Fill every mat in a class", n:1, r:{gems:10} },
+    hustle:  { t:"Work a side hustle", n:1, r:{gems:5, money:100} },
   };
   const ADS = [["🥤", "OM-NOM Protein Bars", "Now with 30% more chakra."], ["🛏️", "Mindful Mattress", "Sleep like you're in Savasana. Forever."],
     ["🍵", "Matcha-Matcha", "The tea that matches your mat."], ["🩳", "Stretch-Armstrong Leggings", "They go wherever your hamstrings won't."], ["🕯️", "Aura Candles", "Smells like a $40 candle. Because it is."]];
@@ -398,6 +411,15 @@
   const MATS = { classic:{ n:"Terracotta", cost:0, sw:"#c97868" }, rainbow:{ n:"Rainbow", cost:80, sw:"linear-gradient(90deg,#e57373,#ffd54f,#81c784,#64b5f6,#ba68c8)" },
     galaxy:{ n:"Galaxy", cost:120, sw:"#2c2f5a" }, golden:{ n:"Golden", cost:200, sw:"#d4a04a" } };
 
+  // Side hustles: silly, but a real catch-up strategy (pay doubles while cash is low and scales with level).
+  const FF_ITEMS = { burger:["🍔", "Tofu burger"], fries:["🍟", "Sweet potato fries"], shake:["🥤", "Kale shake"], salad:["🥗", "Sad salad"], wrap:["🌯", "Chakra wrap"] };
+  const FF_LINES = ["\"Can you make it… more mindful?\"", "\"I'm on a cleanse, so extra fries.\"", "\"Is the kale ethically stressed?\"", "\"Hurry, my sound bath starts in five.\"",
+    "\"Do you validate parking? Or feelings?\"", "\"Wait, aren't you that yoga person?\"", "\"No ice. Ice is a construct.\""];
+  const FF_SECS = 25, FF_CAR_MS = 2000;
+  const CLIENTS = [["🕶️", "A Famous DJ", "wants to \"drop the bass\" emotionally."], ["💼", "A Tech CEO", "has 40 minutes and wants 400 minutes of results."], ["👑", "Minor Royalty", "may not be touched, looked at, or corrected."],
+    ["🐕", "A Billionaire's Dog", "is the client. The billionaire is just here to watch."], ["🎤", "A Pop Star (incognito)", "is wearing a disguise that is just bigger sunglasses."], ["🤠", "A Retired Rodeo Champion", "wants to wrangle their hamstrings."]];
+  const PV_ROUNDS = [3, 4, 5], PV_MULT = [1, 1.5, 2.5];
+
   // ================= State =================
   let state;
   function freshState() {
@@ -413,6 +435,7 @@
       lastSeen:Date.now(), seenTips:{},
       level:1, xp:0, gems:25, projects:[], reno:0, wk:{classes:0}, daily:null, streak:{n:0, last:null}, cal:0, savers:0,
       shop:{}, cos:{ owned:["classic", "mat:classic"], theme:"classic", mat:"classic" }, levelUps:[],
+      side:{ shift:-1, extra:-1, priv:-1, earned:0 },
     };
   }
   const ui = { tab:"today", editing:null, sel:null, segView:"office", lab:[], modal:null, run:null };
@@ -442,7 +465,11 @@
   const fmtDur = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return h ? `${h}h ${m}m` : `${m}:${String(sec).padStart(2, "0")}`; };
   const rewardTxt = (r) => [r.money ? money(r.money) : "", r.gems ? gemsTxt(r.gems) : ""].filter(Boolean).join(" + ");
   function grant(r) { state.money += r.money || 0; state.gems += r.gems || 0; }
-  const energyOf = (id) => STAFF[id].en + (id === "you" && state.rested ? 1 : 0);
+  const energyOf = (id) => STAFF[id].en + (id === "you" ? (state.rested ? 1 : 0) - (state.side.priv === state.day ? 1 : 0) : 0);
+  const cashLow = () => state.money < 100 + 50 * state.level;
+  const ffPay = () => (3 + state.level) * (cashLow() ? 2 : 1);
+  const pvBase = () => Math.round((20 + 12 * state.level) * (state.rating / 3.5)) * (cashLow() ? 2 : 1);
+  const shiftOpen = () => state.side.shift !== state.day || state.side.extra === state.day && state.side.shiftN < 2;
   const pctColor = (p) => p >= 0.75 ? "var(--ok)" : p >= 0.55 ? "#9c7330" : "var(--danger)";
   const segIcons = (counts) => Object.keys(SEGS).filter(k => counts[k] >= 0.5).sort((a, b) => counts[b] - counts[a]).map(k => `${SEGS[k].e}×${Math.round(counts[k])}`).join(" ");
   let toastT;
@@ -470,7 +497,7 @@
       return `<div class="lvlup"><div style="font-size:1.6rem">🎉</div><b>Studio level ${L}!</b><div class="muted">+${gemsTxt(15)} · +${money(100 * L)}</div>${u.length ? `<div class="muted" style="margin-top:4px">Unlocked: ${u.join(", ")}</div>` : ""}</div>`; }).join("");
   }
   function flushLevelUps() {
-    if (ui.run || !state.levelUps.length || $("ad").classList.contains("hidden") === false) return;
+    if (ui.run || ui.mg || !state.levelUps.length || $("ad").classList.contains("hidden") === false) return;
     const lv = state.levelUps.splice(0); Platform.haptic(40);
     openModal("html", `${levelUpHTML(lv)}<button class="btn wide" data-act="closeModal">Keep growing</button>`);
   }
@@ -738,6 +765,7 @@
     const scheduledBroken = state.plan.map(p => p.cls && classById(p.cls)).filter(Boolean).find(c => analyze(c).broken.length >= 2);
     if (state.day === 0) return ["🧘", "Welcome to your studio! Two classes are on today's timetable. Tap <b>Open the studio</b> and read the reviews."];
     if (state.daily && !state.daily.checked) return ["🎁", "Your daily check-in is ready. Tap 🎁 at the top. Come back every day to grow your streak."];
+    if (state.money < 60 && state.day > 0) return ["🍔", "Cash is tight. <b>Side hustles</b> (below the timetable) pay double while you're low. Flip burgers or teach a celebrity."];
     if (scheduledBroken && state.stats.classes < 30) return ["😵", `<b>${scheduledBroken.name}</b> has clunky transitions. In <b>Classes</b>, make each pose start where the last one ended (🧍🧎🛌).`];
     if (state.stats.lastTurned >= 3) return ["🚪", `You turned away <b>${state.stats.lastTurned}</b> people yesterday. Buy more mats in <b>Studio</b>.`];
     if (!Object.keys(state.discovered).length && state.day >= 2) return ["🧪", "Try the <b>Trend Lab</b>: combine two ideas into a new class theme. Some become hits."];
@@ -796,11 +824,23 @@
       ${over.length ? `<p class="warn">${over.map(k => STAFF[k].n).join(", ")}: too many classes today (max ${over.map(k => energyOf(k)).join("/")}).</p>` : ""}
       <button class="btn alt wide" data-act="open" ${state.plan.some(p => p.cls && p.ins) ? "" : "disabled"} style="margin-top:4px">Open the studio ▶</button>
       ${!state.rested && state.daily.espresso !== state.day ? `<button class="btn ghost wide sm" data-act="adEspresso" style="margin-top:8px">📺 Espresso shot: watch a sponsor for +1 founder class today</button>` : ""}
+      ${hustleHTML()}
       <div class="panel" style="margin-top:14px"><div class="row"><b class="grow">Week ${week()} review</b><span class="muted">Sunday night</span></div>
         ${goals.map(g => `<div class="kv"><span>${goalDone(g) ? "✅" : "⬜"} ${g.text}</span></div>`).join("")}
         <div class="muted" style="margin-top:4px">Each goal: +${money(gr.money)} · ${gemsTxt(gr.gems)} · +20 XP. No penalty for missing one.</div></div>`;
   }
 
+  function hustleHTML() {
+    const S = state.side, low = cashLow(), use = energyUse(state.plan), founderLeft = energyOf("you") - (use.you || 0);
+    const ffBtn = shiftOpen() ? `<button class="btn sm" data-act="side" data-arg="ff">Work a shift</button>`
+      : S.extra !== state.day ? `<button class="btn sm ghost" data-act="adShift">📺 Overtime</button>` : `<span class="chip">Done today</span>`;
+    const pvBtn = S.priv === state.day ? `<span class="chip">Done today</span>` : founderLeft <= 0 && !(state.side.priv === state.day)
+      ? `<button class="btn sm ghost" disabled>No energy</button>` : `<button class="btn sm" data-act="side" data-arg="pv">Book it</button>`;
+    return `<div class="panel" style="margin-top:14px"><div class="row"><b class="grow">💼 Side hustles</b>${low ? `<span class="chip hot">🆘 Cash is low: pay ×2</span>` : ""}</div>
+      <div class="opt"><span class="pe">🍔</span><div class="grow"><b>Drive-Thru Dharma</b><div class="muted">${FF_SECS}-second fry-cook shift. ${money(ffPay())} per item served. Once a day.</div></div>${ffBtn}</div>
+      <div class="opt"><span class="pe">🕶️</span><div class="grow"><b>Private lesson</b><div class="muted">Memorize a celebrity's flow. Up to ${money(pvBase() * 5)}. Uses one of your founder classes today.</div></div>${pvBtn}</div>
+      ${founderLeft <= 0 && S.priv !== state.day ? `<p class="muted" style="margin:0">Unschedule one of your own classes to free up energy for a private lesson.</p>` : ""}</div>`;
+  }
   function classCard(c, extra = "") {
     const A = analyze(c);
     const seq = A.poses.map((p, i) => (i ? (A.links[i] === true ? `<span class="lk">🔗</span>` : A.links[i] === false ? `<span class="bk">✕</span>` : " ") : "") + (p ? p.e : "▫️")).join("");
@@ -1080,6 +1120,109 @@
       <p class="muted">New trends in the city: 📈 ${state.feed.hot.map(k => ING[k].e).join(" ")} · 📉 ${state.feed.over.map(k => ING[k].e).join(" ")}</p></div>`;
   }
 
+  // ================= Side-hustle minigames =================
+  function mgOpen(html) { const ov = $("overlay"); ov.classList.remove("hidden"); ov.innerHTML = html; }
+  function mgClose() { if (ui.mg) clearInterval(ui.mg.timer); ui.mg = null; $("overlay").classList.add("hidden"); render(); flushLevelUps(); }
+  function sideIntro(kind) {
+    if (kind === "ff") {
+      ui.mg = { kind:"ff", pay:ffPay() };
+      mgOpen(`<div class="run-head">🍔 Drive-Thru Dharma<small>Your other job. Nobody from the studio can know.</small></div>
+        <div class="run-card"><div style="font-size:4rem">🧑‍🍳</div><p>Tap the items on each order. Serve as many customers as you can in <b>${FF_SECS} seconds</b>.<br>Wrong item? The tray goes in the bin.</p>
+        <p><b>${money(ui.mg.pay)}</b> per item${cashLow() ? " (doubled: cash is low)" : ""} · ½ XP each · a new car every ${FF_CAR_MS / 1000}s</p></div>
+        <div class="row" style="justify-content:center"><button class="btn ghost" data-act="mgClose">Not today</button><button class="btn alt" data-act="ffStart">Clock in ▶</button></div>`);
+    } else {
+      const [e, n, line] = pick(CLIENTS);
+      ui.mg = { kind:"pv", e, n, base:pvBase(), round:0, earned:0 };
+      mgOpen(`<div class="run-head">${e} Private lesson<small>${n} ${line}</small></div>
+        <div class="run-card"><div style="font-size:4rem">${e}</div><p>Watch the flow they want, then repeat it pose by pose. Three rounds, each longer than the last.<br>One mistake ends the session, but you keep what you've earned.</p>
+        <p>Rounds pay <b>${PV_MULT.map(m => money(ui.mg.base * m)).join(" → ")}</b>${cashLow() ? " (doubled: cash is low)" : ""}</p><p class="muted">Uses one of your founder classes today.</p></div>
+        <div class="row" style="justify-content:center"><button class="btn ghost" data-act="mgClose">Cancel</button><button class="btn alt" data-act="pvStart">Begin ▶</button></div>`);
+    }
+  }
+  // --- Drive-Thru Dharma ---
+  function ffOrder() { const ks = Object.keys(FF_ITEMS), n = 2 + Math.floor(rnd() * Math.min(3, 1 + state.level / 2)), o = [];
+    for (let i = 0; i < n; i++) o.push(pick(ks)); return { items:o, who:SEGS[pick(Object.keys(SEGS))].e, line:pick(FF_LINES) }; }
+  function ffStart() {
+    const M = ui.mg; const S = state.side;
+    if (S.shift === state.day) S.shiftN = (S.shiftN || 1) + 1; else { S.shift = state.day; S.shiftN = 1; }
+    questProg("hustle");
+    Object.assign(M, { start:Date.now(), end:Date.now() + FF_SECS * 1000, served:0, items:0, arrived:2, order:ffOrder(), tray:[], miss:0 });
+    mgOpen(`<div class="run-head">🍔 Drive-Thru Dharma<small id="ff-stats"></small></div><div class="bar" style="margin-top:8px"><i id="ff-time" style="width:100%;background:var(--terracotta)"></i></div>
+      <div class="ticket" id="ff-ticket"></div><div class="tray" id="ff-tray"></div>
+      <div class="hustle">${Object.keys(FF_ITEMS).map(k => `<button data-act="ffItem" data-arg="${k}" aria-label="${FF_ITEMS[k][1]}">${FF_ITEMS[k][0]}</button>`).join("")}</div>
+      <div class="run-card" id="ff-msg"></div>`);
+    ffDraw();
+    M.timer = setInterval(() => { const left = M.end - Date.now(); const b = $("ff-time"); if (b) b.style.width = `${Math.max(0, left / (FF_SECS * 10))}%`; if (left <= 0) return ffEnd();
+      M.arrived = 2 + Math.floor((Date.now() - M.start) / FF_CAR_MS); if (M.order.wait && M.arrived > M.served) { M.order = ffOrder(); ffDraw(); } }, 100);
+  }
+  function ffDraw() {
+    const M = ui.mg, o = M.order;
+    $("ff-stats").textContent = `${M.served} served · ${money(M.items * M.pay)} earned · 🚗 ${Math.max(0, M.arrived - M.served - (o.wait ? 0 : 1))} waiting`;
+    if (o.wait) { $("ff-ticket").innerHTML = `<div class="muted">🚗 Waiting for the next car…</div><div class="items">⏳</div>`; $("ff-tray").textContent = "Tray"; return; }
+    const trayCopy = M.tray.slice();
+    $("ff-ticket").innerHTML = `<div class="muted">${o.who} ${o.line}</div><div class="items">${o.items.map(k => { const i = trayCopy.indexOf(k); if (i >= 0) { trayCopy.splice(i, 1); return `<span class="got">${FF_ITEMS[k][0]}</span>`; } return FF_ITEMS[k][0]; }).join("")}</div>`;
+    $("ff-tray").textContent = M.tray.map(k => FF_ITEMS[k][0]).join(" ") || "Tray";
+  }
+  function ffItem(k) {
+    const M = ui.mg; if (!M || M.kind !== "ff" || !M.order || M.order.wait || M.over) return;
+    const need = M.order.items.filter(x => x === k).length, have = M.tray.filter(x => x === k).length;
+    if (have >= need) { M.tray = []; M.miss++; $("ff-msg").innerHTML = `<div class="warn">😬 Wrong order! Tray binned.</div>`; $("ff-tray").classList.remove("shake"); void $("ff-tray").offsetWidth; $("ff-tray").classList.add("shake"); Platform.haptic(30); ffDraw(); return; }
+    M.tray.push(k); Platform.haptic(6);
+    if (M.tray.length === M.order.items.length) { M.served++; M.items += M.tray.length; M.tray = []; M.order = M.arrived > M.served ? ffOrder() : { wait:true }; $("ff-msg").innerHTML = `<div class="muted">${pick(["🙏 Namaste, enjoy!", "✨ Order up!", "😌 Served with intention.", "🧘 Have a centered day!"])}</div>`; }
+    ffDraw();
+  }
+  function ffEnd() {
+    const M = ui.mg; clearInterval(M.timer); M.over = true;
+    const pay = M.items * M.pay, tip = M.served >= 8 && !M.miss ? Math.round(pay * 0.25) : 0;
+    state.money += pay + tip; state.side.earned += pay + tip; addXP(Math.ceil(M.items / 2));
+    if (M.served >= 10) state.gems += 3;
+    save();
+    mgOpen(`<div class="run-head">🍔 Shift over<small>You smell like fries and inner peace.</small></div>
+      <div class="run-card"><div class="big">+${money(pay + tip)}</div><div class="muted">${M.served} customers · ${M.items} items · ${M.miss} binned trays</div>
+      ${tip ? `<p>💸 Flawless shift: +25% tip jar (${money(tip)})</p>` : ""}${M.served >= 10 ? `<p>⭐ Employee of the hour: +${gemsTxt(3)}</p>` : ""}
+      <p class="muted">${M.served >= 10 ? "Your manager wants to promote you. You politely decline: you're a mogul." : M.served >= 5 ? "Solid shift. Your regulars didn't recognize you in the hairnet." : "The ice cream machine was broken again. Not your fault."}</p></div>
+      <button class="btn alt wide" data-act="mgClose">Back to the studio ▶</button>`);
+  }
+  // --- Private lesson ---
+  function pvStart() {
+    const M = ui.mg; if (!M || M.kind !== "pv") return; if (M.round === 0) { state.side.priv = state.day; questProg("hustle"); }
+    const n = PV_ROUNDS[M.round], pool = state.poses.slice().sort(() => rnd() - 0.5);
+    M.seq = pool.slice(0, n); M.pos = 0;
+    const pal = pool.slice(0, Math.min(pool.length, n + 3)).sort(() => rnd() - 0.5);
+    mgOpen(`<div class="run-head">${M.e} Round ${M.round + 1} of 3<small>${M.n} · ${money(M.earned)} earned so far</small></div>
+      <div class="room"><div class="pv-show" id="pv-show">👀</div><div class="strip" id="pv-strip">${M.seq.map(() => `<span>·</span>`).join("")}</div></div>
+      <div class="muted" style="text-align:center;margin-top:8px" id="pv-msg">Watch closely…</div>
+      <div class="pv-pal" id="pv-pal" style="visibility:hidden">${pal.map(k => `<button data-act="pvTap" data-arg="${k}"><span>${POSES[k].e}</span><b>${POSES[k].n}</b></button>`).join("")}</div>`);
+    let i = 0; M.showing = true;
+    const step = () => { const el = $("pv-show"); if (!el || ui.mg !== M) return;
+      if (i < M.seq.length) { el.textContent = POSES[M.seq[i]].e; const st = document.querySelectorAll("#pv-strip span"); st.forEach((x, j) => x.classList.toggle("on", j === i)); i++; M.timer = setTimeout(() => { el.textContent = ""; M.timer = setTimeout(step, 180); }, Math.max(450, 850 - state.level * 25)); }
+      else { M.showing = false; el.textContent = "🫵"; document.querySelectorAll("#pv-strip span").forEach(x => x.classList.remove("on")); $("pv-msg").textContent = "Your turn. Repeat the flow in order."; $("pv-pal").style.visibility = "visible"; } };
+    M.timer = setTimeout(step, 700);
+  }
+  function pvTap(k) {
+    const M = ui.mg; if (!M || M.kind !== "pv" || M.showing || !M.seq) return;
+    const strip = document.querySelectorAll("#pv-strip span");
+    if (M.seq[M.pos] !== k) { strip[M.pos].textContent = "✕"; strip[M.pos].classList.add("bad"); Platform.haptic(40); M.seq = null; return setTimeout(() => pvEnd(false), 700); }
+    strip[M.pos].textContent = POSES[k].e; strip[M.pos].classList.add("done"); M.pos++; Platform.haptic(8);
+    if (M.pos >= M.seq.length) {
+      const pay = Math.round(M.base * PV_MULT[M.round]); M.earned += pay; M.round++; M.seq = null;
+      $("pv-msg").innerHTML = `<b>✨ Perfect flow! +${money(pay)}</b>`;
+      setTimeout(() => M.round >= PV_ROUNDS.length ? pvEnd(true) : pvStart(), 900);
+    }
+  }
+  function pvEnd(perfect) {
+    const M = ui.mg; if (!M || M.kind !== "pv") return; clearTimeout(M.timer); M.done = true;
+    state.money += M.earned; state.side.earned += M.earned; addXP(5 + M.round * 10);
+    if (perfect) { state.rating = clamp(state.rating + 0.03, 1, 5); state.vibe = clamp(state.vibe + 0.05, -1, 1); }
+    save();
+    mgOpen(`<div class="run-head">${M.e} Session over<small>${M.n}</small></div>
+      <div class="run-card"><div class="big">+${money(M.earned)}</div><div class="muted">${M.round}/3 rounds · +${5 + M.round * 10} XP</div>
+      <div class="review"><small>${M.e} ${M.n}</small>${perfect ? pick(["Life-changing. I'm telling all my famous friends.", "I felt seen. Then I felt stretched. 10/10.", "I will be posting about this. Tastefully. To 40 million people."])
+        : M.round ? pick(["Pretty good! Though you lost me at the end.", "We were vibing until we weren't.", "Solid. My assistant will leave a review."]) : pick(["I asked for a flow and got a flounder.", "That was not the pose I wanted. My people will call your people.", "Interesting choice. Wrong, but interesting."])}</div>
+      ${perfect ? `<p>📸 They posted about it: rating +0.03, vibe more Hype.</p>` : ""}</div>
+      <button class="btn alt wide" data-act="mgClose">Back to the studio ▶</button>`);
+  }
+
   // ================= Actions =================
   function testTrend() {
     const [a, b] = ui.lab; if (!a || !b) return;
@@ -1145,6 +1288,13 @@
       case "adRush": { const p = state.projects[+arg]; if (!p) break; watchAd(() => { p.end -= 15 * 60000; tickProjects(); }); break; }
       case "adDone": closeAd(true); save(); render(); if (ui.run && ui.run.done) showDaySummary(); break;
       case "adSkip": closeAd(false); break;
+      case "side": sideIntro(arg); break;
+      case "mgClose": mgClose(); break;
+      case "ffStart": ffStart(); break;
+      case "ffItem": ffItem(arg); break;
+      case "pvStart": pvStart(); break;
+      case "pvTap": pvTap(arg); break;
+      case "adShift": watchAd(() => { state.side.extra = state.day; toast("📺 Overtime approved: one more shift today."); }); break;
       case "adEspresso": watchAd(() => { state.rested = true; state.daily.espresso = state.day; toast("☕ Espresso! You can teach one extra class today."); }); break;
       case "adLab": watchAd(() => { state.daily.labFree++; toast("🧪 +1 free test"); }); break;
       case "adDouble": { const r = ui.run && ui.run.res; if (!r || r.doubled) break; const net = r.revenue + r.dues - r.cost; if (net <= 0) break;
@@ -1178,13 +1328,14 @@
   });
 
   // Escape / Android back closes the top-most sheet or editor (Capacitor: hook App 'backButton' to the same function).
-  function goBack() { if (!$("ad").classList.contains("hidden")) { closeAd(false); return true; } if (ui.modal) { closeModal(); return true; } if (ui.editing) { ui.editing = null; ui.sel = null; render(); return true; } return false; }
+  function goBack() { if (!$("ad").classList.contains("hidden")) { closeAd(false); return true; } if (ui.mg) { const M = ui.mg; if (M.kind === "ff" ? (!M.end || M.over) : (M.round === 0 && !M.seq && !M.showing) || M.done) mgClose(); return true; } if (ui.modal) { closeModal(); return true; } if (ui.editing) { ui.editing = null; ui.sel = null; render(); return true; } return false; }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") goBack(); });
 
   // ================= Boot =================
   state = Platform.store.get(SAVE_KEY);
   if (!state || state.v !== 1) state = freshState();
-  { const f = freshState(); for (const k in f) if (state[k] === undefined) state[k] = f[k]; } // migrate older saves
+  { const f = freshState(); for (const k in f) if (state[k] === undefined) state[k] = f[k]; }
+  ui.mg = null; // migrate older saves
   state.money = Math.max(0, state.money);
   if (!state.feed) rollFeed();
   if (state.vibe == null) state.vibe = 0;
@@ -1215,7 +1366,7 @@
   }, 1000);
 
   // Test hooks for automated playtests
-  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, forecast, analyze, segSat, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, watchAd, closeAd,
+  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, forecast, analyze, segSat, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, sideIntro, ffPay, pvBase, cashLow, watchAd, closeAd,
     shift(ms) { timeShift += ms; }, SEGS, POSES, ING, STAFF, UPGRADES, ui };
 })();
 </script>

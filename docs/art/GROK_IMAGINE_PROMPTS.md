@@ -242,3 +242,19 @@ Cheerful parody advertisement illustration, no text: {AD}. Centered, soft pastel
 ```
 
 `{AD}`: a protein bar meditating on a cushion · a mattress lying in Savasana with a sleep mask · a cup of matcha sitting on a matching green yoga mat · a pair of stretchy leggings stretching impossibly far · a scented candle glowing with a rainbow aura.
+
+## 12. Side hustles (SH-16, SH-17)
+
+```
+[STYLE block]
+Character sprite sheet, 3 frames in a row: the cartoon yoga studio founder working a fast-food drive-thru, wearing a paper hat, hairnet and a name tag with no text, (1) calm idle smile, (2) frantic juggling burgers and fries, (3) proudly holding up a tray. Same character and proportions in every frame. Flat pure green #00FF00 background.
+```
+
+Food items, one grid: a tofu burger, a carton of sweet potato fries, a green kale shake in a cup with a straw, a sad droopy salad in a bowl, a burrito wrap glowing with a rainbow chakra stripe.
+
+```
+[STYLE block]
+Portrait icon of a comedic private yoga client, head and shoulders, expressive face: {CLIENT}. Two variants side by side: delighted, and unimpressed. Flat pure green #00FF00 background.
+```
+
+`{CLIENT}`: a famous DJ with huge headphones and sunglasses · a tech CEO in a gray hoodie holding a smartwatch · minor royalty with a tiny crown and a pearl necklace · a pampered dog in a cashmere sweater (the billionaire's dog) · a pop star in a disguise that is just bigger sunglasses and a scarf · a retired rodeo champion with a cowboy hat and a big belt buckle.

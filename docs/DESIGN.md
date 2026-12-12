@@ -88,6 +88,14 @@ The design's main tension, as a meter from −1 (🌿 *beloved local secret*) to
 - *Balanced* (themes only in the evening slots): drifts Authentic (around −0.4). Similar money, about 160 members and the best rating.
 - In v0.2, exponential rent capped one studio around weeks 8–9. In v0.3 the soft ceiling is instead *capacity*: 26 mats, 5 slots, staff energy. Renovation is the endless sink, and the second location is the natural next layer.
 
+## Side hustles: the catch-up mechanic (v0.3.1)
+
+Silly in tone, but a real strategy. Both are on the Today tab and pay **×2 while cash is low** (below $100 + $50 × level), so a struggling studio climbs back fast. The doubling switches off once you've caught up.
+
+- **🍔 Drive-Thru Dharma** (action minigame, once per game day, +1 shift for a sponsor ad): 25 seconds of tapping the items on each order (🍔🍟🥤🥗🌯). A wrong item bins the tray. A new car arrives every 2 seconds, which caps a shift at about 14 customers. Pays $(3 + level) per item and ½ XP each, +25% for a flawless 8+ order shift, 💎3 for 10+ customers. A perfect broke shift at Lv 1 is about $300, around two good early days. It costs no energy, so it's pure upside on a slow day.
+- **🕶️ Private lesson** (memory minigame, once per game day): a celebrity client (Famous DJ, Tech CEO, a Billionaire's Dog…) shows a flow of 3, 4, then 5 of your owned poses, and you repeat it. One mistake ends the session, but you keep what you've earned. Each round pays base × 1 / 1.5 / 2.5, where base = (20 + 12 × level) × rating/3.5. **It costs one founder class today**, which is the real decision: a perfect session beats a weak class early, but you give up that class's members, reviews and XP. A perfect session also bumps rating (+0.03) and vibe toward Hype ("they posted about it").
+- Unlocking more poses makes private lessons harder (a bigger palette), and the pose flash speeds up with level.
+
 ## Progression, retention and monetization (v0.3)
 
 **Investment (long-term hooks)**
@@ -125,6 +133,8 @@ The design's main tension, as a meter from −1 (🌿 *beloved local secret*) to
 8. **Art pass.** Replace the emoji with the assets in `docs/art/`.
 
 ## Iteration log
+
+- **v0.3.1:** side hustles: Drive-Thru Dharma (fast-food tapping, capped by a car queue) and Private lessons (pose-memory, costs a founder class), with double pay while cash is low, an overtime ad and a "Work a side hustle" daily quest.
 
 - **v0.3:** removed rent, debt and every failure state (money is floored at $0, and the weekly review only pays out). Added studio level/XP with level-gated unlocks, real-time projects with contractors and rushing, endless Renovation, a daily check-in calendar, streaks with a streak saver, 3 daily quests, daily free lab tests, gems, simulated rewarded ads (6 placements, daily cap), and a Shop tab (gem packs, Starter, VIP, Investor, cash bundles, The Goat, second contractor, themes and mat skins). Rating and members moved from the HUD to the Today header; the HUD shows money, gems and the daily button.
 

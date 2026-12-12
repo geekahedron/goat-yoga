@@ -33,6 +33,8 @@ A third prototype that turns Yoga Mogul into a character collector. Recruit comi
 - **Pose-Off:** battles resolve automatically. 🔥 Power beats 🌊 Flow beats 🌿 Restore beats 🔥 Power; 🌀 Chaos is random. Each signature pose starts and ends in a stance (🧍🧎🛌). Order your class so each pose starts where the last one ended: every link gives +25% attack, and linking the whole class (Perfect Flow) gives +15% composure. The front yogi takes the hits.
 - **Power up:** level up with zen. Certify (Drop-in → Regular → RYT-200 → RYT-500 → Guru → Enlightened) with shards to raise power and the level cap. Wins give shards of rival yogis, so you can eventually recruit them.
 - **Daily:** a 7-day check-in that never resets, three daily "classes" (quests), and three Breath Workshops (a rhythm-tap minigame that gives free levels; scoring 80% or more unlocks auto-sweep).
+- **Odds:** each stage shows an estimated win chance (Easy, Favored, Even, Tough), based on 40 simulated fights. Crits (higher with Flex) and dodges (higher with Balance) mean close fights can go either way.
+- **Coach Priya:** seven first-time goals with rewards walk new players through the studio, flow links, the first win, recruiting, leveling up and the Breath Workshop. You can skip them.
 - **Retreats:** send a yogi away for 2, 10 or 30 minutes (short timers for the prototype) to bring back zen, flyers and shards.
 
 Enemy difficulty is controlled by `TUNE` near the top of the script.

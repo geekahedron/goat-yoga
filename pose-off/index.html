@@ -153,14 +153,50 @@
     .unit .hp > i { position:absolute; left:0; top:0; bottom:0; background:var(--ok); transition:width .25s; }
     .unit .hp > s { position:absolute; right:0; top:0; bottom:0; background:#7fb3d5; transition:width .25s; }
     .unit .pips { font-size:.5rem; letter-spacing:1px; color:var(--gold); height:.7rem; }
-    .unit.ko { opacity:.3; filter:grayscale(1); }
+    .unit.ko { opacity:.3; filter:grayscale(1); transform:rotate(-8deg) translateY(4px); }
+    .unit .ustyle { position:absolute; top:-7px; right:-6px; width:22px; height:22px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:.72rem; box-shadow:0 1px 2px var(--shadow); }
+    .unit.lunge { animation:lungeUp .38s ease-out; }
+    .side.foe .unit.lunge { animation-name:lungeDown; }
+    @keyframes lungeUp { 40% { transform:translateY(-18px) scale(1.1); } }
+    @keyframes lungeDown { 40% { transform:translateY(18px) scale(1.1); } }
+    .unit.shake { animation:shake .38s; }
+    @keyframes shake { 20% { transform:translateX(-6px) rotate(-3deg); } 40% { transform:translateX(6px) rotate(3deg); } 60% { transform:translateX(-3px); } 80% { transform:translateX(3px); } }
+    .blink { align-self:center; font-size:.75rem; opacity:.18; filter:grayscale(1); margin:0 -3px; }
+    .blink.on { opacity:1; filter:none; }
+    .arena { flex:1; display:flex; flex-direction:column; justify-content:space-between; margin:10px 0 0; border-radius:20px; padding:16px 4px; position:relative; overflow:hidden;
+      background:repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 44px, rgba(0,0,0,.03) 44px 88px), linear-gradient(180deg, #ecd0aa, #deb890);
+      box-shadow:inset 0 0 0 3px rgba(58,42,34,.08), 0 3px 0 var(--shadow); }
+    .slabel { text-align:center; font-size:.62rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 6px; }
+    .side + .slabel { margin:6px 0 0; }
+    .vs { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; position:relative; }
+    .vs::before { content:"VS"; position:absolute; font-size:4.5rem; font-weight:900; color:rgba(58,42,34,.07); letter-spacing:-.04em; }
+    .blog .old { display:block; opacity:.38; font-size:.76rem; font-weight:700; margin-bottom:4px; }
+    .blog .cur { display:block; }
+    .pop.crit { color:#b9760f; font-size:1.35rem; }
+    .pop.miss { color:var(--ink-soft); font-size:.8rem; }
+    .skillban { position:absolute; left:0; right:0; top:44%; text-align:center; font-weight:900; font-size:1.25rem; color:#fff; padding:9px 4px; opacity:0; pointer-events:none; z-index:3;
+      background:linear-gradient(90deg, transparent, rgba(138,79,168,.92) 18%, rgba(138,79,168,.92) 82%, transparent); text-shadow:0 1px 2px rgba(0,0,0,.35); }
+    .skillban.mine { background:linear-gradient(90deg, transparent, rgba(77,94,64,.92) 18%, rgba(77,94,64,.92) 82%, transparent); }
+    .skillban.on { animation:ban 1.1s ease-out; }
+    @keyframes ban { 0% { opacity:0; transform:scaleX(.3); } 18% { opacity:1; transform:scaleX(1); } 75% { opacity:1; } 100% { opacity:0; } }
+    .confetti { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:4; }
+    .confetti span { position:absolute; top:-40px; font-size:1.5rem; animation:fall linear forwards; }
+    @keyframes fall { to { transform:translateY(115vh) rotate(600deg); } }
+    .coach { display:flex; gap:10px; align-items:center; background:var(--cream); border-radius:16px; padding:10px 12px; margin-bottom:12px;
+      box-shadow:0 0 0 3px var(--gold), 0 3px 0 var(--shadow); font-size:.85rem; line-height:1.35; }
+    .coach.ok { box-shadow:0 0 0 3px var(--ok), 0 3px 0 var(--shadow); }
+    .coach .cemo { font-size:1.9rem; }
+    .coach small { display:block; font-size:.66rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--terracotta); }
+    .coach .skip { border:0; background:none; font-size:.66rem; color:var(--ink-soft); text-decoration:underline; padding:0; margin-left:6px; }
+    .hl { outline:3px solid var(--gold) !important; outline-offset:2px; animation:hlp 1.1s infinite; }
+    @keyframes hlp { 50% { outline-color:rgba(212,160,74,.15); } }
     .unit.act { transform:translateY(-6px) scale(1.06); box-shadow:0 0 0 3px var(--gold), 0 4px 0 var(--shadow); }
     .side.foe .unit.act { transform:translateY(6px) scale(1.06); }
     .unit .stun { position:absolute; top:-6px; left:-4px; font-size:.9rem; }
     .pop { position:absolute; top:10px; left:50%; transform:translateX(-50%); font-weight:900; font-size:1rem; pointer-events:none; animation:popUp .9s ease-out forwards; text-shadow:0 1px 0 #fff, 0 0 4px #fff; white-space:nowrap; z-index:2; }
     .pop.dmg { color:var(--danger); } .pop.heal { color:var(--ok); } .pop.sh { color:#2f6f9a; } .pop.info { color:var(--chaos); font-size:.8rem; }
     @keyframes popUp { 0% { transform:translate(-50%,0) scale(.6); opacity:0; } 20% { transform:translate(-50%,-8px) scale(1.15); opacity:1; } 100% { transform:translate(-50%,-30px); opacity:0; } }
-    .blog { flex:1; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:.98rem; padding:10px 8px; line-height:1.3; min-height:90px; }
+    .blog { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:.98rem; padding:10px 8px; line-height:1.3; min-height:90px; }
     .bhead { text-align:center; font-weight:900; }
     .bhead small { display:block; font-weight:700; color:var(--ink-soft); font-size:.75rem; }
     .result { text-align:center; }
@@ -342,7 +378,7 @@
       owned:{ chad:{lvl:1,rank:0}, linda:{lvl:1,rank:0}, sam:{lvl:1,rank:0} },
       shards:{}, grid, slots:3, propsBought:{},
       team:["chad","sam","linda"], stage:1, pity:0,
-      retreats:{}, daily:null, workshopBest:0, lastSeen:Date.now(), wins:0, pulls:0,
+      retreats:{}, daily:null, workshopBest:0, lastSeen:Date.now(), wins:0, pulls:0, levelUps:0, tut:0,
     };
   }
   function save() { state.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -508,24 +544,28 @@
     const alive = (u) => u.hp > 0;
     const snap = () => sides.map(s => s.map(u => ({ hp:u.hp, max:u.maxhp, sh:u.shield, ch:u.charge, st:u.stunned })));
     const nm = (u) => (u.side ? "Rival " : "") + C[u.id].short;
-    const push = (actor, text, fx = []) => ev.push({ actor: actor ? [actor.side, actor.idx] : null, text, fx, snap:snap() });
+    const push = (actor, text, fx = [], skill = null) => ev.push({ actor: actor ? [actor.side, actor.idx] : null, text, fx, skill, snap:snap() });
     const linksMine = sides[0].filter(u => u.linked).length;
     push(null, linksMine ? `Pose-off begins! Your team has ${linksMine} flow link${linksMine > 1 ? "s" : ""}. 🔗` : "Pose-off begins! Breathe in…");
 
     function hit(att, tgt, mul, fx, plain) {
-      let m = mul * (1 + att.buff), tag = "";
+      // Balance lets the target wobble out of the way; flex gives crits. Keeps close fights uncertain.
+      const missP = Math.min(0.2, 0.05 + Math.max(0, C[tgt.id].s.bal - C[att.id].s.bal) * 0.012);
+      if (!plain && rnd() < missP) { fx.push({ s:tgt.side, i:tgt.idx, k:"miss", v:"wobble!" }); return ` ${nm(tgt)} wobbles out of the way!`; }
+      let m = mul * (1 + att.buff), tag = "", crit = false;
       const sa = C[att.id].style, st = C[tgt.id].style;
       if (!plain) {
         if (sa === "chaos") m *= 0.7 + rnd() * 0.9;
         else if (STYLES[sa].beats === st) { m *= 1.5; tag = " Style advantage!"; }
         else if (STYLES[st].beats === sa) { m *= 0.75; tag = " Not very calming."; }
       }
-      let d = Math.max(1, Math.round(att.atk * m * (0.9 + rnd() * 0.2) - tgt.def * 0.5));
+      if (!plain && rnd() < 0.08 + C[att.id].s.flex * 0.004) { m *= 1.6; crit = true; tag += " Nailed it! 💥"; }
+      let d = Math.max(1, Math.round(att.atk * m * (0.82 + rnd() * 0.36) - tgt.def * 0.5));
       const absorbed = Math.min(tgt.shield, d); tgt.shield -= absorbed; d -= absorbed;
       tgt.hp -= d;
       let extra = "";
       if (tgt.hp <= 0 && tgt.undying) { tgt.hp = 1; tgt.undying = false; extra = ` ${nm(tgt)} is already dead. It doesn't take.`; fx.push({ s:tgt.side, i:tgt.idx, k:"info", v:"👻 undying" }); }
-      fx.push({ s:tgt.side, i:tgt.idx, k:"dmg", v:`-${d + absorbed}` });
+      fx.push({ s:tgt.side, i:tgt.idx, k:crit ? "crit" : "dmg", v:`-${d + absorbed}` });
       if (tgt.hp <= 0) { tgt.hp = 0; extra += ` ${nm(tgt)} loses composure!`; }
       return tag + extra;
     }
@@ -560,7 +600,7 @@
           else { allies.forEach(a => heal(a, a.maxhp * 0.2, fx)); txt = `👶 ${nm(u)} giggles. Everyone feels a bit better.`; }
         }
       }
-      push(u, txt, fx);
+      push(u, txt, fx, sk.name);
     }
     function pick2(a) { return a[Math.floor(rnd() * a.length)]; }
 
@@ -582,6 +622,19 @@
     return { ev, win, links:linksMine, perfect:sides[0].length >= 3 && sides[0].slice(1).every(u => u.linked) };
   }
 
+  const oddsCache = new Map();
+  function winOdds(s) {
+    const team = myTeamList(); if (!team.length) return 0;
+    const key = s + "|" + team.map(u => `${u.id}${u.lvl}.${u.rank}`).join(",");
+    if (oddsCache.has(key)) return oddsCache.get(key);
+    let w = 0; const N = 40, foes = enemyTeam(s);
+    for (let i = 0; i < N; i++) if (simulate(team, foes).win) w++;
+    if (oddsCache.size > 300) oddsCache.clear();
+    oddsCache.set(key, w / N); return w / N;
+  }
+  function oddsLabel(o) {
+    return o >= 0.85 ? ["Easy", "var(--ok)"] : o >= 0.6 ? ["Favored", "var(--ok)"] : o >= 0.4 ? ["Even", "#9c7330"] : o >= 0.15 ? ["Tough", "var(--terracotta)"] : ["Very tough", "var(--danger)"];
+  }
   function stageReward(s, first) {
     return { zen:Math.round(40 * Math.pow(1.45, s - 1)) * (first ? 3 : 1), flyers:first ? 2 : (Math.random() < 0.25 ? 1 : 0) };
   }
@@ -592,7 +645,7 @@
     if (o.lvl >= lvlCap(o.rank)) return toast("At level cap. Certify to go higher.");
     const cost = levelCost(id);
     if (state.zen < cost) return toast("Not enough zen.");
-    state.zen -= cost; o.lvl++; questEvent("lvl5"); recalc(); render();
+    state.zen -= cost; o.lvl++; state.levelUps = (state.levelUps || 0) + 1; questEvent("lvl5"); recalc(); render();
   }
   function certify(id) {
     const o = state.owned[id]; if (o.rank >= 5) return;
@@ -656,14 +709,49 @@
     recalc(); render();
   }
 
+  // ---------- Coach (first-time goals) ----------
+  const TUT = [
+    { text:"Put <b>Linda</b> on the studio floor. Tap her under <i>Off duty</i>, then tap the tile next to Chad.", tab:"studio",
+      hl:() => document.querySelector(ui.sel && ui.sel.t === "yogi" ? '#sgrid [data-i="6"]' : '[data-act=selYogi][data-arg=linda]'), done:() => inStudio("linda"), reward:{zen:50} },
+    { text:"Buy a <b>Potted Plant</b> 🪴 and put it beside your instructors. It boosts the 4 tiles around it.", tab:"studio",
+      hl:() => document.querySelector(ui.sel && ui.sel.t === "prop" ? '#sgrid [data-i="9"]' : '[data-act=selProp][data-arg=plant]'), done:() => (state.propsBought.plant || 0) > 0, reward:{zen:60} },
+    { text:"Reorder your class so the poses link up 🔗. Tap a yogi, then tap another to swap. A pose ending 🧍 links to one starting 🧍.", tab:"poseoff",
+      hl:() => document.querySelector(".team"), done:() => flowLinks(state.team).some(Boolean), reward:{flyers:1} },
+    { text:"Win your first <b>Pose-Off</b> against Sweat Shack Spin.", tab:"poseoff",
+      hl:() => document.querySelector('[data-act=fight][data-arg="1"]'), done:() => state.wins > 0, reward:{flyers:1} },
+    { text:"Spend a 📜 flyer at the <b>Open House</b> to recruit someone new.", tab:"recruit",
+      hl:() => document.querySelector('[data-act=recruit][data-arg="1"]'), done:() => state.pulls > 0, reward:{zen:100} },
+    { text:"Open a yogi in your <b>Roster</b> and level them up with zen.", tab:"roster",
+      hl:() => { const u = document.querySelector(".card .up"); return u ? u.closest(".card") : document.querySelector(".card"); },
+      hlModal:"[data-act=lvl]", done:() => state.levelUps > 0, reward:{flyers:1} },
+    { text:"Run a <b>Breath Workshop</b> from any yogi's profile to earn free levels.", tab:"roster",
+      hl:() => document.querySelector(".card"), hlModal:"[data-act=breath]", done:() => state.workshopBest > 0, reward:{flyers:2} },
+  ];
+  function coachHTML() {
+    if (state.tut >= TUT.length) return "";
+    const t = TUT[state.tut], ok = t.done();
+    return `<div class="coach ${ok ? "ok" : ""}"><span class="cemo">🙏</span><div class="grow"><small>Coach Priya · ${state.tut + 1}/${TUT.length}${ok ? "" : `<button class="skip" data-act="tutSkip">skip tutorial</button>`}</small>
+      <div>${ok ? "<b>Namaste, nicely done!</b> " : ""}${ok ? "" : t.text}</div></div>
+      ${ok ? `<button class="btn sm gold" data-act="tutClaim">${rewardText(t.reward)}</button>` : ui.tab !== t.tab ? `<button class="btn sm ghost" data-act="tab" data-arg="${t.tab}">Go</button>` : ""}</div>`;
+  }
+  function applyHighlights() {
+    document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+    if (state.tut >= TUT.length || ui.battle || ui.breath) return;
+    const t = TUT[state.tut]; if (t.done()) return;
+    if (ui.modal) { if (t.hlModal && ui.modal.kind === "detail") { const e = $("sheet").querySelector(t.hlModal); if (e) e.classList.add("hl"); } return; }
+    const e = ui.tab === t.tab ? t.hl() : document.querySelector(`#tabs [data-arg="${t.tab}"]`);
+    if (e) e.classList.add("hl");
+  }
+
   // ---------- Render ----------
   function render() {
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.arg === ui.tab));
     const v = $("view");
     const top = v.scrollTop;
-    v.innerHTML = ({ studio:renderStudio, roster:renderRoster, recruit:renderRecruit, poseoff:renderPoseOff })[ui.tab]();
+    v.innerHTML = coachHTML() + ({ studio:renderStudio, roster:renderRoster, recruit:renderRecruit, poseoff:renderPoseOff })[ui.tab]();
     v.scrollTop = top;
     if (ui.modal) renderModal();
+    applyHighlights();
     updateHUD();
   }
   function updateHUD() {
@@ -774,7 +862,7 @@
       const foes = enemyTeam(s), p = teamPower(foes), locked = s > state.stage, done = s < state.stage;
       stages.push(`<div class="panel stage ${locked ? "locked" : ""} ${done ? "done" : ""}"><div class="num">${s}</div><div class="grow"><b>${rivalName(s)}</b>
         <div class="foes">${foes.map(f => C[f.id].emoji).join(" ")} <span class="muted">Lv ${foes[0].lvl}</span></div>
-        <div class="muted">Power <b style="color:${p > myPow * 1.15 ? "var(--danger)" : p < myPow * 0.85 ? "var(--ok)" : "var(--ink)"}">${fmt(p)}</b> · ${done ? "Replay: " + fmt(stageReward(s, false).zen) + " zen" : "First clear: " + fmt(stageReward(s, true).zen) + " zen + 2 📜"}</div></div>
+        <div class="muted">${locked ? `Power ${fmt(p)}` : (() => { const o = winOdds(s), [l, col] = oddsLabel(o); return `Power ${fmt(p)} · <b style="color:${col}">${l} (~${Math.round(o * 100)}%)</b>`; })()}<br>${done ? "Replay: " + fmt(stageReward(s, false).zen) + " zen" : "First clear: " + fmt(stageReward(s, true).zen) + " zen + 2 📜"}</div></div>
         ${locked ? "🔒" : `<button class="btn ${done ? "ghost" : "alt"}" data-act="fight" data-arg="${s}" ${team.length ? "" : "disabled"}>${done ? "Replay" : "Fight"}</button>`}</div>`);
     }
     return `<h2>Pose-Off League</h2>
@@ -801,6 +889,7 @@
     else if (m.kind === "daily") h += dailyHTML();
     else if (m.kind === "stash") h += m.data;
     sh.innerHTML = h; sh.scrollTop = top;
+    applyHighlights();
   }
   function detailHTML(id) {
     const c = C[id], o = state.owned[id], sh = state.shards[id] || 0;
@@ -861,16 +950,20 @@
     const mine = myTeamList(); if (!mine.length) return toast("Add yogis to your class first.");
     const foes = enemyTeam(s);
     const res = simulate(mine, foes);
-    ui.battle = { s, mine, foes, res, i:0, speed:1, timer:null, done:false };
+    ui.battle = { s, mine, foes, res, i:0, speed:ui.bSpeed || 1, timer:null, done:false, hist:[] };
     const ov = $("overlay"); ov.classList.remove("hidden");
-    ov.innerHTML = `<div class="bhead">Stage ${s} · vs ${rivalName(s)}<small>Pose-Off</small></div>
-      <div class="side foe" id="b-foe" style="margin-top:10px"></div><div class="blog" id="b-log"></div><div class="side" id="b-me"></div>
-      <div class="row" style="justify-content:center;margin-top:14px" id="b-ctl"><button class="btn ghost" data-act="bSpeed">⏩ 1×</button><button class="btn ghost" data-act="bSkip">Skip ⏭</button></div>`;
-    const card = (u, side) => `<div class="unit" data-s="${side}" data-i="${u.i}">${porHTML(C[u.id])}<b>${C[u.id].short}</b><div class="hp"><i></i><s></s></div><div class="pips"></div></div>`;
-    $("b-foe").innerHTML = foes.map((u, i) => card({ ...u, i }, 1)).join("");
-    $("b-me").innerHTML = mine.map((u, i) => card({ ...u, i }, 0)).join("");
-    drawSnap(res.ev[0]); $("b-log").textContent = res.ev[0].text;
-    stepBattle();
+    ov.innerHTML = `<div class="bhead">Stage ${s} · vs ${rivalName(s)}<small>Pose-Off${res.links ? ` · 🔗 ${res.links} flow link${res.links > 1 ? "s" : ""}${res.perfect ? " · Perfect Flow ✨" : ""}` : ""}</small></div>
+      <div class="arena" id="b-arena"><div class="slabel">Rivals</div><div class="side foe" id="b-foe"></div>
+        <div class="vs"><div class="blog" id="b-log"></div></div>
+        <div class="side" id="b-me"></div><div class="slabel">Your class</div><div class="skillban" id="b-ban"></div></div>
+      <div class="row" style="justify-content:center;margin-top:12px" id="b-ctl"><button class="btn ghost" data-act="bSpeed">⏩ ${ui.battle.speed}×</button><button class="btn ghost" data-act="bSkip">Skip ⏭</button></div>`;
+    const card = (u, side) => `<div class="unit" data-s="${side}" data-i="${u.i}">${porHTML(C[u.id])}<span class="ustyle">${STYLES[C[u.id].style].icon}</span><b>${C[u.id].short}</b><div class="hp"><i></i><s></s></div><div class="pips"></div></div>`;
+    const row = (list, side) => { const links = flowLinks(list.map(u => u.id));
+      return list.map((u, i) => (i ? `<span class="blink ${links[i] ? "on" : ""}">🔗</span>` : "") + card({ ...u, i }, side)).join(""); };
+    $("b-foe").innerHTML = row(foes, 1);
+    $("b-me").innerHTML = row(mine, 0);
+    drawSnap(res.ev[0]); logLine(res.ev[0].text);
+    b0timer(); function b0timer() { ui.battle.timer = setTimeout(stepBattle, 700 / ui.battle.speed); }
   }
   function drawSnap(e) {
     e.snap.forEach((side, s) => side.forEach((u, i) => {
@@ -888,14 +981,30 @@
     b.i++;
     if (b.i >= b.res.ev.length) return finishBattle();
     const e = b.res.ev[b.i];
-    drawSnap(e); $("b-log").textContent = e.text;
+    drawSnap(e); logLine(e.text);
+    if (e.actor) replay(document.querySelector(`.unit[data-s="${e.actor[0]}"][data-i="${e.actor[1]}"]`), "lunge");
+    if (e.skill) { const bn = $("b-ban"); bn.textContent = `✨ ${e.skill}`; bn.classList.toggle("mine", e.actor && e.actor[0] === 0); replay(bn, "on"); }
     e.fx.forEach((f, k) => { const el = document.querySelector(`.unit[data-s="${f.s}"][data-i="${f.i}"]`); if (!el) return;
+      if (f.k === "dmg" || f.k === "crit") setTimeout(() => replay(el, "shake"), 120);
       const p = document.createElement("span"); p.className = "pop " + f.k; p.textContent = f.v; p.style.animationDelay = (k * 0.06) + "s"; el.appendChild(p); setTimeout(() => p.remove(), 1100); });
-    b.timer = setTimeout(stepBattle, 900 / b.speed);
+    b.timer = setTimeout(stepBattle, (e.skill ? 1300 : 950) / b.speed);
+  }
+  function replay(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function logLine(text) {
+    const b = ui.battle; b.hist.push(text); const h = b.hist.slice(-3);
+    $("b-log").innerHTML = h.map((t, i) => `<span class="${i === h.length - 1 ? "cur" : "old"}">${t}</span>`).join("");
+  }
+  function confetti() {
+    const box = document.createElement("div"); box.className = "confetti";
+    const em = ["🎉", "✨", "🧘", "🌸", "🏆", "🪷"];
+    for (let i = 0; i < 26; i++) { const sp = document.createElement("span"); sp.textContent = pick(em);
+      sp.style.left = Math.random() * 100 + "%"; sp.style.animationDuration = (1.6 + Math.random() * 1.6) + "s"; sp.style.animationDelay = Math.random() * 0.5 + "s"; box.appendChild(sp); }
+    $("overlay").appendChild(box); setTimeout(() => box.remove(), 4000);
   }
   function finishBattle() {
     const b = ui.battle; if (!b || b.done) return; b.done = true; clearTimeout(b.timer);
     const last = b.res.ev[b.res.ev.length - 1]; drawSnap(last);
+    document.querySelectorAll(".unit.act").forEach(u => u.classList.remove("act"));
     let html;
     if (b.res.win) {
       const first = b.s === state.stage;
@@ -908,10 +1017,12 @@
       html = `<div class="result"><div class="big">🏆 Victory!</div><div class="muted">${rivalName(b.s)} has been out-stretched.</div>
         <p><b>${rewardText(r)}</b><br>+${n} ${state.owned[foe.id] ? C[foe.id].name : "??? " + C[foe.id].emoji} shards</p>
         ${b.res.perfect ? "<p class='muted'>Perfect Flow bonus was active ✨</p>" : ""}</div>`;
+      setTimeout(confetti, 50);
     } else {
-      html = `<div class="result"><div class="big">😮‍💨 Defeat</div><div class="muted">Your class lost composure. Try leveling up, using style advantage (🔥 &gt; 🌊 &gt; 🌿 &gt; 🔥), or linking poses for flow bonuses.</div></div>`;
+      const o = winOdds(b.s);
+      html = `<div class="result"><div class="big">😮‍💨 Defeat</div><div class="muted">${o >= 0.4 ? `Unlucky. This class wins about ${Math.round(o * 100)}% of the time, so try again!` : "Your class lost composure."} To improve your odds, level up, use style advantage (🔥 &gt; 🌊 &gt; 🌿 &gt; 🔥), link poses for flow bonuses, or put a high-composure yogi up front.</div></div>`;
     }
-    $("b-log").innerHTML = html;
+    $("b-log").innerHTML = html; $("b-ban").classList.remove("on");
     $("b-ctl").innerHTML = `<button class="btn" data-act="bDone" style="min-width:160px">Continue</button>`;
     recalc(); updateHUD();
   }
@@ -1017,13 +1128,15 @@
         else toast("Class is full. Tap a slot, then a yogi to swap.");
         render(); break;
       case "fight": startBattle(+arg); break;
-      case "bSpeed": { const b = ui.battle; b.speed = b.speed === 1 ? 2.5 : b.speed === 2.5 ? 5 : 1; el.textContent = `⏩ ${b.speed}×`; break; }
+      case "bSpeed": { const b = ui.battle; b.speed = b.speed === 1 ? 2.5 : b.speed === 2.5 ? 5 : 1; ui.bSpeed = b.speed; el.textContent = `⏩ ${b.speed}×`; break; }
       case "bSkip": finishBattle(); break;
       case "bDone": ui.battle = null; $("overlay").classList.add("hidden"); save(); render(); break;
       case "breath": startBreath(arg); break;
       case "breathDone": ui.breath = null; $("overlay").classList.add("hidden"); render(); break;
       case "sweep": { ensureDaily(); if (state.daily.workshops < 1) break; state.daily.workshops--; const g = workshopReward(arg, state.workshopBest); toast(`Auto-sweep: +${g} level${g === 1 ? "" : "s"}`); render(); break; }
       case "daily": openModal("daily"); break;
+      case "tutClaim": { const t = TUT[state.tut]; if (!t || !t.done()) break; grant(t.reward); toast(rewardText(t.reward)); state.tut++; save(); render(); break; }
+      case "tutSkip": state.tut = TUT.length; render(); break;
       case "claimLogin": { const d = state.daily; if (d.loginClaimed) break; const r = LOGIN[d.loginDay]; grant(r); d.loginClaimed = true; toast(rewardText(r) || "Claimed"); render(); break; }
       case "claimQuest": { const q = state.daily.quests[+arg]; if (q.done || q.p < QUESTS[q.k].target) break; q.done = true; grant(QUESTS[q.k].reward); toast(rewardText(QUESTS[q.k].reward)); render(); break; }
       case "reset": if (confirm("Reset all progress?")) { localStorage.removeItem(SAVE_KEY); state = freshState(); ensureDaily(); recalc(); closeModal(); } break;
@@ -1052,6 +1165,8 @@
 
   // ---------- Boot ----------
   state = load() || freshState();
+  if (state.tut == null) state.tut = 0;
+  if (state.levelUps == null) state.levelUps = 0;
   ensureDaily();
   recalc();
   render();

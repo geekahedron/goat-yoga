@@ -15,6 +15,20 @@ The prototype at `/mogul/` already works as an installable web app:
 
 **Known PWA limits:** iOS can clear web storage for home-screen apps that go unused for a few weeks, and web push is limited. Both are solved by wrapping the app natively.
 
+## Android test builds (automatic)
+
+Every push that touches `mogul/`, `native/` or the workflow runs **Actions → Android APK** (`.github/workflows/android.yml`, about 1–2 minutes):
+
+1. `native/` is a Capacitor 9 project. CI copies `/mogul` into `native/www`, generates the Android project (`npx cap add android`; the `android/` folder isn't committed), drops in the launcher icons from `native/resources/android`, and sets `versionCode` to the run number.
+2. It builds a **debug APK** signed with the shared `native/debug.keystore`, so each new test build installs over the previous one without uninstalling.
+3. **Downloads:**
+   - Every branch: the run's **Artifacts** section (`yoga-mogul-apk-N`, a zip containing the `.apk`; needs a GitHub login).
+   - `main` only: the rolling pre-release **https://github.com/geekahedron/goat-yoga/releases/tag/android-latest**. Open it on the phone, tap the `.apk`, and allow "install unknown apps" for the browser.
+
+The debug keystore is for testing only. A Play Store release needs a private upload key kept in repository secrets and an `assembleRelease` / `bundleRelease` job. That's a small addition when the time comes.
+
+To build locally: install Node 24, JDK 21 and Android Studio, then `cd native && npm ci && npm run web && npx cap add android && npx cap open android`.
+
 ## Next: native wrappers with Capacitor
 
 The game is a single HTML file with no dependencies. All platform-specific calls go through one `Platform` object at the top of the script, so wrapping it is mostly configuration.

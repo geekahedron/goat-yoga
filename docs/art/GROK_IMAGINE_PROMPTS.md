@@ -204,3 +204,41 @@ Feature graphic (AP-05), 16:9:
 [STYLE block]
 Wide banner illustration: a bustling cozy yoga studio from a three-quarter view. The founder at the front teaching, a mix of comic students on mats (an exhausted office worker, a buff gym bro, a cheerful grandma, a new parent, an influencer filming, a goat standing on someone's back), plants and warm window light. Leave empty space on the left third for a logo. No text.
 ```
+
+## 11. Shop, retention and cosmetics (SH-01…15)
+
+Gem and reward icons:
+
+```
+[STYLE block]
+Set of {N} shiny game reward icons in a grid, consistent size, bold and readable at 32 pixels: {LIST}. Flat pure green #00FF00 background.
+```
+
+Lists: *Currency* — a faceted pink-and-teal gem shaped like a lotus flower, the same gem with sparkles · *Packs* — a small cloth pouch of lotus gems, a glass jar full of lotus gems, an open treasure chest overflowing with lotus gems, a tiny golden temple overflowing with lotus gems · *Daily* — a wrapped gift box with a lotus bow, a stack of cash with a lotus band, a big glowing day-seven gift box, a rubber "claimed" checkmark stamp · *Streak* — a small flame, a medium flame, a big blazing flame with sparks · *Offers* — a gold crown with a lotus jewel, a leather briefcase with a lotus clasp, a gift box with a ribbon · *Misc* — a retro TV with a play symbol, a hard hat with a paint roller, an hourglass, a shopping bag with a lotus.
+
+The Goat (SH-11), after the character sheets in §2:
+
+```
+[STYLE block]
+Character reference sheet for a cartoon white goat with tiny horns, a smug calm expression and a little purple headband, standing on a yoga mat like an instructor: front view, side view, three-quarter view, standing on hind legs mid-pose, chewing the corner of a yoga mat. Same proportions in every view. Flat pure green #00FF00 background.
+```
+
+Studio theme rooms (SH-12), same camera as EN-01:
+
+```
+[STYLE block]
+Yoga studio room interior, three-quarter top-down view, empty central floor for mats, instructor stage at the front, big window: {THEME}. No people, no text.
+```
+
+`{THEME}`: boho sunset (macramé, rattan, warm orange window light, dried pampas grass) · minimal zen (pale stone, white walls, a single bonsai, shoji screens) · jungle studio (hanging vines, monstera plants, bamboo floor, green light) · neon disco (dark purple walls, a disco ball, pink and cyan neon strips, glossy floor).
+
+Mat skins (SH-13): reuse the EN-02 mat prompt with "rainbow striped", "deep-space galaxy pattern with stars" or "shiny gold with subtle stripes".
+
+Parody sponsor cards (SH-07):
+
+```
+[STYLE block]
+Cheerful parody advertisement illustration, no text: {AD}. Centered, soft pastel background.
+```
+
+`{AD}`: a protein bar meditating on a cushion · a mattress lying in Savasana with a sleep mask · a cup of matcha sitting on a matching green yoga mat · a pair of stretchy leggings stretching impossibly far · a scented candle glowing with a rainbow aura.

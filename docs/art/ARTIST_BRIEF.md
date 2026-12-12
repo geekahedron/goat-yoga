@@ -83,8 +83,13 @@ Everything is short, loopable, sprite-based animation. Use 2–4 frames per acti
 |---|---|---|
 | **M0: Style test** | Founder reference sheet, 2 pose cards (Tree, Downward Dog), 1 student mat sprite (Office Burnout), the studio room | Lock the look before anything is produced at volume |
 | **M1: Vertical slice (P1)** | App icon; founder + Linda, Gertrude, Chad; 7 students + critic; 12 starter pose cards; emotes; 14 ingredient icons; room + mats; tab, HUD, stance and link icons | Replaces every emoji in the current build |
-| **M2: Full prototype (P2)** | Remaining instructors; 10 advanced poses; upgrade and trend-gear props; trend badges; UI 9-slices; splash and logo | Completes everything currently in the game |
+| **M1b: Shop and rewards (P1)** | Gem icon and packs, daily gift, calendar tiles, streak flames, offer badges (VIP, Starter, Investor), level badge, The Goat (SH-01…15) | Monetization and retention screens are where art matters most for conversion |
+| **M2: Full prototype (P2)** | Remaining instructors; 10 advanced poses; upgrade and trend-gear props; trend badges; UI 9-slices; splash and logo; studio themes and mat skins (cosmetics for sale) | Completes everything currently in the game |
 | **M3: Store and roadmap (P3)** | Store graphics, map districts, rival businesses, named regulars | Launch and next features |
+
+## Shop and cosmetics
+
+Cosmetics are sold for real money (through gems), so they should look clearly *premium*: richer lighting, a little sparkle and motion (a disco ball turning, vines swaying). The free Classic Wood room should still look good, though. Players should want the upgrade, not be embarrassed by the default. Gems are a lotus-shaped crystal, never a coin, so they read differently from cash. The Goat is the premium mascot and should be the most charming character in the game.
 
 ## Please avoid
 
@@ -92,6 +97,7 @@ Everything is short, loopable, sprite-based animation. Use 2–4 frames per acti
 - Religious symbols as decoration, and caricatured cultural dress.
 - Body-shaming humor. Every body type can do yoga here, and the jokes come from personality and props.
 - Text baked into artwork (the game is localized and adds text in code).
+- Real-brand parodies in sponsor cards that are close enough to be recognized. Keep them generic and silly.
 
 ## Questions to settle in M0
 

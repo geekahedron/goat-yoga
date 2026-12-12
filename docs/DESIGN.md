@@ -4,7 +4,9 @@ Play the current prototype: https://geekahedron.github.io/goat-yoga/mogul/
 
 ## The pitch
 
-You run a yoga studio, and you sell inner peace at scale. You design classes for very different crowds, invent ridiculous wellness trends, keep the regulars coming back, and pay rent every Sunday.
+You run a yoga studio, and you sell inner peace at scale. You design classes for very different crowds, invent ridiculous wellness trends, keep the regulars coming back, and grow a tiny studio into a wellness empire.
+
+**There is no failure state.** You can't go broke, get evicted or lose. A bad day is just a slow day: money never drops below $0, the founder teaches for free, and missed goals only mean a smaller bonus. The game rewards showing up (streaks, daily check-ins, quests) and investing (levels, upgrades, projects), and that's also where monetization lives.
 
 **Genre:** a management sim in the style of Kairosoft's tycoon games (combine ingredients, watch the market react, read the reviews), played at idle-game pace, with a small sequence puzzle at its core. There's no real-time action and no combat. Every decision is made at your own pace and then plays out by itself.
 
@@ -23,7 +25,7 @@ You run a yoga studio, and you sell inner peace at scale. You design classes for
 2. **Open the studio.** Each class plays out in a little studio scene: students take their mats, the instructor calls each pose, students react (😌 🙂 😰 🥱 😵 😴), and new members get a ⭐. You get a review per class.
 3. **Read the results.** Money, rating change, members joined or lost, mishaps, viral moments, and reviews that tell you *specifically* what went wrong ("Going from Bridge straight into Mountain? My knees filed a complaint.").
 4. **Improve.** Redesign classes, test trends in the lab, hire staff, buy mats and upgrades, unlock poses.
-5. **Sunday:** rent is due and four weekly goals are scored. Each goal met pays a bonus, new applicants arrive, and the city's trends shift.
+5. **Sunday: weekly review.** Four goals are scored. Each goal met pays cash, 💎5 gems and 20 XP, and the city's trends shift. Nothing is ever charged.
 
 ### Class design (the puzzle)
 
@@ -61,11 +63,12 @@ You run a yoga studio, and you sell inner peace at scale. You design classes for
 | Member dues | $5/day each (members attend ~2–3 times a week) |
 | Daily member churn | 3%, scaled by vibe (see below) |
 | Join chance after a 72%+ class | 14% |
-| Rent | $300 × 1.45^(week−1), + $20/week per mat over 6 |
-| Weekly goals | Rent · rating 3.4★+ (+0.2/week, max 4.6) · 3+5w members · w+1 trends |
-| Goal bonus | $75 × week per goal met |
+| Rent / debt | **None** (removed in v0.3). Money is floored at $0. |
+| Weekly goals | 4+3w classes taught · rating 3.4★+ (+0.2/week, max 4.6) · 3+5w members · w+1 trends |
+| Goal bonus | $75 × week + 💎5 + 20 XP per goal met |
+| Trend Lab | 3 free tests per real day, then $120 each (or watch a sponsor for +1 free) |
 | Founder energy | 2 classes/day; 3 after 6+ hours away ("rested") |
-| Offline income | $1.50 × members per hour, capped at 12h |
+| Offline income | $1.50 × members per hour, capped at 12h; +5% per streak day (max +50%); VIP ×2 |
 | Mats | Start with 6; +2 per purchase (from $70, ×1.3 each), max 26 |
 
 ### Studio vibe: Authenticity ↔ Hype
@@ -75,11 +78,40 @@ The design's main tension, as a meter from −1 (🌿 *beloved local secret*) to
 - **Toward Authentic:** each untrended class that leaves people 72%+ happy (−0.04). The meter also drifts 4% back toward the middle every day.
 - **Effects:** demand shifts toward trend-loving crowds (Influencers, Arts Kids) and away from Retirees, Parents and Athletes in proportion to the vibe. Above +0.3, low-trend crowds lose satisfaction ("It's become an Instagram studio"). Hype raises member churn, most for trend-loving members (they're fickle); Authenticity lowers it. Reviews and tips react at the extremes.
 
-**Bot playtests** (scripted, 3 runs each, 8 weeks):
-- *Lazy* (never changes the starting plan): pays rent until about week 6, then slides toward debt. Stuck at 1 of 4 goals, rating around 3.0.
+**Bot playtests, v0.3** (no rent; 3 runs each, 8 weeks):
+- *Lazy* (never changes the starting plan): never goes broke (lowest balance about $330), still reaches about $13k and studio level 7 by week 8. It earns 1 goal a week early, then 0. Slow success, not failure.
+- *Smart* (trends everywhere, hires, upgrades, renovations): 4/4 goals every week, about 115 members, level 12 by week 8. Renovation soaks up surplus cash.
+
+**Bot playtests, v0.2** (with rent; kept for history):
+- *Lazy*: paid rent until about week 6, then slid toward debt. This was the "go broke" state that v0.3 removed.
 - *All-trends* (a theme on every class, ads, Skye): pinned at max Hype. Good money, but members plateau around 70, the rating slips, and the rating goal is missed from week 7.
 - *Balanced* (themes only in the evening slots): drifts Authentic (around −0.4). Similar money, about 160 members and the best rating.
-- Both strong bots keep growing until about weeks 8–9, when exponential rent catches up with one studio's capacity. **That ceiling is deliberate:** it's where the second location (the expansion layer) should come in. A human player will probably hit it around weeks 6–7.
+- In v0.2, exponential rent capped one studio around weeks 8–9. In v0.3 the soft ceiling is instead *capacity*: 26 mats, 5 slots, staff energy. Renovation is the endless sink, and the second location is the natural next layer.
+
+## Progression, retention and monetization (v0.3)
+
+**Investment (long-term hooks)**
+- **Studio level + XP:** 2 XP per student, 5 per new member, 15 per trend tested, 10+ per finished project, 10 per quest, 20 per weekly goal. Level *L* needs 60 × 1.5^(L−1) XP. Each level-up pays 💎15 + $100×L and shows what it unlocked.
+- **Level gates replace week gates:** Linda/Gertrude/Chad at Lv 2, Hank/Skye at Lv 4, Gary/Priya/Juniper at Lv 6. Upgrades, trend gear (heaters Lv 3, puppies Lv 4, goats Lv 5, cold plunge Lv 7) and pose workshops (Lv 2/3/5) are gated the same way. Locked items stay visible so there's always a next goal.
+- **Timed projects:** upgrades, gear and workshops build in real time (1–40+ minutes) with one contractor, and keep building while the app is closed. Rush with gems (1 gem per 3 minutes left) or a sponsor (−15 minutes).
+- **Renovation:** endless repeatable upgrade (+2% satisfaction, +5% walk-ins per level, cost $400 × 1.6^n).
+
+**Consistency (daily hooks)**
+- **Daily check-in:** a 7-day calendar ($100 → 💎10 → $250 → 💎20 → $400 → 💎30 → 💎60 + $600), then it repeats.
+- **Streak:** consecutive real days checked in; +5% offline income per day (max +50%). A broken streak of 2+ days can be restored for 💎20 or a sponsor before the next check-in.
+- **3 daily quests** (from a pool of 7: teach 5 classes, 90% happy class, 3 new members, test a trend, start a project, run a themed class, fill every mat), each paying gems and/or cash.
+- **3 free Trend Lab tests per day.** Offline income and the "rested" bonus stay.
+- The 🎁 button in the HUD shows a red dot whenever something is claimable.
+
+**Monetization (all simulated in the prototype; nothing is charged)**
+- **Rewarded ads** (opt-in, max 12/day): double today's profit, double offline earnings, +1 free lab test, −15 minutes on a project, an "espresso" extra founder class, restore a streak. Sponsors are parodies (OM-NOM Protein Bars, Mindful Mattress…).
+- **Gems 💎** (premium currency, also earned free): packs at $0.99 / $4.99 / $9.99 / $19.99.
+- **Starter Pack** ($2.99, once): 💎300, Golden mats, Priya joins immediately (skipping the Lv 6 gate).
+- **VIP Studio Pass** ($4.99/mo): 2× offline earnings, +1 contractor, ad rewards without watching, 💎20 extra per check-in.
+- **Investor Pack** ($9.99, once): permanent +25% drop-in price, 💎500.
+- **Gem spends (pay-to-win, single-player only):** cash injections that scale with level, The Goat 🐐 exclusive instructor (💎400), a permanent second contractor (💎250), rushing projects.
+- **Cosmetics:** studio themes (Boho Sunset, Minimal Zen, Jungle, Neon Disco) and mat skins (Rainbow, Galaxy, Golden). Purely visual.
+- Principle: there are no other players, so P2W hurts nobody. There's no failure to pay your way out of, only time to skip. No randomized paid rewards (loot-box laws).
 
 ## Roadmap (next iterations)
 
@@ -93,6 +125,8 @@ The design's main tension, as a meter from −1 (🌿 *beloved local secret*) to
 8. **Art pass.** Replace the emoji with the assets in `docs/art/`.
 
 ## Iteration log
+
+- **v0.3:** removed rent, debt and every failure state (money is floored at $0, and the weekly review only pays out). Added studio level/XP with level-gated unlocks, real-time projects with contractors and rushing, endless Renovation, a daily check-in calendar, streaks with a streak saver, 3 daily quests, daily free lab tests, gems, simulated rewarded ads (6 placements, daily cap), and a Shop tab (gem packs, Starter, VIP, Investor, cash bundles, The Goat, second contractor, themes and mat skins). Rating and members moved from the HUD to the Today header; the HUD shows money, gems and the daily button.
 
 - **v0.2:** Authenticity ↔ Hype vibe meter (Today tab, day summary, Studio stats, reviews, tips). Fixed a perverse incentive where members cost money (they attended almost daily for $3); now they come about 2–3 times a week for $5/day. Viral moments no longer stack. Rent is exponential plus a per-mat surcharge. The day-names bug ("Tueday") and same-day member churn are fixed, and a pose-progress strip was added to the class scene.
 - **v0.1:** timetable, class editor with link and curve scoring, Trend Lab with 25 authored combinations, staff, upgrades, pose workshops, weekly rent and goals, offline income and the rested bonus, contextual tips, PWA manifest and service worker. Tuned with bots: added daily churn, lowered dues from $4 to $3, made rent steeper, and raised the member goals.

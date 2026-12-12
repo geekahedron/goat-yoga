@@ -33,14 +33,21 @@ npx cap sync && npx cap open ios   # or: npx cap open android
 | `Platform.haptic` (`navigator.vibrate`) | `@capacitor/haptics` | iOS ignores `navigator.vibrate` |
 | `visibilitychange` / `pagehide` saves | `@capacitor/app` (`pause` / `resume`) | Reliable offline-time calculation |
 | `goBack()` on Escape | `App.addListener('backButton', goBack)` | Android back button closes sheets |
-| none yet | `@capacitor/local-notifications` | "Your studio earned $240 while you rested" |
+| none yet | `@capacitor/local-notifications` | "Your studio earned $240 while you rested", "Your plants are installed" (project done), "Don't lose your 6-day streak!" |
+| `watchAd(cb)` (simulated) | `@capacitor-community/admob` rewarded ads | See Store checklist |
+| `iap` handler (simulated `confirm`) | `@revenuecat/purchases-capacitor` | Gems, Starter, Investor, VIP subscription |
 | none yet | `@capacitor/splash-screen`, `@capacitor/status-bar` | Native launch and status bar polish |
 
 ## Store checklist
 
 - **App icon:** 1024×1024 PNG with no transparency (iOS). Android adaptive icon: 108dp foreground with art inside the 72dp safe zone, plus a background layer. See `docs/art/ASSET_LIST.md`.
 - **Screenshots:** iPhone 6.7" and 6.5", iPad if supported, Android phone; a 1024×500 Android feature graphic.
-- **Monetization (later):** if there are in-app purchases, use cosmetics or "supporter" packs, plus optional rewarded ads for a time skip. Avoid randomized paid rewards (loot-box rules vary by country). A purchase wrapper like RevenueCat covers both stores.
+- **Monetization (designed in v0.3, simulated in the web build):**
+  - *In-app purchases:* gem packs (consumables), Starter and Investor packs (non-consumables), VIP Studio Pass (auto-renewing subscription). Use StoreKit 2 on iOS and Play Billing on Android, ideally through RevenueCat (`@revenuecat/purchases-capacitor`), which handles receipts, restore purchases and subscription status in one API. Swap the `iap` click handler's `confirm()` for the real purchase call, and grant on the purchase callback.
+  - *Rewarded ads:* AdMob (`@capacitor-community/admob`) or AppLovin MAX. Replace `watchAd(cb)` in `mogul/index.html` with the SDK's rewarded-ad call and run `cb` in its reward callback. Keep the daily cap and the VIP skip. Rewarded-only (no interstitials or banners) fits the game's calm tone.
+  - *Store rules:* subscriptions need clear terms and a restore button. iOS requires purchases of digital goods to go through Apple IAP. Both stores need age rating and ad disclosures (and an ATT prompt on iOS if ads use the IDFA). Avoid randomized paid rewards (loot-box rules vary by country); v0.3 has none.
+  - *Remove the web build's "simulated" banner* only once real purchases are wired up. The web PWA itself can't take payments, so it should stay ad-free with simulated or disabled purchases (or use a web checkout later).
+- **Daily reset and streaks** use the device's local date. Before launch, consider server time (or a signed timestamp) so changing the clock can't farm check-ins. A single-player game can also just tolerate it.
 - **Privacy:** no accounts and no tracking today. Saves stay on the device, which keeps the App Store privacy label simple.
 - **Performance:** the DOM UI is fine for this screen count. When sprites arrive, pack them into texture atlases (see the art docs) and use `<img>` or CSS backgrounds. No game engine is needed unless animation gets heavy.
 - **Text and accessibility:** use system fonts and keep sizes legible. Avoid relying on color alone; the status emoji and icons already double up on meaning.

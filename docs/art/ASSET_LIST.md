@@ -134,7 +134,27 @@ Used in the class editor palette, the sequence slots and the class progress stri
 | AP-05 | Android feature graphic | 1024×500 | P3 |
 | AP-06 | Store screenshot frames with captions (5) | 1290×2796 | P3 |
 
-## 9. Roadmap features (P3)
+## 9. Shop, retention and cosmetics (added in v0.3)
+
+| ID | Asset | Size | Priority |
+|---|---|---|---|
+| SH-01 | Gem currency icon (a faceted lotus-shaped gem), plus a sparkle variant for rewards | 24×24, 64×64 | P1 |
+| SH-02 | Gem pack art, 4 tiers: pouch, jar, chest, temple (gems overflowing) | 128×128 | P1 |
+| SH-03 | Daily gift button (wrapped gift with a lotus bow) + red notification dot | 32×32 | P1 |
+| SH-04 | Check-in calendar tiles: cash, gems, big day-7 gift; claimed stamp | 64×64 | P1 |
+| SH-05 | Streak flame (3 intensities: small, medium, blazing) | 32×32 | P1 |
+| SH-06 | "Watch a sponsor" TV/play icon for rewarded-ad buttons | 24×24 | P1 |
+| SH-07 | Parody sponsor cards: OM-NOM Protein Bars, Mindful Mattress, Matcha-Matcha, Stretch-Armstrong Leggings, Aura Candles (no real brands) | 320×200 | P2 |
+| SH-08 | Offer art: Starter Pack gift box, VIP crown badge, Investor briefcase | 128×128 | P1 |
+| SH-09 | Studio level badge (medal with number slot) + level-up burst | 64×64, 256×256 | P1 |
+| SH-10 | Contractor character (friendly builder in overalls with a yoga-mat toolbelt) + progress hourglass | 64×64 | P2 |
+| SH-11 | The Goat 🐐: premium instructor sprite sheet (idle, teaching, chewing a mat), same specs as CH-01…09 | see §1 | P1 |
+| SH-12 | Studio themes as full room variants of EN-01: Boho Sunset, Minimal Zen, Jungle Studio, Neon Disco | 360×420 each | P2 |
+| SH-13 | Mat skins as EN-02 variants: Rainbow, Galaxy, Golden | 64×72 each | P2 |
+| SH-14 | Renovation icon (hard hat + paint roller) | 64×64 | P2 |
+| SH-15 | Shop tab icon (shopping bag with lotus) | 32×32 | P1 |
+
+## 10. Roadmap features (P3)
 
 - Neighborhood map: 5 district tiles (Tech Park, Retirement Village, Arts District, Beach, Financial District) and a map background.
 - Rival businesses: Pilates studio, spin studio, barre studio storefronts; nemesis CEO character ("Bradley Flex").

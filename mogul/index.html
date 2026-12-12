@@ -17,15 +17,16 @@
       --ink:#3a2a22; --ink-soft:#6a5348; --cream:#faf4ea; --paper:#f3e6d4; --sage:#6b7f5a; --sage-dk:#4d5e40;
       --floor-1:#e8c9a0; --floor-2:#deb890; --terracotta:#c26a48; --gold:#d4a04a; --danger:#c44b3a; --ok:#2e7d4f;
       --sky:#3a7ca5; --plum:#8a4fa8; --shadow:rgba(58,42,34,.2);
+      --bg:#c9a07a; --floor-a:#ecd0aa; --floor-b:#deb890; --mat:repeating-linear-gradient(180deg, #c97868 0 7px, #b86658 7px 9px);
       --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
       --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
     }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:#c9a07a; color:var(--ink);
+    html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--ink);
       font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Segoe UI",system-ui,sans-serif; -webkit-user-select:none; user-select:none; touch-action:manipulation; }
     button { font:inherit; color:inherit; cursor:pointer; }
     #app { height:100dvh; max-width:600px; margin:0 auto; display:flex; flex-direction:column; position:relative; overflow:hidden;
-      padding:var(--safe-t) var(--safe-r) 0 var(--safe-l); background:radial-gradient(ellipse at 50% 0%, rgba(255,244,220,.35), transparent 55%), #c9a07a; }
+      padding:var(--safe-t) var(--safe-r) 0 var(--safe-l); background:radial-gradient(ellipse at 50% 0%, rgba(255,244,220,.35), transparent 55%), var(--bg); transition:background .4s; }
 
     #hud { flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:8px 10px; background:rgba(250,244,234,.97); border-bottom:2px solid rgba(58,42,34,.1); z-index:5; }
     #hud h1 { margin:0; font-size:.92rem; line-height:1.05; letter-spacing:-.02em; }
@@ -34,9 +35,43 @@
     .pill { display:inline-flex; align-items:center; gap:3px; background:var(--paper); border-radius:999px; padding:5px 9px; font-weight:800; font-size:.86rem; white-space:nowrap; }
     .pill.money { color:var(--sage-dk); }
     .pill.neg { color:var(--danger); }
+    .pill.gems { color:#3a6ea5; border:0; }
+    .pill.daily { border:0; position:relative; padding:5px 8px; }
+    .dot { position:absolute; top:0; right:0; width:10px; height:10px; border-radius:50%; background:var(--danger); box-shadow:0 0 0 2px var(--cream); }
+    .xpbar { display:block; width:86px; height:4px; border-radius:9px; background:rgba(58,42,34,.12); margin-top:3px; overflow:hidden; }
+    .xpbar b { display:block; height:100%; background:var(--gold); }
+    #tabs .dot { top:6px; right:calc(50% - 18px); }
+    body.th-boho { --bg:#d39770; --floor-a:#f3d2b2; --floor-b:#e2b996; }
+    body.th-zen { --bg:#b9b5a8; --floor-a:#efede6; --floor-b:#d9d6cb; }
+    body.th-jungle { --bg:#7d9862; --floor-a:#d6e4bf; --floor-b:#b9cf9c; }
+    body.th-neon { --bg:#2f2344; --floor-a:#6a4f8c; --floor-b:#3e2d58; }
+    body.th-neon .run-head, body.th-neon .run-head small, body.th-neon #view > h2, body.th-neon #view > h3, body.th-neon #view > p.muted, body.th-neon #view > .row h2, body.th-neon .run-card .muted, body.th-neon .summary h3 { color:#f6e9ff; }
+    body.th-neon .room { box-shadow:inset 0 0 0 3px rgba(255,80,200,.35), 0 0 18px rgba(255,80,200,.35); }
+    body.mat-rainbow { --mat:linear-gradient(180deg,#e57373,#ffb74d,#ffd54f,#81c784,#64b5f6,#ba68c8); }
+    body.mat-galaxy { --mat:radial-gradient(circle at 30% 30%, #fff 0 1px, transparent 2px), radial-gradient(circle at 70% 60%, #fff 0 1px, transparent 2px), linear-gradient(160deg,#2c2f5a,#5b3a7a); }
+    body.mat-golden { --mat:repeating-linear-gradient(180deg, #e0b25a 0 7px, #c99a40 7px 9px); }
+    .offer { display:flex; gap:10px; align-items:center; background:var(--cream); border-radius:16px; padding:10px 12px; margin-bottom:8px; box-shadow:0 2px 0 var(--shadow); }
+    .offer.feat { box-shadow:0 0 0 2px var(--gold), 0 2px 0 var(--shadow); background:#fff7e8; }
+    .offer .pe { font-size:1.8rem; }
+    .sw { width:36px; height:36px; border-radius:10px; flex:0 0 auto; box-shadow:inset 0 0 0 2px rgba(58,42,34,.15); }
+    .gems-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .gems-grid button { border:0; background:var(--cream); border-radius:14px; padding:10px 6px; box-shadow:0 2px 0 var(--shadow); font-weight:800; display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .notice { background:#e7eef6; color:#2d4d6e; border-radius:12px; padding:8px 10px; font-size:.76rem; font-weight:700; margin-bottom:10px; }
+    .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:6px 0 10px; }
+    .cal div { background:var(--paper); border-radius:10px; padding:6px 1px; text-align:center; font-size:.6rem; font-weight:800; line-height:1.3; }
+    .cal div b { display:block; font-size:.9rem; }
+    .cal .got { opacity:.4; } .cal .now { box-shadow:0 0 0 3px var(--gold); background:#fff7e8; }
+    .proj { display:flex; gap:8px; align-items:center; background:var(--cream); border-radius:14px; padding:8px 10px; margin-bottom:6px; box-shadow:0 2px 0 var(--shadow); }
+    .proj .pe { font-size:1.4rem; } .proj .cd { font-weight:900; font-variant-numeric:tabular-nums; font-size:.85rem; color:var(--sage-dk); }
+    .lvlup { text-align:center; background:linear-gradient(180deg,#fff3d6,#fde3a7); border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 0 0 2px var(--gold); }
+    #ad { position:absolute; inset:0; z-index:60; background:rgba(20,14,10,.88); display:flex; align-items:center; justify-content:center; padding:20px; }
+    .adcard { background:#fff; border-radius:22px; padding:22px 18px; width:100%; max-width:360px; text-align:center; position:relative; }
+    .adcard .pe { font-size:4rem; animation:bob 1.2s ease-in-out infinite alternate; display:inline-block; }
+    @keyframes bob { to { transform:translateY(-8px) rotate(-6deg); } }
+    .adtag { position:absolute; top:10px; left:12px; font-size:.65rem; font-weight:900; color:#999; letter-spacing:.08em; }
 
     #view { flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:12px 12px 24px; -webkit-overflow-scrolling:touch; }
-    #tabs { flex:0 0 auto; display:grid; grid-template-columns:repeat(4,1fr); background:var(--cream); border-top:2px solid rgba(58,42,34,.1); padding-bottom:var(--safe-b); z-index:5; }
+    #tabs { flex:0 0 auto; display:grid; grid-template-columns:repeat(5,1fr); background:var(--cream); border-top:2px solid rgba(58,42,34,.1); padding-bottom:var(--safe-b); z-index:5; }
     #tabs button { border:0; background:none; padding:8px 0 7px; min-height:54px; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:1.3rem; opacity:.5; position:relative; }
     #tabs button span { font-size:.68rem; font-weight:800; }
     #tabs button.on { opacity:1; } #tabs button.on span { color:var(--terracotta); }
@@ -131,18 +166,18 @@
 
     /* Run overlay */
     .overlay { position:absolute; inset:0; z-index:30; display:flex; flex-direction:column; padding:calc(10px + var(--safe-t)) 12px calc(12px + var(--safe-b));
-      background:linear-gradient(180deg, #e9cfa9, #c9a07a); }
+      background:linear-gradient(180deg, var(--floor-a), var(--bg)); }
     .run-head { text-align:center; font-weight:900; font-size:1rem; }
     .run-head small { display:block; font-weight:700; color:var(--ink-soft); font-size:.76rem; }
     .room { position:relative; margin-top:10px; border-radius:20px; padding:12px 10px 14px; flex:0 0 auto;
-      background:repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 40px, rgba(0,0,0,.035) 40px 80px), linear-gradient(180deg,#ecd0aa,#deb890);
+      background:repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 40px, rgba(0,0,0,.035) 40px 80px), linear-gradient(180deg,var(--floor-a),var(--floor-b));
       box-shadow:inset 0 0 0 3px rgba(58,42,34,.08), 0 3px 0 var(--shadow); }
     .teacher { display:flex; align-items:center; justify-content:center; gap:10px; min-height:64px; }
     .teacher .t-emo { font-size:2.4rem; }
     .bubble { background:#fff; border-radius:14px; padding:6px 12px; font-weight:900; font-size:.9rem; box-shadow:0 2px 0 var(--shadow); min-width:120px; text-align:center; }
     .bubble.bad { background:#fbe2dc; color:var(--danger); }
     .mats { display:grid; grid-template-columns:repeat(var(--cols,4), 1fr); gap:6px; margin-top:10px; }
-    .mat { position:relative; aspect-ratio:1/1.1; border-radius:10px; background:repeating-linear-gradient(180deg, #c97868 0 7px, #b86658 7px 9px); display:grid; place-items:center; font-size:1.5rem; box-shadow:0 2px 0 rgba(0,0,0,.12); }
+    .mat { position:relative; aspect-ratio:1/1.1; border-radius:10px; background:var(--mat); display:grid; place-items:center; font-size:1.5rem; box-shadow:0 2px 0 rgba(0,0,0,.12); }
     .mat.free { background:rgba(201,120,104,.25); }
     .mat .emo { position:absolute; top:-8px; right:-6px; font-size:1rem; background:#fff; border-radius:50%; width:24px; height:24px; display:grid; place-items:center; box-shadow:0 1px 2px var(--shadow); animation:pop .3s ease-out; }
     .mat .mem { position:absolute; bottom:2px; left:3px; font-size:.55rem; }
@@ -167,11 +202,11 @@
 <body>
 <div id="app">
   <header id="hud">
-    <h1>Yoga Mogul<span id="h-date">Week 1 · Mon</span></h1>
+    <h1>Yoga Mogul<span id="h-date">Lv 1 · Week 1 · Mon</span><i class="xpbar"><b id="h-xp"></b></i></h1>
     <div class="hstats">
       <span class="pill money" id="h-money">$0</span>
-      <span class="pill" id="h-rating">★3.0</span>
-      <span class="pill" id="h-members">👥0</span>
+      <button class="pill gems" id="h-gems" data-act="tab" data-arg="shop">💎0</button>
+      <button class="pill daily" id="h-daily" data-act="daily" aria-label="Daily rewards">🎁</button>
     </div>
   </header>
   <main id="view"></main>
@@ -180,9 +215,11 @@
     <button data-act="tab" data-arg="classes">🧘<span>Classes</span></button>
     <button data-act="tab" data-arg="lab">🧪<span>Trend Lab</span></button>
     <button data-act="tab" data-arg="studio">🏠<span>Studio</span></button>
+    <button data-act="tab" data-arg="shop">🛍️<span>Shop</span></button>
   </nav>
   <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
   <div id="overlay" class="overlay hidden"></div>
+  <div id="ad" class="hidden"></div>
   <div id="toast"></div>
 </div>
 <script>
@@ -265,10 +302,10 @@
     desk:    { n:"Desk", e:"💼", app:{office:.5}, shift:-1, say:"Did yoga in my work chair. Felt like a loophole." },
     wine:    { n:"Wine", e:"🍷", app:{parents:.3, retirees:.2, office:.2}, shift:-1, risk:.04, say:"Pinot in Pigeon. Elegant. Messy." },
     karaoke: { n:"Karaoke", e:"🎤", app:{artsy:.3, bros:.2, influencers:.2}, shift:0, risk:.03, say:"Held Tree pose through the whole key change." },
-    hot:     { n:"Hot", e:"🔥", app:{bros:.3, athletes:.3, influencers:.2, retirees:-.4}, shift:1, unlock:{n:"Infrared heaters", cost:180}, say:"Sweated out toxins and possibly a kidney." },
-    goat:    { n:"Goat", e:"🐐", app:{artsy:.5, influencers:.6, parents:.2}, shift:0, risk:.08, unlock:{n:"Goat rental contract", cost:250}, say:"A goat stood on my back. I am changed." },
-    puppy:   { n:"Puppy", e:"🐶", app:{parents:.3, influencers:.5, office:.3}, shift:-1, risk:.05, unlock:{n:"Shelter partnership", cost:220}, say:"A puppy licked my face mid-Cobra. 10/10." },
-    cold:    { n:"Cold Plunge", e:"🧊", app:{athletes:.5, bros:.4, influencers:.3, retirees:-.4}, shift:1, risk:.06, unlock:{n:"Cold plunge tubs", cost:300}, say:"Ice bath after Savasana. I saw my ancestors." },
+    hot:     { n:"Hot", e:"🔥", app:{bros:.3, athletes:.3, influencers:.2, retirees:-.4}, shift:1, unlock:{n:"Infrared heaters", cost:180, lvl:3}, say:"Sweated out toxins and possibly a kidney." },
+    goat:    { n:"Goat", e:"🐐", app:{artsy:.5, influencers:.6, parents:.2}, shift:0, risk:.08, unlock:{n:"Goat rental contract", cost:250, lvl:5}, say:"A goat stood on my back. I am changed." },
+    puppy:   { n:"Puppy", e:"🐶", app:{parents:.3, influencers:.5, office:.3}, shift:-1, risk:.05, unlock:{n:"Shelter partnership", cost:220, lvl:4}, say:"A puppy licked my face mid-Cobra. 10/10." },
+    cold:    { n:"Cold Plunge", e:"🧊", app:{athletes:.5, bros:.4, influencers:.3, retirees:-.4}, shift:1, risk:.06, unlock:{n:"Cold plunge tubs", cost:300, lvl:7}, say:"Ice bath after Savasana. I saw my ancestors." },
   };
   const MISHAPS = {
     goat:["A goat ate someone's car keys. Refund issued.", 30], beer:["Someone tried Crow after three IPAs. New mirror needed.", 25],
@@ -307,26 +344,59 @@
     "Mild applause. One person asked if it was a typo.", "Not a hit, not a disaster. Very Tuesday."];
 
   const STAFF = {
-    you:      { n:"You (Founder)", e:"🧘", sal:0, en:2, ch:.04, aff:{}, week:0, quirk:"Doing everything yourself. Two classes a day max (three if you rested)." },
-    linda:    { n:"Linda", e:"👩‍💼", sal:22, en:3, ch:.03, aff:{office:.15}, week:1, quirk:"Office Burnouts trust her. She brings a laminated breathing schedule." },
-    gertrude: { n:"Grandma Gertrude", e:"👵", sal:22, en:2, ch:.05, aff:{retirees:.2, parents:.1, bros:-.05}, week:1, quirk:"Brings biscuits. Retirees adore her." },
-    chad:     { n:"Chad", e:"💪", sal:28, en:3, ch:.03, aff:{bros:.18, athletes:.1, retirees:-.12}, week:1, quirk:"Counts reps out loud. Gym Bros love it. Retirees do not." },
-    hank:     { n:"Hot Yoga Hank", e:"🥵", sal:32, en:3, ch:.03, aff:{bros:.1, athletes:.1}, hot:true, week:2, quirk:"Hot themes are 50% more appealing in his classes." },
-    skye:     { n:"Influencer Skye", e:"🤳", sal:40, en:3, ch:.04, aff:{influencers:.2, artsy:.1, office:-.05}, viral:2, week:2, quirk:"Her classes go viral twice as often." },
-    gary:     { n:"Gary the Guru", e:"🧔", sal:36, en:2, ch:.09, aff:{}, flaky:.12, week:3, quirk:"Everyone feels it. 12% chance he just doesn't show up." },
-    priya:    { n:"Priya", e:"🙏", sal:50, en:3, ch:.1, aff:{office:.08, parents:.08}, week:3, quirk:"Namaste anyway. Great with every crowd." },
-    juniper:  { n:"Juniper", e:"🤸", sal:45, en:3, ch:.06, aff:{artsy:.15, athletes:.12}, week:3, quirk:"Arm balances look easy when she does them." },
+    you:      { n:"You (Founder)", e:"🧘", sal:0, en:2, ch:.04, aff:{}, lvl:0, quirk:"Doing everything yourself. Two classes a day max (three if you rested)." },
+    linda:    { n:"Linda", e:"👩‍💼", sal:22, en:3, ch:.03, aff:{office:.15}, lvl:2, quirk:"Office Burnouts trust her. She brings a laminated breathing schedule." },
+    gertrude: { n:"Grandma Gertrude", e:"👵", sal:22, en:2, ch:.05, aff:{retirees:.2, parents:.1, bros:-.05}, lvl:2, quirk:"Brings biscuits. Retirees adore her." },
+    chad:     { n:"Chad", e:"💪", sal:28, en:3, ch:.03, aff:{bros:.18, athletes:.1, retirees:-.12}, lvl:2, quirk:"Counts reps out loud. Gym Bros love it. Retirees do not." },
+    hank:     { n:"Hot Yoga Hank", e:"🥵", sal:32, en:3, ch:.03, aff:{bros:.1, athletes:.1}, hot:true, lvl:4, quirk:"Hot themes are 50% more appealing in his classes." },
+    skye:     { n:"Influencer Skye", e:"🤳", sal:40, en:3, ch:.04, aff:{influencers:.2, artsy:.1, office:-.05}, viral:2, lvl:4, quirk:"Her classes go viral twice as often." },
+    gary:     { n:"Gary the Guru", e:"🧔", sal:36, en:2, ch:.09, aff:{}, flaky:.12, lvl:6, quirk:"Everyone feels it. 12% chance he just doesn't show up." },
+    priya:    { n:"Priya", e:"🙏", sal:50, en:3, ch:.1, aff:{office:.08, parents:.08}, lvl:6, quirk:"Namaste anyway. Great with every crowd." },
+    goat:     { n:"The Goat", e:"🐐", sal:0, en:3, ch:.12, aff:{artsy:.15, influencers:.2, parents:.1}, viral:2, premium:true, quirk:"Exclusive. Doesn't know it's an instructor. Free, tireless, and its classes go viral twice as often." },
+    juniper:  { n:"Juniper", e:"🤸", sal:45, en:3, ch:.06, aff:{artsy:.15, athletes:.12}, lvl:6, quirk:"Arm balances look easy when she does them." },
   };
 
   const UPGRADES = {
-    mats:     { n:"Two more mats", e:"🧘", desc:"+2 people per class.", cost:(n) => Math.round(70 * Math.pow(1.3, n)), max:10 },
-    water:    { n:"Water station", e:"🚰", desc:"+2% satisfaction.", cost:70, sat:.02 },
-    plants:   { n:"Lots of plants", e:"🪴", desc:"+3% satisfaction.", cost:110, sat:.03 },
-    speakers: { n:"Good speakers", e:"🔊", desc:"+3% satisfaction.", cost:160, sat:.03 },
-    lights:   { n:"Mood lighting", e:"💡", desc:"+4% satisfaction.", cost:240, sat:.04 },
-    sign:     { n:"Neon sign", e:"🪧", desc:"+15% walk-ins.", cost:220, demand:.15 },
-    ads:      { n:"Instagram ads", e:"📣", desc:"+20% walk-ins.", cost:420, demand:.2 },
+    mats:     { n:"Two more mats", e:"🧘", desc:"+2 people per class.", cost:(n) => Math.round(70 * Math.pow(1.3, n)), max:10, mins:(n) => 1 + n, lvl:1 },
+    water:    { n:"Water station", e:"🚰", desc:"+2% satisfaction.", cost:70, sat:.02, mins:2, lvl:1 },
+    plants:   { n:"Lots of plants", e:"🪴", desc:"+3% satisfaction.", cost:110, sat:.03, mins:3, lvl:1 },
+    speakers: { n:"Good speakers", e:"🔊", desc:"+3% satisfaction.", cost:160, sat:.03, mins:5, lvl:2 },
+    lights:   { n:"Mood lighting", e:"💡", desc:"+4% satisfaction.", cost:240, sat:.04, mins:8, lvl:3 },
+    sign:     { n:"Neon sign", e:"🪧", desc:"+15% walk-ins.", cost:220, demand:.15, mins:8, lvl:3 },
+    ads:      { n:"Instagram ads", e:"📣", desc:"+20% walk-ins.", cost:420, demand:.2, mins:15, lvl:5 },
+    reno:     { n:"Renovation", e:"🛠️", desc:"+2% satisfaction and +5% walk-ins per level. Never maxes out.", cost:(n) => Math.round(400 * Math.pow(1.6, n)), mins:(n) => 10 + 5 * n, lvl:3 },
   };
+
+  // ================= Retention & monetization content =================
+  const xpNeed = (L) => Math.round(60 * Math.pow(1.5, L - 1));
+  const poseLvl = (p) => p.cost <= 100 ? 2 : p.cost <= 150 ? 3 : 5;
+  const poseMins = (p) => Math.round(p.cost / 20);
+  const LAB_FREE = 3, AD_CAP = 12, AD_MS = 3000;
+  const CHECKIN = [{money:100}, {gems:10}, {money:250}, {gems:20}, {money:400}, {gems:30}, {gems:60, money:600}];
+  const QUESTS = {
+    classes: { t:"Teach 5 classes", n:5, r:{gems:10, money:100} },
+    happy:   { t:"Run a class where 90%+ are happy", n:1, r:{gems:10} },
+    members: { t:"Gain 3 new members", n:3, r:{gems:10, money:150} },
+    trend:   { t:"Test a trend in the Lab", n:1, r:{gems:5, money:100} },
+    invest:  { t:"Start a studio project", n:1, r:{gems:10} },
+    theme:   { t:"Run a class with a trend theme", n:1, r:{gems:5, money:100} },
+    full:    { t:"Fill every mat in a class", n:1, r:{gems:10} },
+  };
+  const ADS = [["🥤", "OM-NOM Protein Bars", "Now with 30% more chakra."], ["🛏️", "Mindful Mattress", "Sleep like you're in Savasana. Forever."],
+    ["🍵", "Matcha-Matcha", "The tea that matches your mat."], ["🩳", "Stretch-Armstrong Leggings", "They go wherever your hamstrings won't."], ["🕯️", "Aura Candles", "Smells like a $40 candle. Because it is."]];
+  const IAP = {
+    starter:  { n:"Starter Pack", e:"🎁", price:"$2.99", once:true, desc:"💎300 · Golden mats · Priya joins your staff today" },
+    vip:      { n:"VIP Studio Pass", e:"👑", price:"$4.99/mo", once:true, desc:"2× offline earnings · +1 contractor · ad rewards without watching ads · 💎20 with each check-in" },
+    investor: { n:"Investor Pack", e:"💼", price:"$9.99", once:true, desc:"Permanent premium pricing (+25% per drop-in) · 💎500" },
+    g100:     { n:"Pouch of gems", e:"💎", price:"$0.99", gems:100 },
+    g550:     { n:"Jar of gems", e:"💎", price:"$4.99", gems:550 },
+    g1200:    { n:"Chest of gems", e:"💎", price:"$9.99", gems:1200 },
+    g2600:    { n:"Temple of gems", e:"💎", price:"$19.99", gems:2600 },
+  };
+  const THEMES = { classic:{ n:"Classic Wood", cost:0, sw:"#deb890" }, boho:{ n:"Boho Sunset", cost:150, sw:"#e2b996" }, zen:{ n:"Minimal Zen", cost:150, sw:"#d9d6cb" },
+    jungle:{ n:"Jungle Studio", cost:250, sw:"#b9cf9c" }, neon:{ n:"Neon Disco", cost:250, sw:"#4d3a63" } };
+  const MATS = { classic:{ n:"Terracotta", cost:0, sw:"#c97868" }, rainbow:{ n:"Rainbow", cost:80, sw:"linear-gradient(90deg,#e57373,#ffd54f,#81c784,#64b5f6,#ba68c8)" },
+    galaxy:{ n:"Galaxy", cost:120, sw:"#2c2f5a" }, golden:{ n:"Golden", cost:200, sw:"#d4a04a" } };
 
   // ================= State =================
   let state;
@@ -341,6 +411,8 @@
       nextId:3, plan:[{cls:null, ins:null}, {cls:"c1", ins:"you"}, {cls:"c2", ins:"you"}, {cls:null, ins:null}, {cls:null, ins:null}],
       discovered:{}, tried:{}, feed:null, viral:0, vibe:0, rested:false, lastDay:null, lastWeek:null, stats:{classes:0, turned:0, lastTurned:0},
       lastSeen:Date.now(), seenTips:{},
+      level:1, xp:0, gems:25, projects:[], reno:0, wk:{classes:0}, daily:null, streak:{n:0, last:null}, cal:0, savers:0,
+      shop:{}, cos:{ owned:["classic", "mat:classic"], theme:"classic", mat:"classic" }, levelUps:[],
     };
   }
   const ui = { tab:"today", editing:null, sel:null, segView:"office", lab:[], modal:null, run:null };
@@ -358,15 +430,122 @@
   const membersTotal = () => sum(Object.values(state.members));
   const classById = (id) => state.classes.find(c => c.id === id);
   const capacity = () => state.mats;
-  const ambiance = () => sum(Object.keys(state.upgrades).map(k => (UPGRADES[k].sat || 0)));
-  const demandBoost = () => sum(Object.keys(state.upgrades).map(k => (UPGRADES[k].demand || 0)));
-  const rent = (w) => Math.round((300 * Math.pow(1.45, w - 1) + 20 * (state.mats - 6)) / 10) * 10; // bigger space, bigger rent
+  const ambiance = () => sum(Object.keys(state.upgrades).map(k => (UPGRADES[k].sat || 0))) + 0.02 * state.reno;
+  const demandBoost = () => sum(Object.keys(state.upgrades).map(k => (UPGRADES[k].demand || 0))) + 0.05 * state.reno;
+  const price = () => PRICE * (state.shop.investor ? 1.25 : 1);
+  const gemsTxt = (n) => `💎${n}`;
+  let timeShift = 0; // test hook: pretend the clock moved
+  const now = () => Date.now() + timeShift;
+  const dayKey = (t) => new Date(t).toLocaleDateString("en-CA");
+  const builders = () => 1 + (state.shop.vip ? 1 : 0) + (state.shop.builder2 ? 1 : 0);
+  const streakBonus = () => Math.min(10, state.streak.n) * 0.05;
+  const fmtDur = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return h ? `${h}h ${m}m` : `${m}:${String(sec).padStart(2, "0")}`; };
+  const rewardTxt = (r) => [r.money ? money(r.money) : "", r.gems ? gemsTxt(r.gems) : ""].filter(Boolean).join(" + ");
+  function grant(r) { state.money += r.money || 0; state.gems += r.gems || 0; }
   const energyOf = (id) => STAFF[id].en + (id === "you" && state.rested ? 1 : 0);
   const pctColor = (p) => p >= 0.75 ? "var(--ok)" : p >= 0.55 ? "#9c7330" : "var(--danger)";
   const segIcons = (counts) => Object.keys(SEGS).filter(k => counts[k] >= 0.5).sort((a, b) => counts[b] - counts[a]).map(k => `${SEGS[k].e}×${Math.round(counts[k])}`).join(" ");
   let toastT;
   function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2300); }
   function save() { state.lastSeen = Date.now(); Platform.store.set(SAVE_KEY, state); }
+
+  // ================= Progression: XP, levels, projects, dailies =================
+  function addXP(n) {
+    state.xp += Math.round(n);
+    while (state.xp >= xpNeed(state.level)) {
+      state.xp -= xpNeed(state.level); state.level++;
+      grant({ gems:15, money:100 * state.level }); state.levelUps.push(state.level);
+    }
+  }
+  function unlocksAt(L) {
+    const out = [];
+    for (const k in STAFF) if (STAFF[k].lvl === L) out.push(`${STAFF[k].e} ${STAFF[k].n}`);
+    for (const k in UPGRADES) if (UPGRADES[k].lvl === L && L > 1) out.push(`${UPGRADES[k].e} ${UPGRADES[k].n}`);
+    for (const k in ING) if (ING[k].unlock && ING[k].unlock.lvl === L) out.push(`${ING[k].e} ${ING[k].unlock.n}`);
+    for (const k in POSES) if (POSES[k].cost && poseLvl(POSES[k]) === L) out.push(`${POSES[k].e} ${POSES[k].n}`);
+    return out;
+  }
+  function levelUpHTML(levels) {
+    return levels.map(L => { const u = unlocksAt(L);
+      return `<div class="lvlup"><div style="font-size:1.6rem">🎉</div><b>Studio level ${L}!</b><div class="muted">+${gemsTxt(15)} · +${money(100 * L)}</div>${u.length ? `<div class="muted" style="margin-top:4px">Unlocked: ${u.join(", ")}</div>` : ""}</div>`; }).join("");
+  }
+  function flushLevelUps() {
+    if (ui.run || !state.levelUps.length || $("ad").classList.contains("hidden") === false) return;
+    const lv = state.levelUps.splice(0); Platform.haptic(40);
+    openModal("html", `${levelUpHTML(lv)}<button class="btn wide" data-act="closeModal">Keep growing</button>`);
+  }
+  function projectFor(kind, key) {
+    if (kind === "up") { const u = UPGRADES[key], n = key === "mats" ? (state.mats - 6) / 2 : key === "reno" ? state.reno : 0;
+      return { n:key === "reno" ? `${u.n} ${state.reno + 1}` : u.n, e:u.e, cost:typeof u.cost === "function" ? u.cost(n) : u.cost, mins:typeof u.mins === "function" ? u.mins(n) : u.mins, lvl:u.lvl }; }
+    if (kind === "ing") { const I = ING[key]; return { n:I.unlock.n, e:I.e, cost:I.unlock.cost, mins:Math.round(I.unlock.cost / 15), lvl:I.unlock.lvl }; }
+    const P = POSES[key]; return { n:`${P.n} workshop`, e:P.e, cost:P.cost, mins:poseMins(P), lvl:poseLvl(P) };
+  }
+  function startProject(kind, key) {
+    const j = projectFor(kind, key);
+    if (state.level < j.lvl) return toast(`Reach studio level ${j.lvl} first.`);
+    if (state.projects.some(p => p.kind === kind && p.key === key)) return toast("Already in progress.");
+    if (state.projects.length >= builders()) return toast("Your contractors are busy. Rush a project, or hire another contractor in the Shop.");
+    if (state.money < j.cost) return;
+    state.money -= j.cost;
+    state.projects.push({ kind, key, n:j.n, e:j.e, end:now() + j.mins * 60000, mins:j.mins });
+    questProg("invest"); toast(`${j.e} ${j.n} started. Ready in ${fmtDur(j.mins * 60000)}.`);
+  }
+  function finishProject(p) {
+    if (p.kind === "up") { if (p.key === "mats") state.mats += 2; else if (p.key === "reno") state.reno++; else state.upgrades[p.key] = true; }
+    else if (p.kind === "ing") { if (!state.ings.includes(p.key)) state.ings.push(p.key); }
+    else if (!state.poses.includes(p.key)) state.poses.push(p.key);
+    addXP(10 + p.mins);
+  }
+  function tickProjects() {
+    const t = now(), done = state.projects.filter(p => p.end <= t);
+    if (!done.length) return false;
+    state.projects = state.projects.filter(p => p.end > t);
+    done.forEach(finishProject);
+    toast(`✅ Finished: ${done.map(p => p.e + " " + p.n).join(", ")}`);
+    return true;
+  }
+  const rushCost = (p) => Math.max(1, Math.ceil((p.end - now()) / 60000 / 3));
+  function ensureDaily() {
+    const d = dayKey(now());
+    if (state.daily && state.daily.date === d) return false;
+    const r = mulberry(Math.floor(hash01(d) * 1e6)), ks = Object.keys(QUESTS).sort(() => r() - 0.5).slice(0, 3);
+    state.daily = { date:d, quests:ks.map(k => ({ k, p:0, claimed:false })), labFree:LAB_FREE, ads:0, checked:false, espresso:-1 };
+    const s = state.streak, y = dayKey(now() - 86400000);
+    if (s.last && s.last !== d && s.last !== y && s.n > 0) { s.broken = s.n >= 2 ? s.n : 0; s.n = 0; }
+    return true;
+  }
+  function questProg(k, n = 1) { const q = state.daily && state.daily.quests.find(x => x.k === k); if (q && !q.claimed) q.p = Math.min(QUESTS[k].n, q.p + n); }
+  const dailyReady = () => state.daily && (!state.daily.checked || state.daily.quests.some(q => !q.claimed && q.p >= QUESTS[q.k].n));
+  function claimCheckin() {
+    const D = state.daily; if (D.checked) return;
+    const s = state.streak, y = dayKey(now() - 86400000);
+    s.n = (s.last === y ? s.n : 0) + 1; s.last = D.date; s.broken = 0;
+    const r = { ...CHECKIN[state.cal % 7] }; if (state.shop.vip) r.gems = (r.gems || 0) + 20;
+    grant(r); state.cal++; D.checked = true; Platform.haptic(30);
+    toast(`Day ${s.n} streak! +${rewardTxt(r)}`);
+  }
+  function applyCosmetics() { document.body.className = `th-${state.cos.theme} mat-${state.cos.mat}`; }
+
+  // ================= Simulated ads (swap for AdMob / AppLovin rewarded ads in the native build) =================
+  let adTimer = null;
+  function watchAd(cb) {
+    ensureDaily();
+    if (state.shop.vip) { cb(); toast("👑 VIP: reward granted, no ad needed."); save(); render(); return; }
+    if (state.daily.ads >= AD_CAP) return toast("That's all the sponsors for today. More tomorrow!");
+    ui.adCb = cb; const [e, n, line] = pick(ADS), el = $("ad");
+    el.classList.remove("hidden");
+    el.innerHTML = `<div class="adcard"><span class="adtag">SPONSORED · SIMULATED AD</span><div class="pe">${e}</div><h2>${n}</h2><p class="muted">${line}</p>
+      <div class="bar" style="margin:12px 0"><i id="ad-bar" style="width:0;transition:width ${AD_MS}ms linear"></i></div>
+      <div id="ad-ctl"><button class="btn ghost sm" data-act="adSkip">Skip (no reward)</button></div></div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = $("ad-bar"); if (b) b.style.width = "100%"; }));
+    clearTimeout(adTimer);
+    adTimer = setTimeout(() => { const c = $("ad-ctl"); if (c) c.innerHTML = `<button class="btn gold wide" data-act="adDone">Claim reward ✓</button>`; }, AD_MS);
+  }
+  function closeAd(reward) {
+    clearTimeout(adTimer); $("ad").classList.add("hidden"); $("ad").innerHTML = "";
+    const cb = ui.adCb; ui.adCb = null;
+    if (reward && cb) { state.daily.ads++; cb(); }
+  }
 
   // ================= Trends =================
   const recipeKey = (a, b) => [a, b].sort().join("+");
@@ -474,7 +653,7 @@
     let joined = 0, left = 0, revenue = 0;
     people.forEach(x => {
       x.s = clamp(segSat(A, x.seg, p.ins).sat + (rnd() - 0.5) * 0.12 - (x.critic ? 0.08 + 0.04 * A.broken.length : 0), 0, 1);
-      if (!x.member) { revenue += PRICE; if (x.s >= 0.72 && rnd() < JOIN) { state.members[x.seg] = (state.members[x.seg] || 0) + 1; joined++; x.joined = true; } }
+      if (!x.member) { revenue += price(); if (x.s >= 0.72 && rnd() < JOIN) { state.members[x.seg] = (state.members[x.seg] || 0) + 1; joined++; x.joined = true; } }
       else if (x.s < 0.45 && rnd() < 0.15) { state.members[x.seg] = Math.max(0, (state.members[x.seg] || 0) - 1); left++; }
     });
     const avg = people.length ? sum(people.map(x => x.s)) / people.length : 0;
@@ -494,21 +673,26 @@
     state.vibe = clamp(state.vibe, -1, 1);
     const reviewer = crit || (people.length ? pick(people) : null);
     const review = reviewer ? makeReview(reviewer.seg, reviewer.s, A, !!reviewer.critic) : null;
-    state.stats.classes++;
-    return { si, clsName:cls.name, ins:p.ins, A, people, turned, revenue, cost, joined, left, avg, review, events };
+    state.stats.classes++; state.wk.classes++;
+    const xp = people.length * 2 + joined * 5; addXP(xp);
+    questProg("classes"); questProg("members", joined);
+    if (avg >= 0.9 && people.length) questProg("happy");
+    if (A.t) questProg("theme");
+    if (people.length >= cap) questProg("full");
+    return { si, xp, clsName:cls.name, ins:p.ins, A, people, turned, revenue, cost, joined, left, avg, review, events };
   }
   function openStudio() {
-    const used = {}, res = { day:state.day, w:week(), dow:dow(), slots:[], revenue:0, cost:0, dues:0, joined:0, left:0, events:[], ratingBefore:state.rating, turned:0 };
+    const used = {}, res = { day:state.day, w:week(), dow:dow(), slots:[], revenue:0, cost:0, dues:0, joined:0, left:0, events:[], ratingBefore:state.rating, turned:0, xp:0 };
     // Natural churn: people move, get busy, or their New Year's resolution expires.
     for (const k in state.members) { let n = state.members[k]; for (let i = 0; i < state.members[k]; i++) if (rnd() < CHURN * (state.vibe > 0 ? 1 + state.vibe * (0.6 + SEGS[k].trendy * 2) : 1 + state.vibe * 0.5)) n--; res.left += state.members[k] - n; state.members[k] = n; }
     state.plan.forEach((p, si) => {
       if (!p.cls || !p.ins || !classById(p.cls) || !state.staff.includes(p.ins)) return;
       const r = runSlot(si, p, used); res.slots.push(r);
       if (r.skipped) { res.events.push(r.note); return; }
-      res.revenue += r.revenue; res.cost += r.cost; res.joined += r.joined; res.left += r.left; res.turned += r.turned; res.events.push(...r.events);
+      res.xp += r.xp; res.revenue += r.revenue; res.cost += r.cost; res.joined += r.joined; res.left += r.left; res.turned += r.turned; res.events.push(...r.events);
     });
     res.dues = membersTotal() * DUES;
-    state.money += res.revenue + res.dues - res.cost;
+    state.money = Math.max(0, state.money + res.revenue + res.dues - res.cost); // no debt, ever: worst case is a slow day
     state.stats.lastTurned = res.turned; state.stats.turned += res.turned;
     state.viral = Math.max(0, state.viral - 1); state.rested = false;
     state.vibe = clamp(state.vibe * 0.96 + (state.upgrades.ads ? 0.02 : 0) + (state.upgrades.sign ? 0.01 : 0) + (state.staff.includes("skye") ? 0.01 : 0), -1, 1);
@@ -518,33 +702,34 @@
     state.lastDay = res;
     state.day++;
     if (dow() === 0) res.weekly = endWeek(res.w);
+    res.levelUps = state.levelUps.splice(0);
     save();
     return res;
   }
   function weekGoals(w) {
     return [
-      { k:"rent", text:`Pay rent (${money(rent(w))})` },
+      { k:"classes", text:`Teach ${4 + 3 * w} classes`, v:4 + 3 * w },
       { k:"rating", text:`Rating ${Math.min(4.6, 3.2 + 0.2 * w).toFixed(1)}★ or better`, v:Math.min(4.6, 3.2 + 0.2 * w) },
       { k:"members", text:`${3 + 5 * w} members`, v:3 + 5 * w },
       { k:"trends", text:`Discover ${w + 1} trends`, v:w + 1 },
     ];
   }
+  const goalReward = (w) => ({ money:75 * w, gems:5 });
   function goalDone(g) {
-    if (g.k === "rent") return state.money >= rent(week());
+    if (g.k === "classes") return state.wk.classes >= g.v;
     if (g.k === "rating") return state.rating >= g.v;
     if (g.k === "members") return membersTotal() >= g.v;
     if (g.k === "trends") return Object.keys(state.discovered).length >= g.v;
     return false;
   }
+  // Weekly review: rewards only. Missing goals never costs anything; it just means a smaller bonus.
   function endWeek(w) {
-    const goals = weekGoals(w).map(g => ({ ...g, done:g.k === "rent" ? state.money >= rent(w) : goalDone(g) }));
-    state.money -= rent(w);
-    const stars = goals.filter(g => g.done).length, bonus = stars * 75 * w;
-    state.money += bonus;
-    const debt = state.money < 0;
-    rollFeed();
-    const newStaff = Object.keys(STAFF).filter(k => STAFF[k].week === w + 1);
-    state.lastWeek = { w, goals, stars, bonus, rent:rent(w), debt, newStaff };
+    const goals = weekGoals(w).map(g => ({ ...g, done:goalDone(g) }));
+    const stars = goals.filter(g => g.done).length, gr = goalReward(w);
+    const bonus = stars * gr.money, gems = stars * gr.gems;
+    grant({ money:bonus, gems }); addXP(stars * 20);
+    rollFeed(); state.wk = { classes:0 };
+    state.lastWeek = { w, goals, stars, bonus, gems };
     return state.lastWeek;
   }
 
@@ -552,10 +737,12 @@
   function tip() {
     const scheduledBroken = state.plan.map(p => p.cls && classById(p.cls)).filter(Boolean).find(c => analyze(c).broken.length >= 2);
     if (state.day === 0) return ["🧘", "Welcome to your studio! Two classes are on today's timetable. Tap <b>Open the studio</b> and read the reviews."];
+    if (state.daily && !state.daily.checked) return ["🎁", "Your daily check-in is ready. Tap 🎁 at the top. Come back every day to grow your streak."];
     if (scheduledBroken && state.stats.classes < 30) return ["😵", `<b>${scheduledBroken.name}</b> has clunky transitions. In <b>Classes</b>, make each pose start where the last one ended (🧍🧎🛌).`];
     if (state.stats.lastTurned >= 3) return ["🚪", `You turned away <b>${state.stats.lastTurned}</b> people yesterday. Buy more mats in <b>Studio</b>.`];
     if (!Object.keys(state.discovered).length && state.day >= 2) return ["🧪", "Try the <b>Trend Lab</b>: combine two ideas into a new class theme. Some become hits."];
-    if (state.staff.length === 1 && state.day >= 3) return ["🤝", "You can only teach 2 classes a day. Hire an instructor in <b>Studio</b> to fill more slots."];
+    if (state.staff.length === 1 && state.day >= 3) return state.level >= 2 ? ["🤝", "You can only teach 2 classes a day. Hire an instructor in <b>Studio</b> to fill more slots."]
+      : ["🏅", "Every student earns studio XP. At <b>level 2</b> you can hire your first instructor."];
     if (state.feed && Object.keys(state.discovered).length && !state.plan.some(p => p.cls && classById(p.cls) && classById(p.cls).theme)) return ["✨", "None of today's classes has a trend theme. Add one in <b>Classes</b> to pull in trend-chasers."];
     if (state.vibe > 0.5) return ["📱", "Your studio is a <b>hype machine</b>. Trend-chasers love it, but regulars are cancelling. Run some great classes without a theme to win them back."];
     if (state.vibe < -0.5 && state.day > 7) return ["🌿", "You're a <b>beloved local secret</b>. Regulars stay, but a trend theme now and then would bring in new faces."];
@@ -566,16 +753,18 @@
   function render() {
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.arg === ui.tab));
     const v = $("view"), top = v.scrollTop;
-    v.innerHTML = ({ today:renderToday, classes:renderClasses, lab:renderLab, studio:renderStudio })[ui.tab]();
+    ensureDaily();
+    v.innerHTML = ({ today:renderToday, classes:renderClasses, lab:renderLab, studio:renderStudio, shop:renderShop })[ui.tab]();
     v.scrollTop = top;
     if (ui.modal) renderModal();
     hud();
   }
   function hud() {
-    $("h-date").textContent = `Week ${week()} · ${DAYS[dow()]}`;
-    const m = $("h-money"); m.textContent = money(state.money); m.classList.toggle("neg", state.money < 0);
-    $("h-rating").textContent = `★${state.rating.toFixed(1)}`;
-    $("h-members").textContent = `👥${membersTotal()}`;
+    $("h-date").textContent = `Lv ${state.level} · Week ${week()} · ${DAYS[dow()]}`;
+    $("h-xp").style.width = `${Math.min(100, state.xp / xpNeed(state.level) * 100)}%`;
+    $("h-money").textContent = money(state.money);
+    $("h-gems").textContent = gemsTxt(state.gems);
+    $("h-daily").innerHTML = `🎁${dailyReady() ? `<i class="dot"></i>` : ""}`;
   }
 
   function vibeLabel(v) { return v <= -0.5 ? "Beloved local secret" : v <= -0.15 ? "Authentic" : v < 0.15 ? "Balanced" : v < 0.5 ? "Buzzy" : "Hype machine"; }
@@ -587,7 +776,7 @@
   function renderToday() {
     const t = tip(), f = state.feed, use = energyUse(state.plan);
     const over = Object.keys(use).filter(k => use[k] > energyOf(k));
-    const goals = weekGoals(week());
+    const goals = weekGoals(week()), gr = goalReward(week());
     const slots = state.plan.map((p, si) => {
       const fc = forecast(si, p), cls = p.cls && classById(p.cls), ins = p.ins && STAFF[p.ins];
       const tinfo = cls && cls.theme && state.discovered[cls.theme] ? recipe(cls.theme) : null;
@@ -600,14 +789,16 @@
         </div></button>`;
     }).join("");
     return `${t ? `<div class="tip"><span class="e">${t[0]}</span><div>${t[1]}</div></div>` : ""}
+      <div class="row" style="gap:6px;margin-bottom:8px"><span class="chip">★${state.rating.toFixed(1)}</span><span class="chip">👥 ${membersTotal()} members</span><span class="chip">🏅 Lv ${state.level} · ${state.xp}/${xpNeed(state.level)} XP</span>${state.streak.n ? `<span class="chip hot">🔥 ${state.streak.n}-day streak</span>` : ""}</div>
       <div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">${DAY_FULL[dow()]}'s timetable</h2>${state.viral ? `<span class="chip hot">📱 Viral ×${state.viral}</span>` : ""}${state.rested ? `<span class="chip">😌 Rested</span>` : ""}</div>
       ${f ? `<div class="row" style="margin-bottom:10px;gap:6px"><span class="chip hot">📈 Trending: ${f.hot.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span><span class="chip cold">📉 Over: ${f.over.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span></div>` : ""}
       ${vibeHTML()}${slots}
       ${over.length ? `<p class="warn">${over.map(k => STAFF[k].n).join(", ")}: too many classes today (max ${over.map(k => energyOf(k)).join("/")}).</p>` : ""}
       <button class="btn alt wide" data-act="open" ${state.plan.some(p => p.cls && p.ins) ? "" : "disabled"} style="margin-top:4px">Open the studio ▶</button>
-      <div class="panel" style="margin-top:14px"><div class="row"><b class="grow">Week ${week()} goals</b><span class="muted">Rent due Sunday night</span></div>
+      ${!state.rested && state.daily.espresso !== state.day ? `<button class="btn ghost wide sm" data-act="adEspresso" style="margin-top:8px">📺 Espresso shot: watch a sponsor for +1 founder class today</button>` : ""}
+      <div class="panel" style="margin-top:14px"><div class="row"><b class="grow">Week ${week()} review</b><span class="muted">Sunday night</span></div>
         ${goals.map(g => `<div class="kv"><span>${goalDone(g) ? "✅" : "⬜"} ${g.text}</span></div>`).join("")}
-        <div class="muted" style="margin-top:4px">Each goal met pays a ${money(75 * week())} bonus.</div></div>`;
+        <div class="muted" style="margin-top:4px">Each goal: +${money(gr.money)} · ${gemsTxt(gr.gems)} · +20 XP. No penalty for missing one.</div></div>`;
   }
 
   function classCard(c, extra = "") {
@@ -678,37 +869,100 @@
     return `<h2>Trend Lab</h2><p class="muted" style="margin-top:-4px">Combine two ideas into a class theme. Test it with a pop-up class to see if it's a hit, a dud or a lawsuit.</p>
       <div class="panel"><div class="mix"><div class="q">${a ? ING[a].e : "?"}</div>+<div class="q">${b ? ING[b].e : "?"}</div></div>
         ${known ? `<p class="muted" style="text-align:center">Already discovered: <b>${recipe(key).n}</b></p>` : ""}
-        <button class="btn wide" data-act="test" ${key && !known && state.money >= LAB_COST ? "" : "disabled"}>${key && known ? "Already tried" : `Test it · $${LAB_COST}`}</button></div>
+        <button class="btn wide" data-act="test" ${key && !known && (state.daily.labFree > 0 || state.money >= LAB_COST * 2) ? "" : "disabled"}>${key && known ? "Already tried" : state.daily.labFree > 0 ? `Test it · free (${state.daily.labFree} left today)` : `Test it · $${LAB_COST * 2}`}</button>
+        ${state.daily.labFree <= 0 ? `<button class="btn ghost wide sm" data-act="adLab" style="margin-top:8px">📺 Watch a sponsor: +1 free test</button><p class="muted" style="text-align:center;margin:6px 0 0">Free tests reset every day.</p>` : ""}</div>
       <div class="ings">${ings}</div>
       <h3>Trend book · ${hitsFound}/${HITS} hits found</h3>
       <div class="panel">${disc || `<p class="muted">Nothing yet. Pick two ingredients above.</p>`}</div>`;
   }
 
+  function buildBtn(kind, key) {
+    const j = projectFor(kind, key);
+    if (state.level < j.lvl) return `<button class="btn sm ghost" disabled>🔒 Lv ${j.lvl}</button>`;
+    if (state.projects.some(p => p.kind === kind && p.key === key)) return `<span class="chip">⏳ building</span>`;
+    return `<button class="btn sm ${kind === "up" ? "" : "gold"}" data-act="build" data-arg="${kind}:${key}" ${state.money >= j.cost ? "" : "disabled"}>$${j.cost.toLocaleString()} · ⏱${fmtDur(j.mins * 60000)}</button>`;
+  }
+  function projectsHTML() {
+    const list = state.projects.map((p, i) => `<div class="proj"><span class="pe">${p.e}</span><div class="grow"><b style="font-size:.86rem">${p.n}</b><div class="cd" data-end="${p.end}">${fmtDur(p.end - now())}</div></div>
+      <button class="btn sm ghost" data-act="adRush" data-arg="${i}">📺 −15m</button><button class="btn sm gold" data-act="rush" data-arg="${i}">💎${rushCost(p)}</button></div>`).join("");
+    return `<h3>Contractors · ${state.projects.length}/${builders()} busy</h3>${list || `<p class="muted" style="margin:0 0 6px">Idle. Start an upgrade or workshop below. Projects keep building while you're away.</p>`}
+      ${builders() < 3 ? `<p class="muted" style="margin:0">Want two projects at once? Another contractor is in the <b>Shop</b>.</p>` : ""}`;
+  }
   function renderStudio() {
     const mem = Object.keys(SEGS).filter(k => state.members[k]).map(k => `${SEGS[k].e}${state.members[k]}`).join(" ") || "none yet";
     const hired = state.staff.map(k => { const s = STAFF[k];
       return `<div class="opt"><span class="pe">${s.e}</span><div class="grow"><b>${s.n}</b><div class="muted">${s.quirk}</div><div class="muted">${s.sal ? `$${s.sal}/class` : "free"} · ${energyOf(k)} classes/day</div></div>
         ${k === "you" ? "" : `<button class="btn sm ghost" data-act="fire" data-arg="${k}">Let go</button>`}</div>`; }).join("");
-    const apps = Object.keys(STAFF).filter(k => !state.staff.includes(k) && STAFF[k].week >= 1 && STAFF[k].week <= week()).map(k => { const s = STAFF[k], fee = s.sal * 5;
-      return `<div class="opt"><span class="pe">${s.e}</span><div class="grow"><b>${s.n}</b><div class="muted">${s.quirk}</div><div class="muted">$${s.sal}/class · ${s.en} classes/day</div></div>
-        <button class="btn sm" data-act="hire" data-arg="${k}" ${state.money >= fee ? "" : "disabled"}>Hire $${fee}</button></div>`; }).join("");
+    const apps = Object.keys(STAFF).filter(k => !state.staff.includes(k) && !STAFF[k].premium && STAFF[k].lvl >= 1).sort((a, b) => STAFF[a].lvl - STAFF[b].lvl).map(k => { const s = STAFF[k], fee = s.sal * 5, locked = state.level < s.lvl;
+      return `<div class="opt" ${locked ? `style="opacity:.6"` : ""}><span class="pe">${s.e}</span><div class="grow"><b>${s.n}</b><div class="muted">${s.quirk}</div><div class="muted">$${s.sal}/class · ${s.en} classes/day</div></div>
+        ${locked ? `<button class="btn sm ghost" disabled>🔒 Lv ${s.lvl}</button>` : `<button class="btn sm" data-act="hire" data-arg="${k}" ${state.money >= fee ? "" : "disabled"}>Hire $${fee}</button>`}</div>`; }).join("");
+    const goatAd = !state.staff.includes("goat") ? `<div class="opt" style="box-shadow:0 0 0 2px var(--gold)"><span class="pe">🐐</span><div class="grow"><b>The Goat</b> <span class="chip">Exclusive</span><div class="muted">${STAFF.goat.quirk}</div></div><button class="btn sm gold" data-act="tab" data-arg="shop">Shop</button></div>` : "";
     const upg = Object.keys(UPGRADES).map(k => { const u = UPGRADES[k];
-      if (k === "mats") { const n = (state.mats - 6) / 2, c = u.cost(n); return n >= u.max ? "" : `<div class="opt"><span class="pe">${u.e}</span><div class="grow"><b>${u.n}</b><div class="muted">${u.desc} Now ${state.mats} mats.</div></div><button class="btn sm" data-act="buyUp" data-arg="mats" ${state.money >= c ? "" : "disabled"}>$${c}</button></div>`; }
-      if (state.upgrades[k]) return "";
-      return `<div class="opt"><span class="pe">${u.e}</span><div class="grow"><b>${u.n}</b><div class="muted">${u.desc}</div></div><button class="btn sm" data-act="buyUp" data-arg="${k}" ${state.money >= u.cost ? "" : "disabled"}>$${u.cost}</button></div>`; }).join("");
-    const gear = Object.keys(ING).filter(k => ING[k].unlock && !state.ings.includes(k)).map(k => { const I = ING[k];
-      return `<div class="opt"><span class="pe">${I.e}</span><div class="grow"><b>${I.unlock.n}</b><div class="muted">Unlocks the ${I.n} ingredient in the Trend Lab.</div></div><button class="btn sm gold" data-act="buyIng" data-arg="${k}" ${state.money >= I.unlock.cost ? "" : "disabled"}>$${I.unlock.cost}</button></div>`; }).join("");
-    const poses = Object.keys(POSES).filter(k => !state.poses.includes(k)).map(k => { const p = POSES[k];
-      return `<div class="opt"><span class="pe">${p.e}</span><div class="grow"><b>${p.n} workshop</b><div class="muted">${STANCE[p.f]}➜${STANCE[p.t]} · intensity ${p.i} · ${p.tags.join(", ")}</div></div><button class="btn sm gold" data-act="buyPose" data-arg="${k}" ${state.money >= p.cost ? "" : "disabled"}>$${p.cost}</button></div>`; }).join("");
+      if (k === "mats" && (state.mats - 6) / 2 >= u.max) return "";
+      if (k !== "mats" && k !== "reno" && state.upgrades[k]) return "";
+      const extra = k === "mats" ? ` Now ${state.mats} mats.` : k === "reno" ? ` Level ${state.reno} now.` : "";
+      return `<div class="opt"><span class="pe">${u.e}</span><div class="grow"><b>${u.n}</b><div class="muted">${u.desc}${extra}</div></div>${buildBtn("up", k)}</div>`; }).join("");
+    const gear = Object.keys(ING).filter(k => ING[k].unlock && !state.ings.includes(k)).sort((a, b) => ING[a].unlock.lvl - ING[b].unlock.lvl).map(k => { const I = ING[k];
+      return `<div class="opt"><span class="pe">${I.e}</span><div class="grow"><b>${I.unlock.n}</b><div class="muted">Unlocks the ${I.n} ingredient in the Trend Lab.</div></div>${buildBtn("ing", k)}</div>`; }).join("");
+    const poses = Object.keys(POSES).filter(k => !state.poses.includes(k)).sort((a, b) => POSES[a].cost - POSES[b].cost).map(k => { const p = POSES[k];
+      return `<div class="opt"><span class="pe">${p.e}</span><div class="grow"><b>${p.n} workshop</b><div class="muted">${STANCE[p.f]}➜${STANCE[p.t]} · intensity ${p.i} · ${p.tags.join(", ")}</div></div>${buildBtn("pose", k)}</div>`; }).join("");
     return `<h2>Your studio</h2>
+      <div class="panel"><div class="row"><b class="grow">🏅 Studio level ${state.level}</b><span class="muted">${state.xp}/${xpNeed(state.level)} XP</span></div>
+        <div class="bar" style="margin:6px 0"><i style="width:${state.xp / xpNeed(state.level) * 100}%;background:var(--gold)"></i></div>
+        <div class="muted">Earn XP from every student, new member, trend and finished project.${unlocksAt(state.level + 1).length ? ` Next level unlocks: ${unlocksAt(state.level + 1).join(", ")}.` : ""}</div></div>
       <div class="panel"><div class="kv"><span>Rating</span><b>★${state.rating.toFixed(2)}</b></div><div class="kv"><span>Members (pay $${DUES}/day each)</span><b>${mem}</b></div>
         <div class="kv"><span>Vibe</span><b>${vibeLabel(state.vibe)} (${state.vibe >= 0 ? "+" : ""}${state.vibe.toFixed(2)})</b></div><div class="kv"><span>Capacity</span><b>${state.mats} mats</b></div><div class="kv"><span>Studio comfort</span><b>+${Math.round(ambiance() * 100)}% satisfaction</b></div>
-        <div class="kv"><span>Next rent</span><b>${money(rent(week()))} on Sunday</b></div></div>
-      <h3>Staff</h3>${hired}${apps ? `<h3>Applicants</h3>${apps}` : ""}
-      <h3>Upgrades</h3>${upg || `<p class="muted">All bought!</p>`}
+        <div class="kv"><span>Drop-in price</span><b>$${price()}${state.shop.investor ? " (premium)" : ""}</b></div></div>
+      ${projectsHTML()}
+      <h3>Staff</h3>${hired}${goatAd}${apps ? `<h3>Applicants</h3>${apps}` : ""}
+      <h3>Upgrades</h3>${upg}
       ${gear ? `<h3>Trend gear</h3>${gear}` : ""}
       ${poses ? `<h3>Teacher training</h3>${poses}` : ""}
       <button class="btn sm ghost" data-act="reset" style="margin-top:14px;opacity:.6">Reset save (prototype)</button>`;
+  }
+
+  // ================= Shop (all purchases simulated in the prototype) =================
+  function renderShop() {
+    const sh = state.shop, L = state.level;
+    const offer = (k, feat) => { const o = IAP[k], owned = sh[k];
+      return `<div class="offer ${feat ? "feat" : ""}"><span class="pe">${o.e}</span><div class="grow"><b>${o.n}</b><div class="muted">${o.desc}</div></div>
+        ${owned ? `<span class="chip">${k === "vip" ? "Active" : "Owned"}</span>` : `<button class="btn sm gold" data-act="iap" data-arg="${k}">${o.price}</button>`}</div>`; };
+    const packs = ["g100", "g550", "g1200", "g2600"].map(k => `<button data-act="iap" data-arg="${k}"><span style="font-size:1.4rem">💎</span>${IAP[k].gems.toLocaleString()}<span class="muted">${IAP[k].n} · ${IAP[k].price}</span></button>`).join("");
+    const spend = (id, e, n, desc, cost, done) => `<div class="offer"><span class="pe">${e}</span><div class="grow"><b>${n}</b><div class="muted">${desc}</div></div>
+      ${done ? `<span class="chip">Owned</span>` : `<button class="btn sm" data-act="gemBuy" data-arg="${id}" ${state.gems >= cost ? "" : "disabled"}>💎${cost}</button>`}</div>`;
+    const cos = (kind, table) => Object.keys(table).map(k => { const c = table[k], id = kind === "mat" ? "mat:" + k : k, own = state.cos.owned.includes(id), on = state.cos[kind] === k;
+      return `<div class="offer"><span class="sw" style="background:${c.sw}"></span><div class="grow"><b>${c.n}</b></div>
+        ${on ? `<span class="chip">Equipped</span>` : own ? `<button class="btn sm ghost" data-act="equip" data-arg="${kind}:${k}">Equip</button>` : `<button class="btn sm" data-act="gemBuy" data-arg="cos:${kind}:${k}" ${state.gems >= c.cost ? "" : "disabled"}>💎${c.cost}</button>`}</div>`; }).join("");
+    return `<h2>Shop</h2>
+      <div class="notice">🧪 Prototype: purchases and ads are simulated. Nothing is charged.</div>
+      <div class="panel" style="text-align:center"><div style="font-size:1.6rem;font-weight:900;color:#3a6ea5">${gemsTxt(state.gems)}</div><div class="muted">Free gems come from daily check-ins, quests, level-ups and weekly reviews.</div></div>
+      <h3>Offers</h3>${sh.starter ? "" : offer("starter", true)}${offer("vip", !sh.vip)}${offer("investor")}
+      <h3>Gems</h3><div class="gems-grid">${packs}</div>
+      <h3>Spend gems</h3>
+      ${spend("cashS", "💵", `Cash injection · ${money(300 * L)}`, "Scales with your studio level.", 20)}
+      ${spend("cashL", "💰", `Angel investor · ${money(1600 * L)}`, "Scales with your studio level.", 90)}
+      ${spend("goat", "🐐", "The Goat (instructor)", STAFF.goat.quirk, 400, state.staff.includes("goat"))}
+      ${spend("builder", "👷", "Second contractor", "Build two projects at once, permanently.", 250, sh.builder2)}
+      <h3>Studio themes</h3>${cos("theme", THEMES)}
+      <h3>Mat skins</h3>${cos("mat", MATS)}
+      <p class="muted">Themes and mats are cosmetic only. Nothing you buy affects other players: there are no other players.</p>`;
+  }
+  function dailyHTML() {
+    const D = state.daily, s = state.streak, idx = state.cal % 7;
+    const got = D.checked ? ((state.cal - 1) % 7) + 1 : idx;
+    const cal = CHECKIN.map((r, i) => `<div class="${i < got ? "got" : ""} ${!D.checked && i === idx ? "now" : ""}">Day ${i + 1}<b>${r.gems && r.money ? "🎁" : r.gems ? "💎" : "💵"}</b>${rewardTxt(r)}</div>`).join("");
+    const quests = D.quests.map(q => { const Q = QUESTS[q.k], done = q.p >= Q.n;
+      return `<div class="opt" ${q.claimed ? `style="opacity:.5"` : ""}><div class="grow"><b style="font-size:.86rem">${Q.t}</b><div class="row"><div class="bar grow"><i style="width:${q.p / Q.n * 100}%"></i></div><span class="muted">${q.p}/${Q.n}</span></div><div class="muted">${rewardTxt(Q.r)}</div></div>
+        ${q.claimed ? `<span class="chip">✓</span>` : `<button class="btn sm ${done ? "gold" : "ghost"}" data-act="claimQuest" data-arg="${q.k}" ${done ? "" : "disabled"}>Claim</button>`}</div>`; }).join("");
+    return `<h2>🎁 Daily</h2>
+      <div class="panel"><div class="row"><b class="grow" style="font-size:1.05rem">🔥 ${s.n}-day streak</b><span class="muted">Offline income +${Math.round(streakBonus() * 100)}%</span></div>
+        ${s.broken && !D.checked ? `<p class="warn" style="margin:6px 0">Your ${s.broken}-day streak broke! Save it before you check in:</p><div class="row"><button class="btn sm gold" data-act="saveStreak">💎20 Restore</button><button class="btn sm ghost" data-act="adStreak">📺 Watch a sponsor</button></div>` : ""}
+        <div class="cal">${cal}</div>
+        ${D.checked ? `<p class="muted" style="text-align:center;margin:0">Checked in. Come back tomorrow for day ${(idx % 7) + 1}${state.shop.vip ? " (+💎20 VIP)" : ""}.</p>` : `<button class="btn gold wide" data-act="checkin">Check in: ${rewardTxt(CHECKIN[idx])}${state.shop.vip ? " + 💎20 VIP" : ""}</button>`}</div>
+      <h3>Today's quests</h3>${quests}
+      <div class="panel"><div class="kv"><span>🧪 Free Trend Lab tests</span><b>${D.labFree}/${LAB_FREE}</b></div><div class="kv"><span>📺 Sponsor bonuses left</span><b>${state.shop.vip ? "∞ (VIP)" : AD_CAP - D.ads}</b></div>
+        <p class="muted" style="margin:6px 0 0">Everything resets at midnight. Missing a day never loses progress, only the streak bonus.</p></div>
+      <button class="btn wide" data-act="closeModal">Close</button>`;
   }
 
   // ================= Sheets =================
@@ -719,6 +973,7 @@
     const sh = $("sheet"), top = sh.scrollTop;
     let h = `<button class="close-x" data-act="closeModal">✕</button>`;
     if (m.kind === "assign") h += assignHTML(m.data);
+    else if (m.kind === "daily") h += dailyHTML();
     else h += m.data;
     sh.innerHTML = h; sh.scrollTop = top;
   }
@@ -806,31 +1061,33 @@
     $("r-title").innerHTML = `${DAY_FULL[r.dow]} wrap-up<small>Week ${r.w}</small>`;
     document.querySelector(".room").classList.add("hidden"); $("r-strip").classList.add("hidden");
     $("r-card").className = "summary";
-    $("r-card").innerHTML = `<div class="panel"><div class="kv"><span>Drop-ins</span><b>${money(r.revenue)}</b></div><div class="kv"><span>Member dues</span><b>${money(r.dues)}</b></div>
+    $("r-card").innerHTML = `${r.levelUps && r.levelUps.length ? levelUpHTML(r.levelUps) : ""}<div class="panel"><div class="kv"><span>Drop-ins</span><b>${money(r.revenue)}</b></div><div class="kv"><span>Member dues</span><b>${money(r.dues)}</b></div>
       <div class="kv"><span>Salaries, utilities & mishaps</span><b>−${money(r.cost)}</b></div><div class="kv"><span><b>Net</b></span><b style="color:${net >= 0 ? "var(--ok)" : "var(--danger)"}">${money(net)}</b></div>
       <div class="kv"><span>Rating</span><b>★${r.ratingAfter.toFixed(2)} <span style="color:${dr >= 0 ? "var(--ok)" : "var(--danger)"}">${dr >= 0 ? "▲" : "▼"}${Math.abs(dr).toFixed(2)}</span></b></div>
-      <div class="kv"><span>Vibe</span><b>${vibeLabel(r.vibe)}</b></div>
+      <div class="kv"><span>Vibe</span><b>${vibeLabel(r.vibe)}</b></div><div class="kv"><span>Studio XP</span><b>+${r.xp} → Lv ${state.level} (${state.xp}/${xpNeed(state.level)})</b></div>
       <div class="kv"><span>Members</span><b>+${r.joined}${r.left ? ` / −${r.left}` : ""} → ${membersTotal()}</b></div>${r.turned ? `<div class="kv"><span>Turned away</span><b class="warn">${r.turned}</b></div>` : ""}</div>
+      ${net > 0 ? (r.doubled ? `<p class="muted" style="text-align:center">💸 Profit doubled: +${money(net)}</p>` : `<button class="btn gold wide" data-act="adDouble" style="margin-bottom:10px">📺 Watch a sponsor: double today's profit (+${money(net)})</button>`) : ""}
       ${r.events.length ? `<div class="panel">${r.events.map(e => `<div class="muted" style="padding:2px 0">${e}</div>`).join("")}</div>` : ""}
       <h3>Reviews</h3>${reviews || `<p class="muted">No reviews today.</p>`}
       ${r.weekly ? weeklyHTML(r.weekly) : ""}`;
     $("r-ctl").innerHTML = `<button class="btn alt wide" data-act="endRun">${r.weekly ? `Start week ${r.weekly.w + 1}` : `On to ${DAY_FULL[(r.dow + 1) % 7]}`} ▶</button>`;
   }
   function weeklyHTML(wk) {
-    return `<h3>Week ${wk.w} report</h3><div class="panel" style="text-align:center"><div style="font-size:1.8rem">${"⭐".repeat(wk.stars)}${"<span style='opacity:.25'>⭐</span>".repeat(4 - wk.stars)}</div>
-      ${wk.goals.map(g => `<div class="kv"><span>${g.done ? "✅" : "❌"} ${g.text}</span></div>`).join("")}
-      <div class="kv"><span>Rent paid</span><b>−${money(wk.rent)}</b></div><div class="kv"><span>Goal bonus</span><b>+${money(wk.bonus)}</b></div>
-      ${wk.debt ? `<p class="warn">You're in the red. Your mom wired you some money. She's "not mad, just disappointed." Keep going!</p>` : ""}
-      ${wk.newStaff.length ? `<p class="muted">New applicants this week: ${wk.newStaff.map(k => STAFF[k].e + " " + STAFF[k].n).join(", ")}</p>` : ""}
+    return `<h3>Week ${wk.w} review</h3><div class="panel" style="text-align:center"><div style="font-size:1.8rem">${"⭐".repeat(wk.stars)}${"<span style='opacity:.25'>⭐</span>".repeat(4 - wk.stars)}</div>
+      ${wk.goals.map(g => `<div class="kv"><span>${g.done ? "✅" : "⬜"} ${g.text}</span></div>`).join("")}
+      <div class="kv"><span>Review bonus</span><b>+${money(wk.bonus)} · ${gemsTxt(wk.gems)} · +${wk.stars * 20} XP</b></div>
+      <p class="muted">${wk.stars === 4 ? "Perfect week! The landlord sent a fruit basket." : "Missed goals cost nothing. Next week's goals are a little bigger, and so are the rewards."}</p>
       <p class="muted">New trends in the city: 📈 ${state.feed.hot.map(k => ING[k].e).join(" ")} · 📉 ${state.feed.over.map(k => ING[k].e).join(" ")}</p></div>`;
   }
 
   // ================= Actions =================
   function testTrend() {
     const [a, b] = ui.lab; if (!a || !b) return;
-    const key = recipeKey(a, b); if (state.tried[key] || state.money < LAB_COST) return;
-    state.money -= LAB_COST; state.tried[key] = true;
+    const key = recipeKey(a, b); if (state.tried[key]) return;
+    if (state.daily.labFree > 0) state.daily.labFree--; else if (state.money >= LAB_COST * 2) state.money -= LAB_COST * 2; else return;
+    state.tried[key] = true;
     const r = recipe(key);
+    addXP(15); questProg("trend"); if (r.stars === 3) state.gems += 5;
     state.discovered[key] = { fresh:1, uses:0 };
     ui.lab = [];
     const fans = Object.keys(SEGS).filter(k => r.app[k] > 0.15).sort((x, y) => r.app[y] - r.app[x]).slice(0, 3);
@@ -838,7 +1095,7 @@
     Platform.haptic(r.stars === 3 ? 40 : 15);
     openModal("html", `<div style="text-align:center"><div style="font-size:3rem">${r.e}</div><h2 style="margin:4px 0">${r.n}</h2>
       <div class="stars" style="font-size:1.4rem">${"★".repeat(r.stars)}<span style="opacity:.25">${"★".repeat(3 - r.stars)}</span></div>
-      <p><b>${r.stars === 3 ? "It's a hit!" : r.stars === 1 ? "Oh no." : "It's… fine."}</b> ${r.line}</p></div>
+      <p><b>${r.stars === 3 ? "It's a hit!" : r.stars === 1 ? "Oh no." : "It's… fine."}</b> ${r.line}</p><p class="muted">+15 XP${r.stars === 3 ? ` · +${gemsTxt(5)} for finding a hit` : ""}</p></div>
       <div class="panel">${fans.length ? `<div class="kv"><span>Loved by</span><b>${fans.map(k => SEGS[k].e + " " + SEGS[k].n).join(", ")}</b></div>` : ""}
         ${haters.length ? `<div class="kv"><span>Scares off</span><b>${haters.map(k => SEGS[k].e).join(" ")}</b></div>` : ""}
         ${r.shift ? `<div class="kv"><span>Intensity</span><b>${r.shift > 0 ? "+" : ""}${r.shift} per pose</b></div>` : ""}
@@ -851,7 +1108,7 @@
     const el = e.target.closest("[data-act]"); if (!el) return;
     const a = el.dataset.act, arg = el.dataset.arg;
     switch (a) {
-      case "tab": ui.tab = arg; ui.editing = null; ui.sel = null; $("view").scrollTop = 0; render(); break;
+      case "tab": if (ui.modal) { ui.modal = null; $("modal").classList.add("hidden"); } ui.tab = arg; ui.editing = null; ui.sel = null; $("view").scrollTop = 0; render(); break;
       case "assign": openModal("assign", +arg); break;
       case "pickCls": { const p = state.plan[ui.modal.data]; p.cls = arg || null; if (p.cls && !p.ins) { const use = energyUse(state.plan); p.ins = state.staff.find(k => (use[k] || 0) < energyOf(k) + (0)) || null; } render(); break; }
       case "pickIns": state.plan[ui.modal.data].ins = arg; render(); break;
@@ -875,50 +1132,91 @@
       case "place": { const c = classById(ui.editing); let i = ui.sel; if (i == null) i = c.poses.indexOf(null); if (i < 0) return toast("Tap a slot first to replace a pose.");
         c.poses[i] = arg; Platform.haptic(8);
         const nx = c.poses.indexOf(null, i + 1); ui.sel = nx >= 0 ? nx : (c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null); render(); break; }
-      case "lockedPose": toast(`Unlock ${POSES[arg].n} in Studio → Teacher training ($${POSES[arg].cost}).`); break;
+      case "lockedPose": toast(`Unlock ${POSES[arg].n} in Studio → Teacher training (level ${poseLvl(POSES[arg])}).`); break;
       case "segView": ui.segView = arg; render(); break;
       case "theme": classById(ui.editing).theme = arg || null; render(); break;
       case "ing": { const i = ui.lab.indexOf(arg); if (i >= 0) ui.lab.splice(i, 1); else { if (ui.lab.length >= 2) ui.lab.shift(); ui.lab.push(arg); } render(); break; }
-      case "lockedIng": toast(`Unlock ${ING[arg].n} in Studio → Trend gear ($${ING[arg].unlock.cost}).`); break;
+      case "lockedIng": toast(`Unlock ${ING[arg].n} in Studio → Trend gear (level ${ING[arg].unlock.lvl}).`); break;
       case "test": testTrend(); render(); break;
-      case "hire": { const s = STAFF[arg], fee = s.sal * 5; if (state.money < fee) break; state.money -= fee; state.staff.push(arg); toast(`${s.e} ${s.n} joined your studio!`); render(); break; }
+      case "hire": { const s = STAFF[arg], fee = s.sal * 5; if (state.money < fee || state.level < s.lvl) break; state.money -= fee; state.staff.push(arg); toast(`${s.e} ${s.n} joined your studio!`); render(); break; }
       case "fire": if (confirm(`Let ${STAFF[arg].n} go?`)) { state.staff = state.staff.filter(k => k !== arg); state.plan.forEach(p => { if (p.ins === arg) p.ins = null; }); render(); } break;
-      case "buyUp": { const u = UPGRADES[arg]; const c = arg === "mats" ? u.cost((state.mats - 6) / 2) : u.cost; if (state.money < c) break; state.money -= c;
-        if (arg === "mats") state.mats += 2; else state.upgrades[arg] = true; toast(`${u.e} ${u.n}!`); render(); break; }
-      case "buyIng": { const I = ING[arg]; if (state.money < I.unlock.cost) break; state.money -= I.unlock.cost; state.ings.push(arg); toast(`${I.e} ${I.n} unlocked in the Trend Lab.`); render(); break; }
-      case "buyPose": { const p = POSES[arg]; if (state.money < p.cost) break; state.money -= p.cost; state.poses.push(arg); toast(`${p.e} ${p.n} added to your pose library.`); render(); break; }
-      case "reset": if (confirm("Reset all progress?")) { Platform.store.del(SAVE_KEY); state = freshState(); rollFeed(); ui.editing = null; render(); } break;
+      case "build": { const [kind, key] = arg.split(":"); startProject(kind, key); render(); break; }
+      case "rush": { const p = state.projects[+arg]; if (!p) break; const c = rushCost(p); if (state.gems < c) { toast("Not enough gems."); break; } state.gems -= c; p.end = now(); tickProjects(); render(); break; }
+      case "adRush": { const p = state.projects[+arg]; if (!p) break; watchAd(() => { p.end -= 15 * 60000; tickProjects(); }); break; }
+      case "adDone": closeAd(true); save(); render(); if (ui.run && ui.run.done) showDaySummary(); break;
+      case "adSkip": closeAd(false); break;
+      case "adEspresso": watchAd(() => { state.rested = true; state.daily.espresso = state.day; toast("☕ Espresso! You can teach one extra class today."); }); break;
+      case "adLab": watchAd(() => { state.daily.labFree++; toast("🧪 +1 free test"); }); break;
+      case "adDouble": { const r = ui.run && ui.run.res; if (!r || r.doubled) break; const net = r.revenue + r.dues - r.cost; if (net <= 0) break;
+        watchAd(() => { state.money += net; r.doubled = true; }); break; }
+      case "adOffline": watchAd(() => { state.money += ui.offline; ui.offline = 0; toast("💸 Offline earnings doubled!"); closeModal(); }); break;
+      case "adStreak": watchAd(() => { const s = state.streak; s.n = s.broken; s.broken = 0; s.last = dayKey(now() - 86400000); toast("🔥 Streak saved!"); }); break;
+      case "saveStreak": { const s = state.streak; if (state.gems < 20 || !s.broken) break; state.gems -= 20; s.n = s.broken; s.broken = 0; s.last = dayKey(now() - 86400000); toast("🔥 Streak saved!"); render(); break; }
+      case "daily": openModal("daily"); break;
+      case "checkin": claimCheckin(); render(); break;
+      case "claimQuest": { const q = state.daily.quests.find(x => x.k === arg); if (!q || q.claimed || q.p < QUESTS[arg].n) break; q.claimed = true; grant(QUESTS[arg].r); addXP(10); toast(`Quest done! +${rewardTxt(QUESTS[arg].r)}`); render(); break; }
+      case "iap": { const o = IAP[arg]; if (o.once && state.shop[arg]) break;
+        if (!confirm(`Simulated purchase\n\n${o.n} · ${o.price}\n\nThis is a prototype. Nothing is charged.`)) break;
+        if (o.gems) state.gems += o.gems;
+        if (arg === "starter") { state.gems += 300; if (!state.cos.owned.includes("mat:golden")) state.cos.owned.push("mat:golden"); state.cos.mat = "golden"; if (!state.staff.includes("priya")) state.staff.push("priya"); }
+        if (arg === "investor") state.gems += 500;
+        if (o.once) state.shop[arg] = true;
+        applyCosmetics(); Platform.haptic(40); toast(`${o.e} ${o.n}: thank you for supporting the studio!`); render(); break; }
+      case "gemBuy": { const L = state.level, spendG = (c) => { if (state.gems < c) { toast("Not enough gems."); return false; } state.gems -= c; return true; };
+        if (arg === "cashS" && spendG(20)) state.money += 300 * L;
+        else if (arg === "cashL" && spendG(90)) state.money += 1600 * L;
+        else if (arg === "goat" && !state.staff.includes("goat") && spendG(400)) { state.staff.push("goat"); toast("🐐 The Goat has joined your staff. It ate a mat."); }
+        else if (arg === "builder" && !state.shop.builder2 && spendG(250)) state.shop.builder2 = true;
+        else if (arg.startsWith("cos:")) { const [, kind, k] = arg.split(":"), c = (kind === "mat" ? MATS : THEMES)[k], id = kind === "mat" ? "mat:" + k : k;
+          if (!state.cos.owned.includes(id) && spendG(c.cost)) { state.cos.owned.push(id); state.cos[kind] = k; applyCosmetics(); } }
+        render(); break; }
+      case "equip": { const [kind, k] = arg.split(":"); state.cos[kind] = k; applyCosmetics(); render(); break; }
+      case "reset": if (confirm("Reset all progress?")) { Platform.store.del(SAVE_KEY); state = freshState(); rollFeed(); ensureDaily(); applyCosmetics(); ui.editing = null; render(); } break;
     }
     if (a !== "tab") save();
+    flushLevelUps();
   });
 
   // Escape / Android back closes the top-most sheet or editor (Capacitor: hook App 'backButton' to the same function).
-  function goBack() { if (ui.modal) { closeModal(); return true; } if (ui.editing) { ui.editing = null; ui.sel = null; render(); return true; } return false; }
+  function goBack() { if (!$("ad").classList.contains("hidden")) { closeAd(false); return true; } if (ui.modal) { closeModal(); return true; } if (ui.editing) { ui.editing = null; ui.sel = null; render(); return true; } return false; }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") goBack(); });
 
   // ================= Boot =================
   state = Platform.store.get(SAVE_KEY);
   if (!state || state.v !== 1) state = freshState();
+  { const f = freshState(); for (const k in f) if (state[k] === undefined) state[k] = f[k]; } // migrate older saves
+  state.money = Math.max(0, state.money);
   if (!state.feed) rollFeed();
   if (state.vibe == null) state.vibe = 0;
-  const away = (Date.now() - state.lastSeen) / 3600000;
+  ensureDaily(); applyCosmetics();
+  const away = (now() - state.lastSeen) / 3600000;
+  tickProjects();
   render();
   if (away > 0.1 && membersTotal() > 0) {
-    const hrs = Math.min(12, away), earn = Math.round(hrs * membersTotal() * 1.5);
-    state.money += earn;
+    const hrs = Math.min(12, away), mult = (1 + streakBonus()) * (state.shop.vip ? 2 : 1), earn = Math.round(hrs * membersTotal() * 1.5 * mult);
+    state.money += earn; ui.offline = earn;
     if (away >= 6) state.rested = true;
     openModal("html", `<h2>🛌 While you were away</h2><p class="muted">${hrs.toFixed(1)} hours${away > 12 ? " (capped at 12)" : ""}. Your members kept buying smoothies and leggings.</p>
-      <div class="panel" style="text-align:center"><div style="font-size:1.8rem;font-weight:900;color:var(--sage-dk)">+${money(earn)}</div></div>
+      <div class="panel" style="text-align:center"><div style="font-size:1.8rem;font-weight:900;color:var(--sage-dk)">+${money(earn)}</div>
+        ${mult > 1 ? `<div class="muted">${state.streak.n ? `🔥 streak +${Math.round(streakBonus() * 100)}%` : ""}${state.shop.vip ? " · 👑 VIP ×2" : ""}</div>` : ""}</div>
       ${state.rested ? `<p class="muted">😌 You actually rested. You can teach one extra class today.</p>` : `<p class="muted">Stay away 6+ hours and you'll come back rested, with one extra class of energy.</p>`}
+      <button class="btn gold wide" data-act="adOffline" style="margin-bottom:8px">📺 Watch a sponsor: double it (+${money(earn)})</button>
       <button class="btn wide" data-act="closeModal">Namaste</button>`);
   } else if (away >= 6) state.rested = true;
   save(); hud();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
   window.addEventListener("pagehide", save);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => {});
+  // Real-time clock: project timers, daily reset, countdowns.
+  setInterval(() => {
+    const changed = ensureDaily() | tickProjects();
+    if (changed) { save(); if (!ui.editing) render(); else hud(); flushLevelUps(); }
+    document.querySelectorAll("[data-end]").forEach(el => { el.textContent = fmtDur(+el.dataset.end - now()); });
+  }, 1000);
 
   // Test hooks for automated playtests
-  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, forecast, analyze, segSat, recipe, recipeKey, render, rollFeed, weekGoals, rent, SEGS, POSES, ING, STAFF, UPGRADES, ui };
+  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, forecast, analyze, segSat, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, watchAd, closeAd,
+    shift(ms) { timeShift += ms; }, SEGS, POSES, ING, STAFF, UPGRADES, ui };
 })();
 </script>
 </body>

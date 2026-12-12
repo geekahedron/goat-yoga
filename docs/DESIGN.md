@@ -58,23 +58,32 @@ You run a yoga studio, and you sell inner peace at scale. You design classes for
 |---|---|
 | Starting money | $200 |
 | Drop-in price | $15 |
-| Member dues | $3/day each |
-| Daily member churn | 3% |
+| Member dues | $5/day each (members attend ~2–3 times a week) |
+| Daily member churn | 3%, scaled by vibe (see below) |
 | Join chance after a 72%+ class | 14% |
-| Rent | $300 in week 1, +$200 per week |
+| Rent | $300 × 1.45^(week−1), + $20/week per mat over 6 |
 | Weekly goals | Rent · rating 3.4★+ (+0.2/week, max 4.6) · 3+5w members · w+1 trends |
 | Goal bonus | $75 × week per goal met |
 | Founder energy | 2 classes/day; 3 after 6+ hours away ("rested") |
 | Offline income | $1.50 × members per hour, capped at 12h |
 | Mats | Start with 6; +2 per purchase (from $70, ×1.3 each), max 26 |
 
-**Bot playtests** (scripted, 3 runs each, 5 weeks):
-- *Lazy* (never changes the starting plan): keeps paying rent but stalls at 1 of 4 goals. Rating around 3.0, about 9 members.
-- *Smart* (well-designed linked classes, staff, mats, trends): meets every goal. Around 100 members and a rating around 4.7, but one studio tops out around weeks 4–5 as rent climbs. **That ceiling is deliberate:** it's where the second location (the expansion layer) should come in.
+### Studio vibe: Authenticity ↔ Hype
+
+The design's main tension, as a meter from −1 (🌿 *beloved local secret*) to +1 (📱 *hype machine*):
+- **Toward Hype:** each trend-themed class (+0.02 + 0.04 × the trend's viral potential), viral moments (+0.08), Instagram ads (+0.02/day), the neon sign (+0.01/day), hiring Skye (+0.01/day).
+- **Toward Authentic:** each untrended class that leaves people 72%+ happy (−0.04). The meter also drifts 4% back toward the middle every day.
+- **Effects:** demand shifts toward trend-loving crowds (Influencers, Arts Kids) and away from Retirees, Parents and Athletes in proportion to the vibe. Above +0.3, low-trend crowds lose satisfaction ("It's become an Instagram studio"). Hype raises member churn, most for trend-loving members (they're fickle); Authenticity lowers it. Reviews and tips react at the extremes.
+
+**Bot playtests** (scripted, 3 runs each, 8 weeks):
+- *Lazy* (never changes the starting plan): pays rent until about week 6, then slides toward debt. Stuck at 1 of 4 goals, rating around 3.0.
+- *All-trends* (a theme on every class, ads, Skye): pinned at max Hype. Good money, but members plateau around 70, the rating slips, and the rating goal is missed from week 7.
+- *Balanced* (themes only in the evening slots): drifts Authentic (around −0.4). Similar money, about 160 members and the best rating.
+- Both strong bots keep growing until about weeks 8–9, when exponential rent catches up with one studio's capacity. **That ceiling is deliberate:** it's where the second location (the expansion layer) should come in. A human player will probably hit it around weeks 6–7.
 
 ## Roadmap (next iterations)
 
-1. **Authenticity vs. Hype meter.** Trends, ads and teacher-training upsells raise Hype; great small classes raise Authenticity. Crowds react differently to each.
+1. ~~Authenticity vs. Hype meter~~ (done in v0.2; teacher-training upsells can feed it once they exist).
 2. **Second location + neighborhood map.** Districts with different crowd mixes (Tech Park, Retirement Village, Arts District, Beach, Financial District).
 3. **Rival businesses.** A Pilates studio opens next door; compete for its customers, partner with it, or buy it. Each new business adds a mechanic (reformer machine scheduling, an athleisure line, retreats, a meditation app).
 4. **Regulars with stories.** Named students who progress over time (Kevin from Accounting goes from not touching his toes to teaching).
@@ -85,4 +94,5 @@ You run a yoga studio, and you sell inner peace at scale. You design classes for
 
 ## Iteration log
 
+- **v0.2:** Authenticity ↔ Hype vibe meter (Today tab, day summary, Studio stats, reviews, tips). Fixed a perverse incentive where members cost money (they attended almost daily for $3); now they come about 2–3 times a week for $5/day. Viral moments no longer stack. Rent is exponential plus a per-mat surcharge. The day-names bug ("Tueday") and same-day member churn are fixed, and a pose-progress strip was added to the class scene.
 - **v0.1:** timetable, class editor with link and curve scoring, Trend Lab with 25 authored combinations, staff, upgrades, pose workshops, weekly rent and goals, offline income and the rested bonus, contextual tips, PWA manifest and service worker. Tuned with bots: added daily churn, lowered dues from $4 to $3, made rent steeper, and raised the member goals.

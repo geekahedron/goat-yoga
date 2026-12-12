@@ -60,6 +60,9 @@
     .chip { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 9px; font-size:.74rem; font-weight:800; background:var(--paper); }
     .chip.hot { background:#f6d3c2; color:#8c3b1f; } .chip.cold { background:#e4e0da; color:#7a6e64; }
     .chip.theme { background:#ecdcf3; color:var(--plum); }
+    .vibe { display:flex; align-items:center; gap:8px; margin-top:6px; }
+    .vtrack { flex:1; height:10px; border-radius:99px; position:relative; background:linear-gradient(90deg, #6b7f5a, #e8c9a0 50%, #8a4fa8); }
+    .vtrack i { position:absolute; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--cream); box-shadow:0 0 0 3px var(--ink); transition:left .4s; }
     .tip { display:flex; gap:10px; align-items:center; background:var(--cream); border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 0 0 2px var(--gold), 0 2px 0 var(--shadow); font-size:.84rem; line-height:1.35; }
     .tip .e { font-size:1.6rem; }
 
@@ -206,7 +209,7 @@
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const DAY_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const STANCE = { stand:"🧍", kneel:"🧎", floor:"🛌" };
-  const PRICE = 15, DUES = 3, CLASS_LEN = 6, LAB_COST = 60, CHURN = 0.03, JOIN = 0.14;
+  const PRICE = 15, DUES = 5, CLASS_LEN = 6, LAB_COST = 60, CHURN = 0.03, JOIN = 0.14;
 
   // Each crowd wants a different intensity curve across the 6 poses of a class.
   const SEGS = {
@@ -336,7 +339,7 @@
         { id:"c2", name:"Power Hour (rough draft)", theme:null, poses:["warrior","downdog","bridge","mountain","cobra","sunsal"] },
       ],
       nextId:3, plan:[{cls:null, ins:null}, {cls:"c1", ins:"you"}, {cls:"c2", ins:"you"}, {cls:null, ins:null}, {cls:null, ins:null}],
-      discovered:{}, tried:{}, feed:null, viral:0, rested:false, lastDay:null, lastWeek:null, stats:{classes:0, turned:0, lastTurned:0},
+      discovered:{}, tried:{}, feed:null, viral:0, vibe:0, rested:false, lastDay:null, lastWeek:null, stats:{classes:0, turned:0, lastTurned:0},
       lastSeen:Date.now(), seenTips:{},
     };
   }
@@ -357,7 +360,7 @@
   const capacity = () => state.mats;
   const ambiance = () => sum(Object.keys(state.upgrades).map(k => (UPGRADES[k].sat || 0)));
   const demandBoost = () => sum(Object.keys(state.upgrades).map(k => (UPGRADES[k].demand || 0)));
-  const rent = (w) => 300 + 200 * (w - 1);
+  const rent = (w) => Math.round((300 * Math.pow(1.45, w - 1) + 20 * (state.mats - 6)) / 10) * 10; // bigger space, bigger rent
   const energyOf = (id) => STAFF[id].en + (id === "you" && state.rested ? 1 : 0);
   const pctColor = (p) => p >= 0.75 ? "var(--ok)" : p >= 0.55 ? "#9c7330" : "var(--danger)";
   const segIcons = (counts) => Object.keys(SEGS).filter(k => counts[k] >= 0.5).sort((a, b) => counts[b] - counts[a]).map(k => `${SEGS[k].e}×${Math.round(counts[k])}`).join(" ");
@@ -408,6 +411,7 @@
     if (A.t) s += (A.t.app[k] || 0) * 0.1 * A.t.fresh;
     const ins = insId && STAFF[insId]; if (ins) s += ins.ch + (ins.aff[k] || 0);
     s += ambiance();
+    if (state.vibe > 0.3 && g.trendy < 0.5) s -= (state.vibe - 0.3) * 0.3; // "it's become an Instagram studio"
     return { sat:clamp(s, 0, 1), diff:signed / n };
   }
   function demand(si, cls, insId) {
@@ -420,7 +424,8 @@
       if (k === "influencers" && state.rating < 3.4) d *= 0.4;
       if (t) { d *= Math.max(0.25, 1 + (t.app[k] || 0) * t.fresh * t.feed); d *= 1 + t.hype * g.trendy * t.fresh * t.feed * 0.6; }
       if (state.viral > 0) d *= 1 + 0.6 * g.trendy;
-      const mem = (state.members[k] || 0) * g.when[si] / sum(g.when) * 0.9;
+      d *= Math.max(0.4, 1 + state.vibe * (g.trendy - 0.5) * 0.8); // hype draws trend-chasers, scares regulars
+      const mem = (state.members[k] || 0) * g.when[si] / sum(g.when) * 0.38; // members come ~2-3x a week
       out[k] = { walk:d, mem };
     }
     return out;
@@ -440,7 +445,9 @@
   function makeReview(k, s, A, critic) {
     const g = SEGS[k]; const r = rnd();
     let txt;
-    if (!A.endRest && r < 0.55) txt = pick(["Where was Savasana?! I demand a refund of my inner peace.", "No Savasana. I left more stressed than I came in.", "Ended standing up. Like an animal."]);
+    if (state.vibe > 0.45 && g.trendy < 0.5 && r < 0.35) txt = pick(["It's become an Instagram studio. I miss the old days.", "Too many ring lights, not enough breathing.", "Someone filmed my Child's Pose. For 'content'."]);
+    else if (state.vibe < -0.45 && g.trendy > 0.8 && r < 0.35) txt = pick(["Lovely, but a bit… beige?", "Very sincere. Nobody posted about it though.", "Nice place. Is it, like, a secret?"]);
+    else if (!A.endRest && r < 0.55) txt = pick(["Where was Savasana?! I demand a refund of my inner peace.", "No Savasana. I left more stressed than I came in.", "Ended standing up. Like an animal."]);
     else if (A.broken.length && r < 0.6) { const [a, b] = pick(A.broken); txt = pick([`Going from ${a} straight into ${b}? My knees filed a complaint.`, `${a} to ${b} was the clunkiest transition of my life.`, `The jump from ${a} to ${b} felt like a reorg.`]); }
     else if (A.t && r < 0.75) txt = pick([ING[A.t.a].say, ING[A.t.b].say, `${A.t.n}: ${A.t.line}`]);
     else if (s >= 0.72) txt = pick(g.good);
@@ -479,8 +486,12 @@
     if (A.t) {
       const dd = state.discovered[cls.theme]; dd.fresh *= 0.88; dd.uses++;
       if (rnd() < A.t.risk) { const src = [A.t.a, A.t.b].filter(x => MISHAPS[x]); const m = MISHAPS[pick(src.length ? src : ["rage"])]; events.push(`😬 ${m[0]} (−$${m[1]})`); cost += m[1]; }
-      if (rnd() < A.t.hype * 0.2 * (ins.viral || 1) * A.t.feed) { state.viral = 3; state.rating = clamp(state.rating + 0.05, 1, 5); events.push(`📱 A clip of ${A.t.n} went viral! Trend-chasers are coming for the next few days.`); }
+      if (!state.viral && rnd() < A.t.hype * 0.2 * (ins.viral || 1) * A.t.feed) { state.viral = 3; state.rating = clamp(state.rating + 0.05, 1, 5); events.push(`📱 A clip of ${A.t.n} went viral! Trend-chasers are coming for the next few days.`); }
     }
+    if (A.t) state.vibe += 0.02 + A.t.hype * 0.04;
+    else if (avg >= 0.72 && people.length) state.vibe -= 0.04;
+    if (events.some(e => e.startsWith("📱"))) state.vibe += 0.08;
+    state.vibe = clamp(state.vibe, -1, 1);
     const reviewer = crit || (people.length ? pick(people) : null);
     const review = reviewer ? makeReview(reviewer.seg, reviewer.s, A, !!reviewer.critic) : null;
     state.stats.classes++;
@@ -489,7 +500,7 @@
   function openStudio() {
     const used = {}, res = { day:state.day, w:week(), dow:dow(), slots:[], revenue:0, cost:0, dues:0, joined:0, left:0, events:[], ratingBefore:state.rating, turned:0 };
     // Natural churn: people move, get busy, or their New Year's resolution expires.
-    for (const k in state.members) { let n = state.members[k]; for (let i = 0; i < state.members[k]; i++) if (rnd() < CHURN) n--; res.left += state.members[k] - n; state.members[k] = n; }
+    for (const k in state.members) { let n = state.members[k]; for (let i = 0; i < state.members[k]; i++) if (rnd() < CHURN * (state.vibe > 0 ? 1 + state.vibe * (0.6 + SEGS[k].trendy * 2) : 1 + state.vibe * 0.5)) n--; res.left += state.members[k] - n; state.members[k] = n; }
     state.plan.forEach((p, si) => {
       if (!p.cls || !p.ins || !classById(p.cls) || !state.staff.includes(p.ins)) return;
       const r = runSlot(si, p, used); res.slots.push(r);
@@ -500,6 +511,8 @@
     state.money += res.revenue + res.dues - res.cost;
     state.stats.lastTurned = res.turned; state.stats.turned += res.turned;
     state.viral = Math.max(0, state.viral - 1); state.rested = false;
+    state.vibe = clamp(state.vibe * 0.96 + (state.upgrades.ads ? 0.02 : 0) + (state.upgrades.sign ? 0.01 : 0) + (state.staff.includes("skye") ? 0.01 : 0), -1, 1);
+    res.vibe = state.vibe;
     for (const k in state.discovered) state.discovered[k].fresh = Math.min(1, state.discovered[k].fresh + 0.06);
     res.ratingAfter = state.rating;
     state.lastDay = res;
@@ -544,6 +557,8 @@
     if (!Object.keys(state.discovered).length && state.day >= 2) return ["🧪", "Try the <b>Trend Lab</b>: combine two ideas into a new class theme. Some become hits."];
     if (state.staff.length === 1 && state.day >= 3) return ["🤝", "You can only teach 2 classes a day. Hire an instructor in <b>Studio</b> to fill more slots."];
     if (state.feed && Object.keys(state.discovered).length && !state.plan.some(p => p.cls && classById(p.cls) && classById(p.cls).theme)) return ["✨", "None of today's classes has a trend theme. Add one in <b>Classes</b> to pull in trend-chasers."];
+    if (state.vibe > 0.5) return ["📱", "Your studio is a <b>hype machine</b>. Trend-chasers love it, but regulars are cancelling. Run some great classes without a theme to win them back."];
+    if (state.vibe < -0.5 && state.day > 7) return ["🌿", "You're a <b>beloved local secret</b>. Regulars stay, but a trend theme now and then would bring in new faces."];
     return null;
   }
 
@@ -563,6 +578,12 @@
     $("h-members").textContent = `👥${membersTotal()}`;
   }
 
+  function vibeLabel(v) { return v <= -0.5 ? "Beloved local secret" : v <= -0.15 ? "Authentic" : v < 0.15 ? "Balanced" : v < 0.5 ? "Buzzy" : "Hype machine"; }
+  function vibeHTML() {
+    const v = state.vibe, pct = (v + 1) * 50;
+    return `<div class="panel" style="padding:10px 12px"><div class="row"><b class="grow" style="font-size:.86rem">Studio vibe: ${vibeLabel(v)}</b><span class="muted">${v > 0.3 ? "Trend-chasers ▲ · regulars ▼" : v < -0.3 ? "Regulars ▲ · trend-chasers ▼" : "Everyone's welcome"}</span></div>
+      <div class="vibe"><span>🌿</span><div class="vtrack"><i style="left:${pct}%"></i></div><span>📱</span></div></div>`;
+  }
   function renderToday() {
     const t = tip(), f = state.feed, use = energyUse(state.plan);
     const over = Object.keys(use).filter(k => use[k] > energyOf(k));
@@ -581,7 +602,7 @@
     return `${t ? `<div class="tip"><span class="e">${t[0]}</span><div>${t[1]}</div></div>` : ""}
       <div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">${DAY_FULL[dow()]}'s timetable</h2>${state.viral ? `<span class="chip hot">📱 Viral ×${state.viral}</span>` : ""}${state.rested ? `<span class="chip">😌 Rested</span>` : ""}</div>
       ${f ? `<div class="row" style="margin-bottom:10px;gap:6px"><span class="chip hot">📈 Trending: ${f.hot.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span><span class="chip cold">📉 Over: ${f.over.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span></div>` : ""}
-      ${slots}
+      ${vibeHTML()}${slots}
       ${over.length ? `<p class="warn">${over.map(k => STAFF[k].n).join(", ")}: too many classes today (max ${over.map(k => energyOf(k)).join("/")}).</p>` : ""}
       <button class="btn alt wide" data-act="open" ${state.plan.some(p => p.cls && p.ins) ? "" : "disabled"} style="margin-top:4px">Open the studio ▶</button>
       <div class="panel" style="margin-top:14px"><div class="row"><b class="grow">Week ${week()} goals</b><span class="muted">Rent due Sunday night</span></div>
@@ -681,7 +702,7 @@
       return `<div class="opt"><span class="pe">${p.e}</span><div class="grow"><b>${p.n} workshop</b><div class="muted">${STANCE[p.f]}➜${STANCE[p.t]} · intensity ${p.i} · ${p.tags.join(", ")}</div></div><button class="btn sm gold" data-act="buyPose" data-arg="${k}" ${state.money >= p.cost ? "" : "disabled"}>$${p.cost}</button></div>`; }).join("");
     return `<h2>Your studio</h2>
       <div class="panel"><div class="kv"><span>Rating</span><b>★${state.rating.toFixed(2)}</b></div><div class="kv"><span>Members (pay $${DUES}/day each)</span><b>${mem}</b></div>
-        <div class="kv"><span>Capacity</span><b>${state.mats} mats</b></div><div class="kv"><span>Studio comfort</span><b>+${Math.round(ambiance() * 100)}% satisfaction</b></div>
+        <div class="kv"><span>Vibe</span><b>${vibeLabel(state.vibe)} (${state.vibe >= 0 ? "+" : ""}${state.vibe.toFixed(2)})</b></div><div class="kv"><span>Capacity</span><b>${state.mats} mats</b></div><div class="kv"><span>Studio comfort</span><b>+${Math.round(ambiance() * 100)}% satisfaction</b></div>
         <div class="kv"><span>Next rent</span><b>${money(rent(week()))} on Sunday</b></div></div>
       <h3>Staff</h3>${hired}${apps ? `<h3>Applicants</h3>${apps}` : ""}
       <h3>Upgrades</h3>${upg || `<p class="muted">All bought!</p>`}
@@ -788,6 +809,7 @@
     $("r-card").innerHTML = `<div class="panel"><div class="kv"><span>Drop-ins</span><b>${money(r.revenue)}</b></div><div class="kv"><span>Member dues</span><b>${money(r.dues)}</b></div>
       <div class="kv"><span>Salaries, utilities & mishaps</span><b>−${money(r.cost)}</b></div><div class="kv"><span><b>Net</b></span><b style="color:${net >= 0 ? "var(--ok)" : "var(--danger)"}">${money(net)}</b></div>
       <div class="kv"><span>Rating</span><b>★${r.ratingAfter.toFixed(2)} <span style="color:${dr >= 0 ? "var(--ok)" : "var(--danger)"}">${dr >= 0 ? "▲" : "▼"}${Math.abs(dr).toFixed(2)}</span></b></div>
+      <div class="kv"><span>Vibe</span><b>${vibeLabel(r.vibe)}</b></div>
       <div class="kv"><span>Members</span><b>+${r.joined}${r.left ? ` / −${r.left}` : ""} → ${membersTotal()}</b></div>${r.turned ? `<div class="kv"><span>Turned away</span><b class="warn">${r.turned}</b></div>` : ""}</div>
       ${r.events.length ? `<div class="panel">${r.events.map(e => `<div class="muted" style="padding:2px 0">${e}</div>`).join("")}</div>` : ""}
       <h3>Reviews</h3>${reviews || `<p class="muted">No reviews today.</p>`}
@@ -878,6 +900,7 @@
   state = Platform.store.get(SAVE_KEY);
   if (!state || state.v !== 1) state = freshState();
   if (!state.feed) rollFeed();
+  if (state.vibe == null) state.vibe = 0;
   const away = (Date.now() - state.lastSeen) / 3600000;
   render();
   if (away > 0.1 && membersTotal() > 0) {

@@ -149,6 +149,8 @@ Silly in tone, but a real strategy. Both are on the Today tab and pay **×2 whil
 
 ## Iteration log
 
+- **v0.4.2:** class designer rework. The slot strip and a live fit line (target time slot, expected crowd, head count vs mats, fit %, "Use at HH:MM") stay pinned at the top, and the pose palette sits directly below it. Poses can be dragged onto slots (press and hold on touch); slots can be dragged to swap or dragged away to clear. Classes can be duplicated (⧉) from the library, the editor or the Today class picker, and the picker can also edit a class or start a new one for that slot without leaving Today. The class limit is now 12. Fixed the tutorial dim layer flashing on first launch.
+
 - **v0.4.1:** first-launch Coach Marigold tutorial, ❔ How to play guide with replay, one-time tab intro cards; the starter draft class now has a single obvious fix.
 
 - **v0.4:** Daily Flow, a standalone daily puzzle at `/daily/` (see `docs/DAILY_PUZZLE.md`), connected to the 🎁 Daily sheet: gem rewards, save the solution as a class, and a Lotus mat skin for a 7-day streak. The Android APK now bundles both pages.

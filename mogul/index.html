@@ -140,7 +140,20 @@
     .dots { font-size:.5rem; color:var(--terracotta); letter-spacing:-1px; }
     .lnk { width:9px; display:grid; place-items:center; font-size:.62rem; }
     .lnk.ok { color:var(--ok); } .lnk.bad { color:var(--danger); }
-    .palette { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px,1fr)); gap:6px; }
+    .palette { display:grid; grid-template-columns:repeat(auto-fill, minmax(78px,1fr)); gap:6px; }
+    .edit-sticky { position:sticky; top:-12px; z-index:4; margin:0 -12px 10px; padding:8px 12px 8px; background:#faf4ea; box-shadow:0 3px 8px rgba(58,42,34,.15); }
+    .tgt { display:flex; gap:4px; overflow-x:auto; margin-bottom:6px; scrollbar-width:none; }
+    .tgt::-webkit-scrollbar { display:none; }
+    .tgt button { border:0; border-radius:999px; padding:5px 9px; font-size:.72rem; font-weight:800; background:var(--paper); white-space:nowrap; flex:0 0 auto; }
+    .tgt button.on { background:var(--ink); color:#fff; }
+    .fitline { display:flex; align-items:center; gap:8px; font-size:.78rem; margin-bottom:6px; min-height:24px; }
+    .fitline .big { font-size:1.15rem; font-weight:900; }
+    .optrow { display:flex; gap:6px; align-items:stretch; margin-bottom:6px; }
+    .optrow .opt { margin-bottom:0; flex:1; }
+    .optrow .mini { border:0; border-radius:12px; background:var(--paper); width:44px; font-size:1.05rem; flex:0 0 auto; }
+    .drag-ghost { position:fixed; z-index:70; pointer-events:none; font-size:2.2rem; transform:translate(-50%,-70%) scale(1.1); filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+    .pslot.drop { outline:3px dashed var(--gold); outline-offset:2px; background:#fff3d6; }
+    .pslot:not(.empty), .pcard:not(.locked) { -webkit-touch-callout:none; }
     .pcard { border:0; border-radius:12px; background:var(--cream); padding:6px 4px; display:flex; flex-direction:column; align-items:center; gap:1px; box-shadow:0 2px 0 var(--shadow); min-height:78px; }
     .pcard .pe { font-size:1.4rem; }
     .pcard b { font-size:.66rem; line-height:1.1; text-align:center; }
@@ -407,6 +420,7 @@
   const xpNeed = (L) => Math.round(60 * Math.pow(1.5, L - 1));
   const poseLvl = (p) => p.cost <= 100 ? 2 : p.cost <= 150 ? 3 : 5;
   const poseMins = (p) => Math.round(p.cost / 20);
+  const MAX_CLASSES = 12;
   const LAB_FREE = 3, AD_CAP = 12, AD_MS = 3000;
   const CHECKIN = [{money:100}, {gems:10}, {money:250}, {gems:20}, {money:400}, {gems:30}, {gems:60, money:600}];
   const QUESTS = {
@@ -462,7 +476,7 @@
       side:{ shift:-1, extra:-1, priv:-1, earned:0 },
     };
   }
-  const ui = { tab:"today", editing:null, sel:null, segView:"office", lab:[], modal:null, run:null };
+  const ui = { tab:"today", editing:null, editSlot:null, editFrom:null, sel:null, segView:"office", lab:[], modal:null, run:null };
 
   // ================= Helpers =================
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -580,7 +594,7 @@
     const r = flowToday(), D = state.daily, st = flowStreak(), lotus = state.cos.owned.includes("mat:lotus");
     const body = !r ? `<div class="grow"><b>🧩 Daily Flow</b><div class="muted">Today's puzzle: find a mystery client's 6-pose flow in 6 tries. Solve it for up to ${gemsTxt(FLOW_GEMS[0])}.</div></div><button class="btn sm gold" data-act="openFlow">Play</button>`
       : `<div class="grow"><b>🧩 Daily Flow ${r.solved ? `solved in ${r.guesses.length}` : "attempted"}</b><div class="muted">${r.answer.map(k => POSES[k].e).join("")}😌 · ${r.client}</div>
-        ${D.flowClass ? "" : `<button class="btn sm ghost" data-act="learnFlow" style="margin-top:6px" ${state.classes.length >= 8 ? "disabled" : ""}>📚 Save as a class</button>`}</div>
+        ${D.flowClass ? "" : `<button class="btn sm ghost" data-act="learnFlow" style="margin-top:6px" ${state.classes.length >= MAX_CLASSES ? "disabled" : ""}>📚 Save as a class</button>`}</div>
         ${D.flow ? `<span class="chip">✓</span>` : `<button class="btn sm gold" data-act="claimFlow">Claim ${gemsTxt(flowReward(r).gems)}</button>`}`;
     return `<h3>Daily puzzle</h3><div class="opt" style="align-items:flex-start">${body}</div>
       <p class="muted" style="margin:0 0 6px">🔥 Flow streak: ${st} day${st === 1 ? "" : "s"}${lotus ? " · Lotus mats unlocked 🪷" : st >= 7 ? " · claim today's reward to unlock Lotus mats 🪷" : ` · ${7 - st} more for the exclusive Lotus mat skin`}</p>`;
@@ -883,7 +897,7 @@
     if (el) { const b = el.getBoundingClientRect(); if (b.width && b.height) r = { x:b.left - app.left - 5, y:b.top - app.top - 5, w:b.width + 10, h:b.height + 10 }; }
     if (r) { hole.classList.remove("hidden"); hole.classList.toggle("nodim", st.dim === false); hole.classList.toggle("pulse", !!st.tap);
       Object.assign(hole.style, { left:r.x + "px", top:r.y + "px", width:r.w + "px", height:r.h + "px" }); dim.classList.add("hidden"); }
-    else { hole.classList.add("hidden"); dim.classList.toggle("hidden", st.dim === false || st.allowAll); }
+    else { hole.classList.add("hidden"); dim.classList.toggle("hidden", !!(st.dim === false || st.allowAll)); }
     if (tutStepShown !== state.tut.step) {
       tutStepShown = state.tut.step;
       const vis = TUT.filter(x => !(state.tut.replay && x.core)), n = vis.indexOf(st) + 1;
@@ -1022,7 +1036,7 @@
     return `${introHTML("classes")}<h2>Class library</h2><p class="muted" style="margin-top:-4px">Each class is 6 poses. Fit the intensity to the crowd, link each pose to the next, and end in Savasana.</p>
       ${state.classes.map(c => { const best = Object.keys(SEGS).map(k => [k, segSat(analyze(c), k).sat]).sort((a, b) => b[1] - a[1]).slice(0, 2);
         return classCard(c, `<div class="muted">Best for: ${best.map(([k, s]) => `${SEGS[k].e} ${Math.round(s * 100)}%`).join(" · ")}</div>`); }).join("")}
-      <button class="btn wide" data-act="newClass" ${state.classes.length >= 8 ? "disabled" : ""}>＋ Design a new class</button>`;
+      <button class="btn wide" data-act="newClass" ${state.classes.length >= MAX_CLASSES ? "disabled" : ""}>＋ Design a new class</button>`;
   }
   function chartSVG(A, segK) {
     const W = 300, H = 112, padL = 14, padB = 22, cw = (W - padL) / CLASS_LEN, y = (v) => H - padB - (v / 5) * (H - padB - 8);
@@ -1035,36 +1049,102 @@
     return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}${bars}<polyline points="${pts.join(" ")}" fill="none" stroke="#3a2a22" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
       ${pts.map(p => `<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="3.5" fill="#3a2a22"/>`).join("")}</svg>`;
   }
+  function copyClass(id) {
+    const src = classById(id); if (!src || state.classes.length >= MAX_CLASSES) { toast(`You can keep up to ${MAX_CLASSES} classes.`); return null; }
+    const nid = "c" + state.nextId++;
+    state.classes.push({ id:nid, name:`${src.name} (copy)`.slice(0, 28), theme:src.theme, poses:src.poses.slice() });
+    return nid;
+  }
+  function newClass() {
+    if (state.classes.length >= MAX_CLASSES) { toast(`You can keep up to ${MAX_CLASSES} classes.`); return null; }
+    const id = "c" + state.nextId++; state.classes.push({ id, name:`My Class ${state.nextId - 1}`, theme:null, poses:Array(CLASS_LEN).fill(null) }); return id;
+  }
+  function openEditor(id, slot, from) {
+    ui.editing = id; ui.editSlot = slot == null ? null : slot; ui.editFrom = from || null; ui.tab = "classes";
+    const c = classById(id); ui.sel = c && c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null;
+    if (ui.editSlot != null) { const fc = forecast(ui.editSlot, { cls:id, ins:slotIns(ui.editSlot) }); const top = Object.keys(fc.counts).sort((a, b) => fc.counts[b] - fc.counts[a])[0]; if (top) ui.segView = top; }
+    if (ui.modal) { ui.modal = null; $("modal").classList.add("hidden"); }
+    render(); $("view").scrollTop = 0;
+  }
+  const slotIns = (si) => state.plan[si].ins || (state.staff.includes("you") ? "you" : state.staff[0]);
   function renderEditor() {
     const c = classById(ui.editing); if (!c) { ui.editing = null; return renderClasses(); }
-    const A = analyze(c), sel = ui.sel;
+    const A = analyze(c), sel = ui.sel, si = ui.editSlot;
     const seq = A.poses.map((p, i) => (i ? `<div class="lnk ${A.links[i] === true ? "ok" : A.links[i] === false ? "bad" : ""}">${A.links[i] === true ? "🔗" : A.links[i] === false ? "✕" : ""}</div>` : "") +
-      (p ? `<button class="pslot ${sel === i ? "on" : ""}" data-act="pslot" data-arg="${i}"><span class="pe">${p.e}</span><b>${p.n}</b><span class="dots">${"●".repeat(A.eff[i])}</span><span class="st">${STANCE[p.f]}➜${STANCE[p.t]}</span></button>`
-         : `<button class="pslot empty ${sel === i ? "on" : ""}" data-act="pslot" data-arg="${i}">${i === CLASS_LEN - 1 ? "end" : "+"}</button>`)).join("");
+      (p ? `<button class="pslot ${sel === i ? "on" : ""}" data-act="pslot" data-arg="${i}" data-slot="${i}"><span class="pe">${p.e}</span><b>${p.n}</b><span class="dots">${"●".repeat(A.eff[i])}</span><span class="st">${STANCE[p.f]}➜${STANCE[p.t]}</span></button>`
+         : `<button class="pslot empty ${sel === i ? "on" : ""}" data-act="pslot" data-arg="${i}" data-slot="${i}">${i === CLASS_LEN - 1 ? "end" : "+"}</button>`)).join("");
     const prev = sel != null && sel > 0 ? A.poses[sel - 1] : null;
     const pal = Object.keys(POSES).map(k => { const p = POSES[k], owned = state.poses.includes(k);
-      return `<button class="pcard ${owned ? "" : "locked"} ${owned && prev && prev.t === p.f ? "links" : ""}" data-act="${owned ? "place" : "lockedPose"}" data-arg="${k}"><span class="pe">${p.e}</span><b>${p.n}</b>
-        <small>${STANCE[p.f]}➜${STANCE[p.t]} · <span class="dots">${"●".repeat(p.i)}</span></small>${owned ? "" : `<small>🔒 $${p.cost}</small>`}</button>`; }).join("");
-    const fits = Object.keys(SEGS).map(k => { const s = segSat(A, k).sat;
-      return `<button class="segfit ${ui.segView === k ? "on" : ""}" data-act="segView" data-arg="${k}"><span>${SEGS[k].e}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${SEGS[k].n}</span><div class="bar"><i style="width:${s * 100}%;background:${pctColor(s)}"></i></div><span style="color:${pctColor(s)}">${Math.round(s * 100)}%</span></button>`; }).join("");
+      return `<button class="pcard ${owned ? "" : "locked"} ${owned && prev && prev.t === p.f ? "links" : ""}" data-act="${owned ? "place" : "lockedPose"}" data-arg="${k}" ${owned ? `data-pose="${k}"` : ""}><span class="pe">${p.e}</span><b>${p.n}</b>
+        <small>${STANCE[p.f]}➜${STANCE[p.t]} · <span class="dots">${"●".repeat(p.i)}</span></small>${owned ? "" : `<small>🔒 Lv ${poseLvl(p)}</small>`}</button>`; }).join("");
+    // Target time slot: live crowd + fit while you design
+    const fc = si != null ? forecast(si, { cls:c.id, ins:slotIns(si) }) : null;
+    const order = Object.keys(SEGS).sort((a, b) => fc ? fc.counts[b] - fc.counts[a] : 0);
+    const fits = order.map(k => { const s2 = segSat(A, k).sat, n = fc ? fc.counts[k] : null, faint = fc && n < 0.5;
+      return `<button class="segfit ${ui.segView === k ? "on" : ""}" data-act="segView" data-arg="${k}" ${faint ? `style="opacity:.45"` : ""}><span>${SEGS[k].e}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n != null && !faint ? `×${Math.round(n)} ` : ""}${SEGS[k].n}</span><div class="bar"><i style="width:${s2 * 100}%;background:${pctColor(s2)}"></i></div><span style="color:${pctColor(s2)}">${Math.round(s2 * 100)}%</span></button>`; }).join("");
+    const tgt = `<div class="tgt"><button class="${si == null ? "on" : ""}" data-act="edSlot" data-arg="">🎯 Any</button>${SLOTS.map((sl, i) => `<button class="${si === i ? "on" : ""}" data-act="edSlot" data-arg="${i}">${sl.label}${state.plan[i].cls === c.id ? " ✓" : ""}</button>`).join("")}</div>`;
+    const ins = si != null ? STAFF[slotIns(si)] : null;
+    const fitline = fc ? `<div class="fitline"><span class="big" style="color:${pctColor(fc.fit)}">${Math.round(fc.fit * 100)}% fit</span><span class="grow muted">${SLOTS[si].name}: ${segIcons(fc.counts) || "almost nobody"} · ~${Math.round(fc.total)} for ${capacity()} mats · ${ins.e}</span>
+        ${state.plan[si].cls === c.id ? `<span class="chip">✓ Scheduled</span>` : `<button class="btn sm" data-act="edSchedule">Use at ${SLOTS[si].label}</button>`}</div>`
+      : `<div class="fitline muted">Pick a time slot above to see who comes then and how well this class fits them.</div>`;
     const issues = [];
-    if (A.empties) issues.push(`${A.empties} empty slot${A.empties > 1 ? "s" : ""}`);
-    if (A.broken.length) issues.push(`${A.broken.length} clunky transition${A.broken.length > 1 ? "s" : ""}`);
-    if (!A.endRest) issues.push("doesn't end in Savasana");
+    if (A.empties) issues.push(`${A.empties} empty`);
+    if (A.broken.length) issues.push(`${A.broken.length} clunky link${A.broken.length > 1 ? "s" : ""}`);
+    if (!A.endRest) issues.push("no Savasana at the end");
     if (A.dupes) issues.push("repeats a pose");
     const themes = Object.keys(state.discovered);
-    return `<div class="row" style="margin-bottom:8px"><button class="btn sm ghost" data-act="doneEdit">‹ Library</button><h2 class="grow" style="margin:0;text-align:center" data-act="rename">${c.name} ✏️</h2><button class="btn sm ghost" data-act="delClass">🗑</button></div>
-      <div class="panel"><div class="seq">${seq}</div>
-        <p class="muted" style="margin:8px 0 0">${issues.length ? "⚠️ " + issues.join(" · ") : "✨ Clean flow, no issues."} ${sel != null ? "<br>Tap a pose below to put it in the highlighted slot. Tap the slot again to clear it, or another slot to swap." : "<br>Tap a slot to choose a pose for it."}</p></div>
-      <div class="panel"><b>Intensity vs. ${SEGS[ui.segView].e} ${SEGS[ui.segView].n}</b><div class="muted">Bars are your class. The dashed line is what this crowd wants.</div>
+    const back = ui.editFrom === "today" ? "‹ Today" : "‹ Library";
+    return `<div class="row" style="margin-bottom:8px"><button class="btn sm ghost" data-act="doneEdit">${back}</button><h2 class="grow" style="margin:0;text-align:center;font-size:1rem" data-act="rename">${c.name} ✏️</h2><button class="btn sm ghost" data-act="copyClass" title="Make a copy">⧉</button><button class="btn sm ghost" data-act="delClass" title="Delete">🗑</button></div>
+      <div class="edit-sticky">${tgt}${fitline}<div class="seq">${seq}</div>
+        <p class="muted" style="margin:6px 0 0;font-size:.74rem">${issues.length ? "⚠️ " + issues.join(" · ") : "✨ Clean flow."} ${sel != null ? "Tap a pose to fill the highlighted slot." : "Tap a slot, then a pose."} Or drag poses onto slots${"ontouchstart" in window ? " (press and hold)" : ""}; drag a slot away to clear it.</p></div>
+      <div class="palette">${pal}</div>
+      <div class="panel" style="margin-top:10px"><b>Intensity vs. ${SEGS[ui.segView].e} ${SEGS[ui.segView].n}</b><div class="muted">Bars are your class. The dashed line is what this crowd wants.</div>
         ${chartSVG(A, ui.segView)}
-        <div style="margin-top:6px">${fits}</div><p class="muted" style="margin:4px 0 0">Fit per crowd (before instructor and studio bonuses). Tap a crowd to see its curve.</p></div>
+        <div style="margin-top:6px">${fits}</div><p class="muted" style="margin:4px 0 0">${fc ? "Crowds expected at this time slot come first, with head counts." : "Fit per crowd"} (before instructor and studio bonuses). Tap a crowd to see its curve.</p></div>
       <div class="panel"><b>Theme</b> <span class="muted">· from the Trend Lab</span><div class="row" style="margin-top:6px">
         <button class="btn sm ${c.theme ? "ghost" : ""}" data-act="theme" data-arg="">None</button>
         ${themes.map(k => { const r = recipe(k); return `<button class="btn sm ${c.theme === k ? "" : "ghost"}" data-act="theme" data-arg="${k}">${r.e} ${r.n}</button>`; }).join("") || `<span class="muted">Discover trends in the Trend Lab.</span>`}</div>
-        ${A.t ? `<p class="muted" style="margin:6px 0 0">${A.t.shift ? `Intensity ${A.t.shift > 0 ? "+" : ""}${A.t.shift} on every pose. ` : ""}Freshness ${Math.round(A.t.fresh * 100)}%. It wears off with use and recovers over time.</p>` : ""}</div>
-      <h3>Poses</h3><div class="palette">${pal}</div>`;
+        ${A.t ? `<p class="muted" style="margin:6px 0 0">${A.t.shift ? `Intensity ${A.t.shift > 0 ? "+" : ""}${A.t.shift} on every pose. ` : ""}Freshness ${Math.round(A.t.fresh * 100)}%. It wears off with use and recovers over time.</p>` : ""}</div>`;
   }
+
+  // ---------- Drag & drop in the class designer (mouse drag, or press-and-hold on touch) ----------
+  const DnD = { pend:null, drag:null, ghost:null, over:null, suppress:0 };
+  function dndSource(t) { if (!ui.editing || ui.tab !== "classes") return null; const el = t.closest && t.closest("[data-pose], .pslot:not(.empty)"); if (!el || !$("view").contains(el)) return null;
+    return el.dataset.pose ? { kind:"pose", key:el.dataset.pose, e:POSES[el.dataset.pose].e } : { kind:"slot", i:+el.dataset.slot, e:POSES[classById(ui.editing).poses[+el.dataset.slot]].e }; }
+  function dndBegin(x, y) {
+    DnD.drag = DnD.pend.src; DnD.pend = null;
+    const g = document.createElement("div"); g.className = "drag-ghost"; g.textContent = DnD.drag.e; document.body.appendChild(g); DnD.ghost = g; dndMove(x, y); Platform.haptic(15);
+  }
+  function dndMove(x, y) {
+    DnD.ghost.style.left = x + "px"; DnD.ghost.style.top = y + "px";
+    const el = document.elementFromPoint(x, y), slot = el && el.closest(".pslot");
+    if (DnD.over && DnD.over !== slot) DnD.over.classList.remove("drop");
+    DnD.over = slot; if (slot) slot.classList.add("drop");
+  }
+  function dndEnd(x, y) {
+    const d = DnD.drag, c = classById(ui.editing); DnD.ghost.remove(); DnD.ghost = null; DnD.drag = null; DnD.suppress = Date.now();
+    const el = document.elementFromPoint(x, y), slot = el && el.closest(".pslot"), inSeq = el && el.closest(".seq");
+    if (!c) return;
+    if (slot) { const i = +slot.dataset.slot;
+      if (d.kind === "pose") c.poses[i] = d.key; else [c.poses[i], c.poses[d.i]] = [c.poses[d.i], c.poses[i]];
+      Platform.haptic(8); }
+    else if (d.kind === "slot" && !inSeq) c.poses[d.i] = null;
+    ui.sel = c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null; save(); render();
+  }
+  function dndCancel() { clearTimeout(DnD.pend && DnD.pend.timer); DnD.pend = null; }
+  const view = $("view");
+  view.addEventListener("touchstart", (e) => { if (e.touches.length !== 1) return; const src = dndSource(e.target); if (!src) return; const t = e.touches[0];
+    DnD.pend = { src, x:t.clientX, y:t.clientY, timer:setTimeout(() => { if (DnD.pend) dndBegin(DnD.pend.x, DnD.pend.y); }, 230) }; }, { passive:true });
+  document.addEventListener("touchmove", (e) => { const t = e.touches[0];
+    if (DnD.drag) { e.preventDefault(); dndMove(t.clientX, t.clientY); return; }
+    if (DnD.pend && Math.hypot(t.clientX - DnD.pend.x, t.clientY - DnD.pend.y) > 10) dndCancel(); }, { passive:false });
+  document.addEventListener("touchend", (e) => { if (DnD.drag) { e.preventDefault(); const t = e.changedTouches[0]; dndEnd(t.clientX, t.clientY); } else dndCancel(); }, { passive:false });
+  document.addEventListener("touchcancel", () => { if (DnD.drag) { DnD.ghost.remove(); DnD.ghost = null; DnD.drag = null; render(); } dndCancel(); });
+  view.addEventListener("mousedown", (e) => { if (e.button !== 0) return; const src = dndSource(e.target); if (src) { DnD.pend = { src, x:e.clientX, y:e.clientY }; e.preventDefault(); } });
+  document.addEventListener("mousemove", (e) => { if (DnD.drag) dndMove(e.clientX, e.clientY); else if (DnD.pend && Math.hypot(e.clientX - DnD.pend.x, e.clientY - DnD.pend.y) > 6) dndBegin(e.clientX, e.clientY); });
+  document.addEventListener("mouseup", (e) => { if (DnD.drag) dndEnd(e.clientX, e.clientY); else DnD.pend = null; });
+  window.addEventListener("click", (e) => { if (Date.now() - DnD.suppress < 120) { e.stopPropagation(); e.preventDefault(); } }, true);
+  view.addEventListener("contextmenu", (e) => { if (ui.editing) e.preventDefault(); });
 
   function renderLab() {
     const [a, b] = ui.lab, key = a && b ? recipeKey(a, b) : null, known = key && state.tried[key];
@@ -1193,8 +1273,8 @@
     const p = state.plan[si], fc = forecast(si, p), use = energyUse(state.plan);
     const crowd = Object.keys(SEGS).filter(k => fc.counts[k] >= 0.5).sort((a, b) => fc.counts[b] - fc.counts[a]);
     const clsOpts = state.classes.map(c => { const f = forecast(si, { cls:c.id, ins:p.ins || "you" });
-      return `<button class="opt ${p.cls === c.id ? "on" : ""}" data-act="pickCls" data-arg="${c.id}"><div class="grow"><b>${c.name}</b><div class="seqmini" style="font-size:.95rem">${c.poses.map(x => x ? POSES[x].e : "▫️").join("")}</div></div>
-        <span class="fit" style="color:${pctColor(f.fit)}">${Math.round(f.fit * 100)}%</span></button>`; }).join("");
+      return `<div class="optrow"><button class="opt ${p.cls === c.id ? "on" : ""}" data-act="pickCls" data-arg="${c.id}"><div class="grow"><b>${c.name}</b><div class="seqmini" style="font-size:.95rem">${c.poses.map(x => x ? POSES[x].e : "▫️").join("")}</div></div>
+        <span class="fit" style="color:${pctColor(f.fit)}">${Math.round(f.fit * 100)}%</span></button><button class="mini" data-act="slotEdit" data-arg="${c.id}" title="Edit for this time slot" aria-label="Edit ${c.name}">✏️</button><button class="mini" data-act="slotCopy" data-arg="${c.id}" title="Copy and tweak" aria-label="Copy ${c.name}">⧉</button></div>`; }).join("");
     const insOpts = state.staff.map(k => { const s = STAFF[k], u = (use[k] || 0) - (p.ins === k && p.cls ? 1 : 0), full = u >= energyOf(k);
       const f = p.cls ? forecast(si, { cls:p.cls, ins:k }) : null;
       const affs = crowd.filter(c => s.aff[c]).map(c => `${SEGS[c].e}${s.aff[c] > 0 ? "▲" : "▼"}`).join(" ");
@@ -1202,7 +1282,8 @@
         <div class="muted">${u}/${energyOf(k)} classes today${s.sal ? ` · $${s.sal}` : ""} ${affs}</div></div>${f ? `<span class="fit" style="color:${pctColor(f.fit)}">${Math.round(f.fit * 100)}%</span>` : ""}</button>`; }).join("");
     return `<h2>${SLOTS[si].label} · ${SLOTS[si].name}</h2>
       <p class="muted" style="margin-top:-4px">Expected: ${segIcons(fc.counts) || "almost nobody"} · ~${Math.round(fc.total)} people for ${capacity()} mats</p>
-      <h3>Class</h3>${clsOpts}<button class="opt" data-act="pickCls" data-arg=""><div class="grow"><b>No class</b><div class="muted">Leave the slot empty.</div></div></button>
+      <h3>Class</h3><p class="muted" style="margin:-2px 0 6px">✏️ edit a class with this crowd's live fit · ⧉ copy one as a starting point</p>${clsOpts}
+      <div class="row" style="margin-bottom:6px"><button class="btn sm grow" data-act="slotNew" ${state.classes.length >= MAX_CLASSES ? "disabled" : ""}>＋ New class for ${SLOTS[si].label}</button><button class="btn sm ghost" data-act="pickCls" data-arg="">No class</button></div>
       <h3>Instructor</h3>${insOpts}
       <button class="btn wide" data-act="closeModal" style="margin-top:8px">Done</button>`;
   }
@@ -1423,7 +1504,7 @@
     const el = e.target.closest("[data-act]"); if (!el) return;
     const a = el.dataset.act, arg = el.dataset.arg;
     switch (a) {
-      case "tab": if (ui.modal) { ui.modal = null; $("modal").classList.add("hidden"); } ui.tab = arg; ui.editing = null; ui.sel = null; $("view").scrollTop = 0; render(); break;
+      case "tab": if (ui.modal) { ui.modal = null; $("modal").classList.add("hidden"); } ui.tab = arg; ui.editing = null; ui.editSlot = null; ui.editFrom = null; ui.sel = null; $("view").scrollTop = 0; render(); break;
       case "assign": openModal("assign", +arg); break;
       case "pickCls": { const p = state.plan[ui.modal.data]; p.cls = arg || null; if (p.cls && !p.ins) { const use = energyUse(state.plan); p.ins = state.staff.find(k => (use[k] || 0) < energyOf(k) + (0)) || null; } render(); break; }
       case "pickIns": state.plan[ui.modal.data].ins = arg; render(); break;
@@ -1432,9 +1513,16 @@
       case "speed": ui.run.speed = ui.speed = ui.run.speed === 1 ? 2 : ui.run.speed === 2 ? 4 : 1; el.textContent = `⏩ ${ui.run.speed}×`; break;
       case "skipRun": showDaySummary(); break;
       case "endRun": ui.run = null; $("overlay").classList.add("hidden"); render(); break;
-      case "edit": ui.editing = arg; ui.sel = null; render(); $("view").scrollTop = 0; break;
-      case "doneEdit": ui.editing = null; ui.sel = null; render(); break;
-      case "newClass": { const id = "c" + state.nextId++; state.classes.push({ id, name:`My Class ${state.nextId - 1}`, theme:null, poses:Array(CLASS_LEN).fill(null) }); ui.editing = id; ui.sel = 0; render(); break; }
+      case "edit": { const sch = state.plan.findIndex(pl => pl.cls === arg); openEditor(arg, sch >= 0 ? sch : null, null); break; }
+      case "doneEdit": { const from = ui.editFrom; ui.editing = null; ui.sel = null; ui.editSlot = null; ui.editFrom = null; if (from === "today") ui.tab = "today"; render(); break; }
+      case "newClass": { const id = newClass(); if (id) openEditor(id, null, null); break; }
+      case "copyClass": { const id = copyClass(ui.editing); if (id) { openEditor(id, ui.editSlot, ui.editFrom); toast("⧉ Copy made. Tweak away!"); } break; }
+      case "slotEdit": openEditor(arg, ui.modal.data, "today"); break;
+      case "slotCopy": { const si = ui.modal.data, id = copyClass(arg); if (id) openEditor(id, si, "today"); break; }
+      case "slotNew": { const si = ui.modal.data, id = newClass(); if (id) openEditor(id, si, "today"); break; }
+      case "edSlot": { ui.editSlot = arg === "" ? null : +arg; if (ui.editSlot != null) { const fc = forecast(ui.editSlot, { cls:ui.editing, ins:slotIns(ui.editSlot) }); const top = Object.keys(fc.counts).sort((a, b) => fc.counts[b] - fc.counts[a])[0]; if (top) ui.segView = top; } render(); break; }
+      case "edSchedule": { const si = ui.editSlot, pl = state.plan[si]; pl.cls = ui.editing; if (!pl.ins) { const use = energyUse(state.plan); pl.ins = state.staff.find(k => (use[k] || 0) < energyOf(k)) || null; }
+        toast(`📅 Scheduled at ${SLOTS[si].label}${pl.ins ? ` with ${STAFF[pl.ins].n}` : ". Pick an instructor on Today."}`); render(); break; }
       case "delClass": { if (state.classes.length <= 1) return toast("Keep at least one class."); if (!confirm("Delete this class?")) break;
         state.classes = state.classes.filter(c => c.id !== ui.editing); state.plan.forEach(p => { if (p.cls === ui.editing) p.cls = null; }); ui.editing = null; render(); break; }
       case "rename": { const c = classById(ui.editing), n = prompt("Class name", c.name); if (n && n.trim()) c.name = n.trim().slice(0, 28); render(); break; }
@@ -1479,7 +1567,7 @@
       case "openFlow": save(); location.href = "../daily/"; break;
       case "claimFlow": { const r = flowToday(); if (!r || state.daily.flow) break; state.daily.flow = true; const g = flowReward(r).gems; state.gems += g; addXP(r.solved ? 20 : 5);
         if (flowStreak() >= 7 && !state.cos.owned.includes("mat:lotus")) { state.cos.owned.push("mat:lotus"); toast(`🪷 7-day streak! Lotus mats unlocked (+${gemsTxt(g)})`); } else toast(`🧩 Daily Flow: +${gemsTxt(g)}`); render(); break; }
-      case "learnFlow": { const r = flowToday(); if (!r || state.daily.flowClass || state.classes.length >= 8) break; const id = "c" + state.nextId++;
+      case "learnFlow": { const r = flowToday(); if (!r || state.daily.flowClass || state.classes.length >= MAX_CLASSES) break; const id = "c" + state.nextId++;
         state.classes.push({ id, name:`${r.client.split(" ").slice(-2).join(" ")}'s flow`.slice(0, 28), theme:null, poses:r.answer.concat("savasana") }); state.daily.flowClass = true;
         toast("📚 Added to your class library."); render(); break; }
       case "claimQuest": { const q = state.daily.quests.find(x => x.k === arg); if (!q || q.claimed || q.p < QUESTS[arg].n) break; q.claimed = true; grant(QUESTS[arg].r); addXP(10); toast(`Quest done! +${rewardTxt(QUESTS[arg].r)}`); render(); break; }
@@ -1509,7 +1597,7 @@
   });
 
   // Escape / Android back closes the top-most sheet or editor (Capacitor: hook App 'backButton' to the same function).
-  function goBack() { if (!$("ad").classList.contains("hidden")) { closeAd(false); return true; } if (ui.mg) { const M = ui.mg; if (M.kind === "ff" ? (!M.end || M.over) : (M.round === 0 && !M.seq && !M.showing) || M.done) mgClose(); return true; } if (ui.modal) { closeModal(); return true; } if (ui.editing) { ui.editing = null; ui.sel = null; render(); return true; } return false; }
+  function goBack() { if (!$("ad").classList.contains("hidden")) { closeAd(false); return true; } if (ui.mg) { const M = ui.mg; if (M.kind === "ff" ? (!M.end || M.over) : (M.round === 0 && !M.seq && !M.showing) || M.done) mgClose(); return true; } if (ui.modal) { closeModal(); return true; } if (ui.editing) { const from = ui.editFrom; ui.editing = null; ui.sel = null; ui.editSlot = null; ui.editFrom = null; if (from === "today") ui.tab = "today"; render(); return true; } return false; }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") goBack(); });
 
   // ================= Boot =================

@@ -165,7 +165,15 @@ Used in the class editor palette, the sequence slots and the class progress stri
 | DF-03 | Client portraits for the 8 daily clients (office worker, retiree, gym bro, new parent, arts kid, influencer, marathoner, goat), small | 96×96 | P2 |
 | DF-04 | Lotus mat skin (streak reward), matching EN-02 | 64×72 | P2 |
 
-## 11. Roadmap features (P3)
+## 11. Onboarding (added in v0.4.1)
+
+| ID | Asset | Size | Priority |
+|---|---|---|---|
+| ON-01 | Coach Marigold: tutorial mentor, a warm older yoga teacher with a marigold flower behind one ear and reading glasses on a beaded chain; expressions: welcoming, pointing, proud, laughing | 128×128 each | P1 |
+| ON-02 | Spotlight ring / pointing-hand cursor for tutorial highlights | 64×64 | P2 |
+| ON-03 | "How to play" loop icons: Plan (planner), Open (door with OPEN-shaped sign, no text), Read (review card), Improve (wrench + lotus) | 64×64 | P2 |
+
+## 12. Roadmap features (P3)
 
 - Neighborhood map: 5 district tiles (Tech Park, Retirement Village, Arts District, Beach, Financial District) and a map background.
 - Rival businesses: Pilates studio, spin studio, barre studio storefronts; nemesis CEO character ("Bradley Flex").

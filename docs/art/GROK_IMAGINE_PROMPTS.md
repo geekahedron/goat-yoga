@@ -258,3 +258,10 @@ Portrait icon of a comedic private yoga client, head and shoulders, expressive f
 ```
 
 `{CLIENT}`: a famous DJ with huge headphones and sunglasses · a tech CEO in a gray hoodie holding a smartwatch · minor royalty with a tiny crown and a pearl necklace · a pampered dog in a cashmere sweater (the billionaire's dog) · a pop star in a disguise that is just bigger sunglasses and a scarf · a retired rodeo champion with a cowboy hat and a big belt buckle.
+
+## 13. Onboarding coach (ON-01)
+
+```
+[STYLE block]
+Character expression sheet, 4 portraits in a row, head and shoulders: Coach Marigold, a warm cheerful yoga teacher in her sixties with silver hair in a bun, an orange marigold flower tucked behind one ear, reading glasses on a beaded chain, a terracotta wrap top. Expressions: (1) welcoming smile with open palms, (2) pointing to the side helpfully, (3) proud with hands in prayer pose, (4) laughing with eyes closed. Same character in every portrait. Flat pure green #00FF00 background.
+```

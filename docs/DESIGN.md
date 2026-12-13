@@ -132,7 +132,24 @@ Silly in tone, but a real strategy. Both are on the Today tab and pay **×2 whil
 7. **Prestige: give it all up.** Hand off the empire, wander as a guru, and come back with spiritual perks.
 8. **Art pass.** Replace the emoji with the assets in `docs/art/`.
 
+## Onboarding (v0.4.1)
+
+- **Coach Marigold 🧘‍♀️ tutorial** (about 2 minutes, 22 steps) starts on first launch. It spotlights the real UI and, for "do this" steps, blocks other taps until you do it. The script plays your first day end to end:
+  1. Read the timetable and fit %.
+  2. Open the draft class and finish it by adding Savasana. The starting draft, Power Hour, now has exactly one fixable flaw: an empty last slot.
+  3. Learn links and the intensity chart.
+  4. Open the studio and watch the reactions.
+  5. Read the day report.
+  6. Claim the first daily check-in.
+  7. Tour the Studio, Trend Lab, side hustles and weekly review.
+  8. A loop summary, with a +💎20 +$100 reward.
+- Skippable at any time. A safety net moves on automatically if a step's target is missing for 4 seconds. Existing saves (day > 0) never see it.
+- **❔ How to play** (Today header and Studio): the loop, a glossary (links, fit, members, vibe, levels, daily, no-failure), and **Replay tutorial**, which runs the tour steps but not the class-editing part.
+- **First-visit intro cards** on the Classes, Trend Lab, Studio and Shop tabs, dismissed with "Got it".
+
 ## Iteration log
+
+- **v0.4.1:** first-launch Coach Marigold tutorial, ❔ How to play guide with replay, one-time tab intro cards; the starter draft class now has a single obvious fix.
 
 - **v0.4:** Daily Flow, a standalone daily puzzle at `/daily/` (see `docs/DAILY_PUZZLE.md`), connected to the 🎁 Daily sheet: gem rewards, save the solution as a class, and a Lotus mat skin for a 7-day streak. The Android APK now bundles both pages.
 

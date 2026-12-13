@@ -207,6 +207,26 @@
     .review { background:#fff; border-radius:14px; padding:9px 12px; font-size:.86rem; line-height:1.35; text-align:left; box-shadow:0 2px 0 var(--shadow); margin:6px 0; }
     .review small { display:block; color:var(--ink-soft); font-weight:800; font-size:.7rem; margin-bottom:2px; }
     .summary { flex:1; overflow-y:auto; margin-top:8px; }
+    /* Tutorial coach */
+    #tut-hole { position:absolute; z-index:44; border-radius:14px; pointer-events:none; transition:all .25s ease; box-shadow:0 0 0 4px var(--gold), 0 0 0 9999px rgba(30,20,12,.55); }
+    #tut-hole.nodim { box-shadow:0 0 0 4px var(--gold); }
+    #tut-hole.pulse { animation:tpulse 1.3s ease-in-out infinite; }
+    @keyframes tpulse { 50% { outline:4px solid rgba(212,160,74,.55); outline-offset:6px; } }
+    #tut-dim { position:absolute; inset:0; z-index:44; background:rgba(30,20,12,.55); pointer-events:none; }
+    #coach { position:absolute; left:10px; right:10px; z-index:46; display:flex; gap:10px; align-items:flex-start; background:var(--cream); border-radius:18px; padding:12px; box-shadow:0 6px 24px rgba(0,0,0,.3), 0 0 0 3px var(--gold); transition:top .25s, bottom .25s; }
+    #coach.center { top:50% !important; transform:translateY(-50%); }
+    #coach .av { font-size:2.3rem; line-height:1; }
+    #coach .tx { flex:1; font-size:.9rem; line-height:1.38; }
+    #coach .tx b.nm { display:block; font-size:.7rem; color:var(--terracotta); letter-spacing:.05em; text-transform:uppercase; }
+    #coach .bt { display:flex; gap:8px; margin-top:8px; align-items:center; flex-wrap:wrap; }
+    #coach .prog { font-size:.66rem; color:var(--ink-soft); font-weight:800; margin-left:auto; }
+    #coach.nudge { animation:nudge .35s; } @keyframes nudge { 25% { transform:translateX(-6px); } 75% { transform:translateX(6px); } }
+    #coach.center.nudge { animation:none; }
+    .intro { display:flex; gap:10px; align-items:flex-start; background:#fff7e8; border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 0 0 2px var(--gold); font-size:.84rem; line-height:1.38; }
+    .intro .e { font-size:1.7rem; }
+    .loop { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; margin:8px 0; }
+    .loop div { background:var(--paper); border-radius:12px; padding:8px 4px; font-size:.7rem; font-weight:800; }
+    .loop div b { display:block; font-size:1.5rem; }
     #toast { position:absolute; left:50%; bottom:86px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:10px 14px; border-radius:12px;
       font-size:.85rem; font-weight:700; opacity:0; pointer-events:none; transition:all .25s; z-index:50; max-width:90%; text-align:center; }
     #toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
@@ -232,6 +252,9 @@
   </nav>
   <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
   <div id="overlay" class="overlay hidden"></div>
+  <div id="tut-hole" class="hidden"></div>
+  <div id="tut-dim" class="hidden"></div>
+  <div id="coach" class="hidden"></div>
   <div id="ad" class="hidden"></div>
   <div id="toast"></div>
 </div>
@@ -429,11 +452,11 @@
       poses:Object.keys(POSES).filter(k => !POSES[k].cost), ings:Object.keys(ING).filter(k => !ING[k].unlock),
       classes:[
         { id:"c1", name:"Gentle Start", theme:null, poses:["tree","warrior","chair","child","twist","savasana"] },
-        { id:"c2", name:"Power Hour (rough draft)", theme:null, poses:["warrior","downdog","bridge","mountain","cobra","sunsal"] },
+        { id:"c2", name:"Power Hour (draft)", theme:null, poses:["mountain","warrior","chair","downdog","sunsal",null] },
       ],
       nextId:3, plan:[{cls:null, ins:null}, {cls:"c1", ins:"you"}, {cls:"c2", ins:"you"}, {cls:null, ins:null}, {cls:null, ins:null}],
       discovered:{}, tried:{}, feed:null, viral:0, vibe:0, rested:false, lastDay:null, lastWeek:null, stats:{classes:0, turned:0, lastTurned:0},
-      lastSeen:Date.now(), seenTips:{},
+      lastSeen:Date.now(), seenTips:{}, tut:{ step:0, done:false },
       level:1, xp:0, gems:25, projects:[], reno:0, wk:{classes:0}, daily:null, streak:{n:0, last:null}, cal:0, savers:0,
       shop:{}, cos:{ owned:["classic", "mat:classic"], theme:"classic", mat:"classic" }, levelUps:[],
       side:{ shift:-1, extra:-1, priv:-1, earned:0 },
@@ -783,6 +806,7 @@
   // ================= Tips (contextual coaching instead of a scripted tutorial) =================
   function tip() {
     const scheduledBroken = state.plan.map(p => p.cls && classById(p.cls)).filter(Boolean).find(c => analyze(c).broken.length >= 2);
+    if (tutActive()) return null;
     if (state.day === 0) return ["🧘", "Welcome to your studio! Two classes are on today's timetable. Tap <b>Open the studio</b> and read the reviews."];
     if (state.daily && !state.daily.checked) return ["🎁", "Your daily check-in is ready. Tap 🎁 at the top. Come back every day to grow your streak."];
     if (state.money < 60 && state.day > 0) return ["🍔", "Cash is tight. <b>Side hustles</b> (below the timetable) pay double while you're low. Flip burgers or teach a celebrity."];
@@ -797,6 +821,130 @@
     return null;
   }
 
+  // ================= Tutorial: a coach walks the player through day one =================
+  // Each step: text, optional target (CSS selector) to spotlight, and how it ends:
+  //   tap:  the player must tap the target (other taps are blocked),
+  //   done: a predicate checked after every render,
+  //   next: a "Next" button. core steps only run on the very first playthrough.
+  const COACH = { e:"🧘‍♀️", n:"Coach Marigold" };
+  const tutC2 = () => classById("c2");
+  const TUT = [
+    { center:true, text:`Welcome to your very own yoga studio! I'm Marigold, and I'll walk you through your first day. It takes about two minutes.<br><br>Here's the whole game in one line: <b>plan the day → open the studio → read the reviews → improve</b>. Repeat, and grow a wellness empire. You can't fail here, only grow faster or slower.`, next:"Show me around", skip:true },
+    { core:true, target:'.slot[data-arg="1"]', text:"This is today's <b>timetable</b>. Each time slot shows who's likely to come (👵×2 means two retirees) and how well your class <b>fits</b> them. <b>Gentle Start</b> fits well. Green is good.", next:"Next" },
+    { core:true, target:'.slot[data-arg="2"]', text:"But <b>Power Hour</b> is only a draft, and its fit is low. Unhappy students leave bad reviews and never come back. Let's fix it!", next:"Let's fix it" },
+    { core:true, target:'#tabs [data-arg="classes"]', tap:true, text:"Tap <b>Classes</b> to open your class library." },
+    { core:true, target:'.ccard[data-arg="c2"]', tap:true, skipIf:() => !tutC2(), text:"Open <b>Power Hour</b>." },
+    { core:true, target:'.seq', skipIf:() => !tutC2() || ui.editing !== "c2", text:"A class is <b>6 poses</b>. Every pose starts and ends <b>standing 🧍, kneeling 🧎 or lying down 🛌</b>. When one pose starts where the last ended, the link is smooth 🔗. A mismatch is clunky ✕ and students hate it.<br>See the problem? <b>The last slot is empty.</b>", next:"Next" },
+    { core:true, target:'.pcard[data-arg="savasana"]', skipIf:() => !tutC2() || ui.editing !== "c2", enter:() => { ui.sel = CLASS_LEN - 1; render(); },
+      done:() => tutC2() && tutC2().poses[CLASS_LEN - 1] === "savasana", text:"Every class should end in <b>😌 Savasana</b> (lying still, the best part). The last slot is selected, so tap <b>Savasana</b>." },
+    { core:true, target:'.chart', skipIf:() => ui.editing !== "c2", text:"Smooth all the way through! 🔗 This chart is the other half of the puzzle: <b>bars</b> are your class's intensity, and the <b>dashed line</b> is what a crowd wants. Closer means happier. Tap the crowds under the chart any time to compare.", next:"Next" },
+    { core:true, target:'[data-act="doneEdit"]', tap:true, skipIf:() => !ui.editing, text:"That's enough design for now. Tap <b>‹ Library</b>." },
+    { core:true, target:'#tabs [data-arg="today"]', tap:true, text:"Back to <b>Today</b>." },
+    { core:true, target:'.slot[data-arg="2"]', text:"Look at Power Hour's fit now! 🎉 Better classes bring happier students, better reviews, and new <b>members</b> who pay you every day.", next:"Next" },
+    { core:true, target:'[data-act="open"]', tap:true, text:"Ready? Tap <b>Open the studio</b>. Your classes play out by themselves, so just watch." },
+    { core:true, dim:false, coachTop:true, allowAll:true, done:() => ui.run && ui.run.done, text:"Watch the faces on the mats: 😌 just right · 🙂 close · 😰 too hard · 🥱 too easy · 😵 clunky link · ⭐ joined as a member. <b>⏩</b> speeds it up." },
+    { core:true, dim:false, coachTop:true, target:'[data-act="endRun"]', tap:true, text:"Your <b>day report</b>: money, rating, XP and reviews. Reviews tell you exactly what to fix (\"Where was Savasana?!\"). Tap the button to start tomorrow." },
+    { target:'#h-daily', tap:true, skipIf:() => !!(ui.modal && ui.modal.kind === "daily"), enter:() => { if (ui.modal) closeModal(); }, text:"Come back every real day for rewards. Tap <b>🎁</b>: daily check-in, quests and the Daily Flow puzzle live here." },
+    { target:'[data-act="checkin"]', tap:true, skipIf:() => !(ui.modal && ui.modal.kind === "daily") || state.daily.checked, text:"Claim your first <b>check-in</b>. Check in on consecutive days to grow a streak that boosts your earnings." },
+    { target:'#sheet .btn.wide[data-act="closeModal"]', tap:true, skipIf:() => !ui.modal, text:"Quests refresh daily too. Tap <b>Close</b>." },
+    { target:'#tabs [data-arg="studio"]', text:"<b>Studio</b> is where money goes: more mats, upgrades that build in real time (even while you're away), and staff. Every student earns <b>XP</b>, and <b>level 2</b> lets you hire your first instructor.", next:"Next" },
+    { target:'#tabs [data-arg="lab"]', text:"<b>Trend Lab</b>: mix two ideas (🍺 + 🧘, 🐐 + 🪩…) into a class theme. Hits pull in trend-chasers and can go viral. You get 3 free tests a day.", next:"Next" },
+    { target:'.hustle-panel', text:"Cash running low? <b>Side hustles</b> always pay, and they pay double when you're broke. Flip burgers or teach a celebrity.", next:"Next" },
+    { target:'.week-panel', text:"Each Sunday your week is reviewed against these goals. Every goal met pays a bonus, and missing one costs nothing.", next:"Next" },
+    { center:true, text:`That's the loop:<div class="loop"><div><b>📅</b>Plan</div><div><b>▶</b>Open</div><div><b>📝</b>Read</div><div><b>🔧</b>Improve</div></div>A good next goal: design a class for the crowd that shows up at a time slot you don't use yet. Find <b>❔ How to play</b> on the Today tab any time. Here's a little something to get started. Namaste!`, next:"Let's go! (+💎20 +$100)", finish:true },
+  ];
+  const tutActive = () => state && state.tut && !state.tut.done;
+  let tutStepShown = -1, tutAdvancing = false;
+  function tutStep() { return TUT[state.tut.step]; }
+  function tutGo(i) {
+    while (i < TUT.length && ((state.tut.replay && TUT[i].core) || (TUT[i].skipIf && TUT[i].skipIf()))) i++;
+    if (i >= TUT.length) return tutEnd(false);
+    state.tut.step = i; save();
+    const st = TUT[i];
+    if (st.enter) st.enter();
+    if (st.target) setTimeout(() => { const el = document.querySelector(st.target); if (el && (el.closest("#view") || el.closest("#sheet"))) el.scrollIntoView({ block:"center", behavior:"smooth" }); }, 30);
+    tutSync();
+  }
+  function tutEnd(rewarded) {
+    if (rewarded && !state.tut.rewarded) { grant({ gems:20, money:100 }); state.tut.rewarded = true; toast("Tutorial complete! +💎20 +$100"); }
+    state.tut.done = true; state.tut.replay = false; ["tut-hole", "tut-dim", "coach"].forEach(id => $(id).classList.add("hidden")); tutStepShown = -1; save(); render();
+  }
+  function tutStart(replay) { ui.tab = "today"; ui.editing = null; ui.modal = null; $("modal").classList.add("hidden"); state.tut = { ...state.tut, done:false, replay:!!replay }; render(); tutGo(replay ? 1 : 0); }
+  function tutSync() {
+    if (!tutActive() || tutAdvancing) return;
+    const st = tutStep(); if (!st) return tutEnd(false);
+    if (st.done && st.done()) { tutAdvancing = true; setTimeout(() => { tutAdvancing = false; tutGo(state.tut.step + 1); }, 450); return; }
+    const app = $("app").getBoundingClientRect(), hole = $("tut-hole"), dim = $("tut-dim"), coach = $("coach");
+    const el = st.target ? document.querySelector(st.target) : null;
+    if (st.target && !el && !(st.done && st.done())) { // safety net: never get stuck on a missing target
+      st._miss = st._miss || Date.now(); if (Date.now() - st._miss > 4000) { st._miss = 0; return tutGo(state.tut.step + 1); }
+    } else st._miss = 0;
+    let r = null;
+    if (el) { const b = el.getBoundingClientRect(); if (b.width && b.height) r = { x:b.left - app.left - 5, y:b.top - app.top - 5, w:b.width + 10, h:b.height + 10 }; }
+    if (r) { hole.classList.remove("hidden"); hole.classList.toggle("nodim", st.dim === false); hole.classList.toggle("pulse", !!st.tap);
+      Object.assign(hole.style, { left:r.x + "px", top:r.y + "px", width:r.w + "px", height:r.h + "px" }); dim.classList.add("hidden"); }
+    else { hole.classList.add("hidden"); dim.classList.toggle("hidden", st.dim === false || st.allowAll); }
+    if (tutStepShown !== state.tut.step) {
+      tutStepShown = state.tut.step;
+      const vis = TUT.filter(x => !(state.tut.replay && x.core)), n = vis.indexOf(st) + 1;
+      coach.innerHTML = `<span class="av">${COACH.e}</span><div class="tx"><b class="nm">${COACH.n}</b>${st.text}
+        <div class="bt">${st.next ? `<button class="btn sm ${st.finish ? "gold" : ""}" data-tut="next">${st.next}</button>` : ""}${st.skip || !st.finish ? `<button class="btn sm ghost" data-tut="skip" style="${st.skip ? "" : "padding:4px 8px;min-height:30px;font-size:.72rem;opacity:.7"}">${st.skip ? "Skip tutorial" : "Skip"}</button>` : ""}<span class="prog">${n}/${vis.length}</span></div></div>`;
+    }
+    coach.classList.remove("hidden");
+    coach.classList.toggle("center", !!st.center);
+    const below = r && (r.y + r.h / 2) > app.height * 0.5;
+    if (st.center) { coach.style.top = ""; coach.style.bottom = ""; }
+    else if (st.coachTop || below) { coach.style.top = "calc(10px + var(--safe-t))"; coach.style.bottom = "auto"; }
+    else { coach.style.top = "auto"; coach.style.bottom = "calc(70px + var(--safe-b))"; }
+  }
+  // Gate taps while a step waits for one specific tap.
+  document.addEventListener("click", (e) => {
+    if (!tutActive()) return;
+    const tb = e.target.closest("[data-tut]");
+    if (tb) { e.stopPropagation(); if (tb.dataset.tut === "skip") { if (state.tut.step === 0 || confirm("Skip the rest of the tutorial? You can replay it from ❔ How to play.")) tutEnd(false); } else { const st = tutStep(); if (st.finish) tutEnd(true); else tutGo(state.tut.step + 1); } return; }
+    const st = tutStep(); if (!st || st.allowAll) return;
+    if (!$("ad").classList.contains("hidden") && e.target.closest("#ad")) return;
+    const target = st.target && document.querySelector(st.target);
+    if (st.done && !st.tap && (e.target.closest("#view") || e.target.closest("#sheet"))) return; // free play inside the step (e.g. picking a pose)
+    if (st.tap && target && target.contains(e.target)) { setTimeout(() => tutGo(state.tut.step + 1), 0); return; }
+    e.stopPropagation(); e.preventDefault();
+    const c = $("coach"); c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge");
+  }, true);
+  window.addEventListener("resize", () => tutSync());
+  $("view").addEventListener("scroll", () => tutSync(), { passive:true });
+  setInterval(() => { if (tutActive()) tutSync(); }, 300);
+
+  // One-time intro cards per tab, and the How to play sheet.
+  const INTROS = {
+    classes:["🧘", "<b>Classes</b> are 6-pose sequences. Link each pose to the next (🧍🧎🛌), match the intensity a crowd wants, and end in Savasana. Tap a class to edit it."],
+    lab:["🧪", "<b>Trend Lab</b>: pick two ingredients and test the combo. Hits (★★★) attract trend-chasers and can go viral, but too many themed classes turn your studio into a \"hype machine\" and regulars leave."],
+    studio:["🏠", "<b>Studio</b>: spend money on mats, upgrades and workshops. Projects take real minutes and keep building while you're away. Levels (from XP) unlock staff and gear."],
+    shop:["🛍️", "<b>Shop</b> is optional: everything in the game can be earned by playing, and gems come free from check-ins, quests and levels. (Prototype: purchases are simulated.)"],
+  };
+  function introHTML(tab) {
+    if (!INTROS[tab] || tutActive() || state.seenTips["intro_" + tab]) return "";
+    return `<div class="intro"><span class="e">${INTROS[tab][0]}</span><div class="grow">${INTROS[tab][1]}</div><button class="btn sm ghost" data-act="introOk" data-arg="${tab}">Got it</button></div>`;
+  }
+  function guideHTML() {
+    return `<h2>❔ How to play</h2>
+      <p class="muted" style="margin-top:-4px">You run a yoga studio. Every in-game day follows the same loop:</p>
+      <div class="loop"><div><b>📅</b>Plan</div><div><b>▶</b>Open</div><div><b>📝</b>Read</div><div><b>🔧</b>Improve</div></div>
+      <div class="panel"><div class="kv"><span><b>1. Plan</b> (Today)</span><span class="muted">Tap a time slot to pick a class and an instructor. Aim for a green fit %.</span></div>
+        <div class="kv"><span><b>2. Open</b></span><span class="muted">Tap Open the studio. Classes play out by themselves.</span></div>
+        <div class="kv"><span><b>3. Read</b></span><span class="muted">The day report and reviews say what went right and wrong.</span></div>
+        <div class="kv"><span><b>4. Improve</b></span><span class="muted">Fix classes, test trends, buy mats and upgrades, hire staff.</span></div></div>
+      <h3>Good to know</h3>
+      <div class="panel"><div class="kv"><span>🔗 Links</span><span class="muted">Each pose should start where the last ended: 🧍 standing, 🧎 kneeling, 🛌 lying.</span></div>
+        <div class="kv"><span>📈 Fit %</span><span class="muted">How well a class's intensity matches the crowd. Each crowd wants a different shape.</span></div>
+        <div class="kv"><span>⭐ Members</span><span class="muted">Happy walk-ins may join. Members pay $${DUES} a day, even while you're away.</span></div>
+        <div class="kv"><span>🌿↔📱 Vibe</span><span class="muted">Trends push your studio toward Hype (trend-chasers); great plain classes push it toward Authentic (regulars).</span></div>
+        <div class="kv"><span>🏅 Levels</span><span class="muted">XP from students, trends and projects unlocks staff, gear and poses.</span></div>
+        <div class="kv"><span>🎁 Daily</span><span class="muted">Check-ins, streaks, 3 quests and the Daily Flow puzzle reset every real day.</span></div>
+        <div class="kv"><span>🙂 No failure</span><span class="muted">Money never goes below $0. If cash is tight, side hustles pay double.</span></div></div>
+      <button class="btn gold wide" data-act="tutReplay" style="margin-bottom:8px">🎓 Replay the tutorial</button>
+      <button class="btn wide" data-act="closeModal">Got it</button>`;
+  }
+
   // ================= Render =================
   function render() {
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.arg === ui.tab));
@@ -806,6 +954,7 @@
     v.scrollTop = top;
     if (ui.modal) renderModal();
     hud();
+    if (tutActive()) setTimeout(tutSync, 0);
   }
   function hud() {
     $("h-date").textContent = `Lv ${state.level} · Week ${week()} · ${DAYS[dow()]}`;
@@ -838,14 +987,14 @@
     }).join("");
     return `${t ? `<div class="tip"><span class="e">${t[0]}</span><div>${t[1]}</div></div>` : ""}
       <div class="row" style="gap:6px;margin-bottom:8px"><span class="chip">★${state.rating.toFixed(1)}</span><span class="chip">👥 ${membersTotal()} members</span><span class="chip">🏅 Lv ${state.level} · ${state.xp}/${xpNeed(state.level)} XP</span>${state.streak.n ? `<span class="chip hot">🔥 ${state.streak.n}-day streak</span>` : ""}</div>
-      <div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">${DAY_FULL[dow()]}'s timetable</h2>${state.viral ? `<span class="chip hot">📱 Viral ×${state.viral}</span>` : ""}${state.rested ? `<span class="chip">😌 Rested</span>` : ""}</div>
+      <div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">${DAY_FULL[dow()]}'s timetable</h2><button class="chip" data-act="guide" style="border:0">❔ How to play</button>${state.viral ? `<span class="chip hot">📱 Viral ×${state.viral}</span>` : ""}${state.rested ? `<span class="chip">😌 Rested</span>` : ""}</div>
       ${f ? `<div class="row" style="margin-bottom:10px;gap:6px"><span class="chip hot">📈 Trending: ${f.hot.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span><span class="chip cold">📉 Over: ${f.over.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span></div>` : ""}
       ${vibeHTML()}${slots}
       ${over.length ? `<p class="warn">${over.map(k => STAFF[k].n).join(", ")}: too many classes today (max ${over.map(k => energyOf(k)).join("/")}).</p>` : ""}
       <button class="btn alt wide" data-act="open" ${state.plan.some(p => p.cls && p.ins) ? "" : "disabled"} style="margin-top:4px">Open the studio ▶</button>
       ${!state.rested && state.daily.espresso !== state.day ? `<button class="btn ghost wide sm" data-act="adEspresso" style="margin-top:8px">📺 Espresso shot: watch a sponsor for +1 founder class today</button>` : ""}
       ${hustleHTML()}
-      <div class="panel" style="margin-top:14px"><div class="row"><b class="grow">Week ${week()} review</b><span class="muted">Sunday night</span></div>
+      <div class="panel week-panel" style="margin-top:14px"><div class="row"><b class="grow">Week ${week()} review</b><span class="muted">Sunday night</span></div>
         ${goals.map(g => `<div class="kv"><span>${goalDone(g) ? "✅" : "⬜"} ${g.text}</span></div>`).join("")}
         <div class="muted" style="margin-top:4px">Each goal: +${money(gr.money)} · ${gemsTxt(gr.gems)} · +20 XP. No penalty for missing one.</div></div>`;
   }
@@ -856,7 +1005,7 @@
       : S.extra !== state.day ? `<button class="btn sm ghost" data-act="adShift">📺 Overtime</button>` : `<span class="chip">Done today</span>`;
     const pvBtn = S.priv === state.day ? `<span class="chip">Done today</span>` : founderLeft <= 0 && !(state.side.priv === state.day)
       ? `<button class="btn sm ghost" disabled>No energy</button>` : `<button class="btn sm" data-act="side" data-arg="pv">Book it</button>`;
-    return `<div class="panel" style="margin-top:14px"><div class="row"><b class="grow">💼 Side hustles</b>${low ? `<span class="chip hot">🆘 Cash is low: pay ×2</span>` : ""}</div>
+    return `<div class="panel hustle-panel" style="margin-top:14px"><div class="row"><b class="grow">💼 Side hustles</b>${low ? `<span class="chip hot">🆘 Cash is low: pay ×2</span>` : ""}</div>
       <div class="opt"><span class="pe">🍔</span><div class="grow"><b>Drive-Thru Dharma</b><div class="muted">${FF_SECS}-second fry-cook shift. ${money(ffPay())} per item served. Once a day.</div></div>${ffBtn}</div>
       <div class="opt"><span class="pe">🕶️</span><div class="grow"><b>Private lesson</b><div class="muted">Memorize a celebrity's flow. Up to ${money(pvBase() * 5)}. Uses one of your founder classes today.</div></div>${pvBtn}</div>
       ${founderLeft <= 0 && S.priv !== state.day ? `<p class="muted" style="margin:0">Unschedule one of your own classes to free up energy for a private lesson.</p>` : ""}</div>`;
@@ -870,7 +1019,7 @@
   }
   function renderClasses() {
     if (ui.editing) return renderEditor();
-    return `<h2>Class library</h2><p class="muted" style="margin-top:-4px">Each class is 6 poses. Fit the intensity to the crowd, link each pose to the next, and end in Savasana.</p>
+    return `${introHTML("classes")}<h2>Class library</h2><p class="muted" style="margin-top:-4px">Each class is 6 poses. Fit the intensity to the crowd, link each pose to the next, and end in Savasana.</p>
       ${state.classes.map(c => { const best = Object.keys(SEGS).map(k => [k, segSat(analyze(c), k).sat]).sort((a, b) => b[1] - a[1]).slice(0, 2);
         return classCard(c, `<div class="muted">Best for: ${best.map(([k, s]) => `${SEGS[k].e} ${Math.round(s * 100)}%`).join(" · ")}</div>`); }).join("")}
       <button class="btn wide" data-act="newClass" ${state.classes.length >= 8 ? "disabled" : ""}>＋ Design a new class</button>`;
@@ -926,7 +1075,7 @@
       return `<div class="trend"><span class="pe">${r.e}</span><div class="grow"><b>${r.n}</b> <span class="stars">${"★".repeat(r.stars)}<span style="opacity:.25">${"★".repeat(3 - r.stars)}</span></span>
         <div class="muted">${r.line}</div><div class="row"><div class="bar grow"><i style="width:${d.fresh * 100}%;background:var(--plum)"></i></div><span class="muted">fresh ${Math.round(d.fresh * 100)}% · used ${d.uses}×</span></div></div></div>`; }).join("");
     const hitsFound = Object.keys(state.discovered).filter(k => RECIPES[k] && RECIPES[k].syn >= 1.3).length;
-    return `<h2>Trend Lab</h2><p class="muted" style="margin-top:-4px">Combine two ideas into a class theme. Test it with a pop-up class to see if it's a hit, a dud or a lawsuit.</p>
+    return `${introHTML("lab")}<h2>Trend Lab</h2><p class="muted" style="margin-top:-4px">Combine two ideas into a class theme. Test it with a pop-up class to see if it's a hit, a dud or a lawsuit.</p>
       <div class="panel"><div class="mix"><div class="q">${a ? ING[a].e : "?"}</div>+<div class="q">${b ? ING[b].e : "?"}</div></div>
         ${known ? `<p class="muted" style="text-align:center">Already discovered: <b>${recipe(key).n}</b></p>` : ""}
         <button class="btn wide" data-act="test" ${key && !known && (state.daily.labFree > 0 || state.money >= LAB_COST * 2) ? "" : "disabled"}>${key && known ? "Already tried" : state.daily.labFree > 0 ? `Test it · free (${state.daily.labFree} left today)` : `Test it · $${LAB_COST * 2}`}</button>
@@ -966,7 +1115,7 @@
       return `<div class="opt"><span class="pe">${I.e}</span><div class="grow"><b>${I.unlock.n}</b><div class="muted">Unlocks the ${I.n} ingredient in the Trend Lab.</div></div>${buildBtn("ing", k)}</div>`; }).join("");
     const poses = Object.keys(POSES).filter(k => !state.poses.includes(k)).sort((a, b) => POSES[a].cost - POSES[b].cost).map(k => { const p = POSES[k];
       return `<div class="opt"><span class="pe">${p.e}</span><div class="grow"><b>${p.n} workshop</b><div class="muted">${STANCE[p.f]}➜${STANCE[p.t]} · intensity ${p.i} · ${p.tags.join(", ")}</div></div>${buildBtn("pose", k)}</div>`; }).join("");
-    return `<h2>Your studio</h2>
+    return `${introHTML("studio")}<h2>Your studio</h2>
       <div class="panel"><div class="row"><b class="grow">🏅 Studio level ${state.level}</b><span class="muted">${state.xp}/${xpNeed(state.level)} XP</span></div>
         <div class="bar" style="margin:6px 0"><i style="width:${state.xp / xpNeed(state.level) * 100}%;background:var(--gold)"></i></div>
         <div class="muted">Earn XP from every student, new member, trend and finished project.${unlocksAt(state.level + 1).length ? ` Next level unlocks: ${unlocksAt(state.level + 1).join(", ")}.` : ""}</div></div>
@@ -978,7 +1127,7 @@
       <h3>Upgrades</h3>${upg}
       ${gear ? `<h3>Trend gear</h3>${gear}` : ""}
       ${poses ? `<h3>Teacher training</h3>${poses}` : ""}
-      <button class="btn sm ghost" data-act="reset" style="margin-top:14px;opacity:.6">Reset save (prototype)</button>`;
+      <div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="guide">❔ How to play</button><button class="btn sm ghost" data-act="tutReplay">🎓 Replay tutorial</button><button class="btn sm ghost" data-act="reset" style="opacity:.6">Reset save (prototype)</button></div>`;
   }
 
   // ================= Shop (all purchases simulated in the prototype) =================
@@ -993,7 +1142,7 @@
     const cos = (kind, table) => Object.keys(table).map(k => { const c = table[k], id = kind === "mat" ? "mat:" + k : k, own = state.cos.owned.includes(id), on = state.cos[kind] === k;
       return `<div class="offer"><span class="sw" style="background:${c.sw}"></span><div class="grow"><b>${c.n}</b></div>
         ${on ? `<span class="chip">Equipped</span>` : own ? `<button class="btn sm ghost" data-act="equip" data-arg="${kind}:${k}">Equip</button>` : c.cost == null ? `<button class="btn sm ghost" data-act="openFlow">🧩 Earn it</button>` : `<button class="btn sm" data-act="gemBuy" data-arg="cos:${kind}:${k}" ${state.gems >= c.cost ? "" : "disabled"}>💎${c.cost}</button>`}</div>`; }).join("");
-    return `<h2>Shop</h2>
+    return `${introHTML("shop")}<h2>Shop</h2>
       <div class="notice">🧪 Prototype: purchases and ads are simulated. Nothing is charged.</div>
       <div class="panel" style="text-align:center"><div style="font-size:1.6rem;font-weight:900;color:#3a6ea5">${gemsTxt(state.gems)}</div><div class="muted">Free gems come from daily check-ins, quests, level-ups and weekly reviews.</div></div>
       <h3>Offers</h3>${sh.starter ? "" : offer("starter", true)}${offer("vip", !sh.vip)}${offer("investor")}
@@ -1035,8 +1184,10 @@
     let h = `<button class="close-x" data-act="closeModal">✕</button>`;
     if (m.kind === "assign") h += assignHTML(m.data);
     else if (m.kind === "daily") h += dailyHTML();
+    else if (m.kind === "guide") h += guideHTML();
     else h += m.data;
     sh.innerHTML = h; sh.scrollTop = top;
+    if (tutActive()) setTimeout(tutSync, 0);
   }
   function assignHTML(si) {
     const p = state.plan[si], fc = forecast(si, p), use = energyUse(state.plan);
@@ -1115,7 +1266,7 @@
     R.timer = setTimeout(nextClass, T(2600));
   }
   function showDaySummary() {
-    const R = ui.run; clearTimeout(R.timer); R.done = true;
+    const R = ui.run; clearTimeout(R.timer); R.done = true; if (tutActive()) setTimeout(tutSync, 0);
     const r = R.res, net = r.revenue + r.dues - r.cost;
     const reviews = r.slots.filter(s => !s.skipped && s.review).map(s => `<div class="review"><small>${SLOTS[s.si].label} ${s.clsName} · ${s.review.who} · ${"★".repeat(s.review.stars)}${"☆".repeat(5 - s.review.stars)}</small>${s.review.txt}</div>`).join("");
     const dr = r.ratingAfter - r.ratingBefore;
@@ -1329,7 +1480,7 @@
       case "claimFlow": { const r = flowToday(); if (!r || state.daily.flow) break; state.daily.flow = true; const g = flowReward(r).gems; state.gems += g; addXP(r.solved ? 20 : 5);
         if (flowStreak() >= 7 && !state.cos.owned.includes("mat:lotus")) { state.cos.owned.push("mat:lotus"); toast(`🪷 7-day streak! Lotus mats unlocked (+${gemsTxt(g)})`); } else toast(`🧩 Daily Flow: +${gemsTxt(g)}`); render(); break; }
       case "learnFlow": { const r = flowToday(); if (!r || state.daily.flowClass || state.classes.length >= 8) break; const id = "c" + state.nextId++;
-        state.classes.push({ id, name:`${r.client}'s flow`.slice(0, 28), theme:null, poses:r.answer.concat("savasana") }); state.daily.flowClass = true;
+        state.classes.push({ id, name:`${r.client.split(" ").slice(-2).join(" ")}'s flow`.slice(0, 28), theme:null, poses:r.answer.concat("savasana") }); state.daily.flowClass = true;
         toast("📚 Added to your class library."); render(); break; }
       case "claimQuest": { const q = state.daily.quests.find(x => x.k === arg); if (!q || q.claimed || q.p < QUESTS[arg].n) break; q.claimed = true; grant(QUESTS[arg].r); addXP(10); toast(`Quest done! +${rewardTxt(QUESTS[arg].r)}`); render(); break; }
       case "iap": { const o = IAP[arg]; if (o.once && state.shop[arg]) break;
@@ -1348,7 +1499,10 @@
           if (c.cost != null && !state.cos.owned.includes(id) && spendG(c.cost)) { state.cos.owned.push(id); state.cos[kind] = k; applyCosmetics(); } }
         render(); break; }
       case "equip": { const [kind, k] = arg.split(":"); state.cos[kind] = k; applyCosmetics(); render(); break; }
-      case "reset": if (confirm("Reset all progress?")) { Platform.store.del(SAVE_KEY); state = freshState(); rollFeed(); ensureDaily(); applyCosmetics(); ui.editing = null; render(); } break;
+      case "reset": if (confirm("Reset all progress?")) { Platform.store.del(SAVE_KEY); state = freshState(); rollFeed(); ensureDaily(); applyCosmetics(); ui.editing = null; ui.tab = "today"; render(); tutGo(0); } break;
+      case "guide": openModal("guide"); break;
+      case "tutReplay": closeModal(); tutStart(true); break;
+      case "introOk": state.seenTips["intro_" + arg] = true; render(); break;
     }
     if (a !== "tab") save();
     flushLevelUps();
@@ -1366,6 +1520,7 @@
   state.money = Math.max(0, state.money);
   if (!state.feed) rollFeed();
   if (state.vibe == null) state.vibe = 0;
+  if (!state.tut || (state.tut.step === 0 && !state.tut.done && state.day > 0)) state.tut = { step:0, done:state.day > 0 }; // existing players skip it
   ensureDaily(); applyCosmetics();
   const away = (now() - state.lastSeen) / 3600000;
   tickProjects();
@@ -1382,6 +1537,7 @@
       <button class="btn wide" data-act="closeModal">Namaste</button>`);
   } else if (away >= 6) state.rested = true;
   save(); hud();
+  if (tutActive()) setTimeout(() => tutGo(state.tut.step), 50);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
   window.addEventListener("pagehide", save);
   const Cap = window.Capacitor, CapApp = Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.App;
@@ -1397,7 +1553,7 @@
   }, 1000);
 
   // Test hooks for automated playtests
-  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, forecast, analyze, segSat, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, sideIntro, ffPay, pvBase, cashLow, watchAd, closeAd,
+  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, forecast, analyze, segSat, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, tutGo, tutStart, tutEnd, get tutStepNo() { return state.tut.step; }, TUT, sideIntro, ffPay, pvBase, cashLow, watchAd, closeAd,
     shift(ms) { timeShift += ms; }, SEGS, POSES, ING, STAFF, UPGRADES, ui };
 })();
 </script>

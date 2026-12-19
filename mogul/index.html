@@ -174,6 +174,8 @@
     .pslot.ccol.on { outline:3px solid var(--gold); outline-offset:-3px; background:rgba(212,160,74,.14); }
     .pslot.ccol.drop { background:rgba(107,127,90,.25); outline:3px dashed var(--sage); outline-offset:-3px; }
     .cseq .cleg { position:absolute; top:5px; right:9px; font-size:.58rem; font-weight:600; color:var(--ink-soft); pointer-events:none; }
+    .pcard { position:relative; } .pcard .pstar { position:absolute; top:3px; right:5px; font-style:normal; font-size:.85rem; }
+    .pcard.star { box-shadow:0 0 0 3px var(--gold), 0 3px 0 var(--line); background:#fff7e3; }
     .pcard.picked { outline:3px solid var(--gold); outline-offset:1px; transform:translateY(-2px); }
     .segfit.on { background:rgba(212,160,74,.18); border-radius:8px; }
     .chart { width:100%; height:auto; display:block; }
@@ -1301,14 +1303,16 @@
   function renderEditor() {
     const c = classById(ui.editing); if (!c) { ui.editing = null; return renderClasses(); }
     const A = analyze(c), sel = ui.sel, si = ui.editSlot;
-    const prev = sel != null && sel > 0 ? A.poses[sel - 1] : null; // (A pose picked first is placed when a column is tapped.)
+    const D = chartData(A, si), shift = A.t && A.t.shift || 0;
+    // With a column selected, flag poses that link on both sides (and ⭐ those that also hit the target intensity).
+    const hint = (p) => { if (sel == null) return ""; const pv = sel > 0 && A.poses[sel - 1], nx = sel < CLASS_LEN - 1 && A.poses[sel + 1];
+      if ((pv && pv.t !== p.f) || (nx && p.t !== nx.f)) return ""; return Math.abs(p.i + shift - D.tgt[sel]) <= 0.5 ? "star" : "links"; };
     const pal = Object.keys(POSES).map(k => { const p = POSES[k], owned = state.poses.includes(k);
-      return `<button class="pcard ${owned ? "" : "locked"} ${owned && prev && prev.t === p.f ? "links" : ""} ${ui.pick === k ? "picked" : ""}" data-act="${owned ? "place" : "lockedPose"}" data-arg="${k}" ${owned ? `data-pose="${k}"` : ""}><span class="pe">${p.e}</span><b>${p.n}</b>
+      return `<button class="pcard ${owned ? "" : "locked"} ${owned ? hint(p) : ""} ${ui.pick === k ? "picked" : ""}" data-act="${owned ? "place" : "lockedPose"}" data-arg="${k}" ${owned ? `data-pose="${k}"` : ""}><span class="pe">${p.e}</span>${owned && hint(p) === "star" ? `<i class="pstar">⭐</i>` : ""}<b>${p.n}</b>
         <small>${STANCE[p.f]}➜${STANCE[p.t]} · <span class="dots">${"●".repeat(p.i)}</span></small>${owned ? "" : `<small>🔒 Lv ${poseLvl(p)}</small>`}</button>`; }).join("");
     // Target time slot: live crowd + fit while you design
     const fc = si != null ? forecast(si, { cls:c.id, ins:slotIns(si) }) : null;
     const order = Object.keys(SEGS).sort((a, b) => fc ? fc.counts[b] - fc.counts[a] : 0);
-    const D = chartData(A, si);
     const fits = order.map(k => { const s2 = segSat(A, k).sat, n = fc ? fc.counts[k] : null, faint = fc && n < 0.5;
       return `<button class="segfit ${ui.segView === k ? "on" : ""}" data-act="segView" data-arg="${k}" ${faint ? `style="opacity:.45"` : ""}><span class="sgw" style="--sc:${SEG_COL[k]}">${SEGS[k].e}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n != null && !faint ? `×${Math.round(n)} ` : ""}${SEGS[k].n}</span><div class="bar"><i style="width:${s2 * 100}%;background:${pctColor(s2)}"></i></div><span style="color:${pctColor(s2)}">${Math.round(s2 * 100)}%</span></button>`; }).join("");
     const tgt = `<div class="tgt"><button class="${si == null ? "on" : ""}" data-act="edSlot" data-arg="">🎯 Any</button>${SLOTS.map((sl, i) => `<button class="${si === i ? "on" : ""}" data-act="edSlot" data-arg="${i}">${sl.label}${state.plan[i].cls === c.id ? " ✓" : ""}</button>`).join("")}</div>`;
@@ -1325,7 +1329,7 @@
     const back = ui.editFrom === "today" ? "‹ Today" : "‹ Library";
     return `<div class="row" style="margin-bottom:8px"><button class="btn sm ghost" data-act="doneEdit">${back}</button><h2 class="grow" style="margin:0;text-align:center;font-size:1rem" data-act="rename">${c.name} ✏️</h2><button class="btn sm ghost" data-act="copyClass" title="Make a copy">⧉</button><button class="btn sm ghost" data-act="delClass" title="Delete">🗑</button></div>
       <div class="edit-sticky">${tgt}${fitline}${stripHTML(A, D, sel)}
-        <p class="muted" style="margin:4px 0 0;font-size:.72rem">${issues.length ? "⚠️ " + issues.join(" · ") + "." : "✨ Clean flow."} ${ui.pick ? `<b>Tap a column to place ${POSES[ui.pick].e} ${POSES[ui.pick].n}.</b>` : sel != null ? "Tap a pose to fill the highlighted column." : "Tap a pose and a column, in either order."} ${"ontouchstart" in window ? "Or press, hold and drag a pose onto the chart." : "Or drag a pose onto the chart."}</p></div>
+        <p class="muted" style="margin:4px 0 0;font-size:.72rem">${issues.length ? "⚠️ " + issues.join(" · ") + "." : "✨ Clean flow."} ${ui.pick ? `<b>Tap a column to place ${POSES[ui.pick].e} ${POSES[ui.pick].n}.</b>` : sel != null ? "Tap a pose for the highlighted column: green links cleanly, ⭐ also fits the line." : "Tap a pose and a column, in either order."} ${"ontouchstart" in window ? "Or press, hold and drag a pose onto the chart." : "Or drag a pose onto the chart."}</p></div>
       <div class="palette">${pal}</div>
       ${crowdPanel(A, si, D, fits, fc)}
       <div class="panel"><b>Theme</b> <span class="muted">· from the Trend Lab</span><div class="row" style="margin-top:6px">

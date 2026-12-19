@@ -149,6 +149,8 @@ Silly in tone, but a real strategy. Both are on the Today tab and pay **×2 whil
 
 ## Iteration log
 
+- **v0.5.3:** the chart is the class. The intensity chart replaced the slot strip in the pinned header: each column is a slot (pose emoji and stance under its bar, 🔗/✕ between columns), so the chart stays visible while the pose palette scrolls underneath. Drag poses onto chart columns, drag columns to swap or off to clear. Tapping works in either order: pose then column, or column then pose (no more "tap a slot first"). The crowd list and fit breakdown stay in the panel below.
+
 - **v0.5.2:** fit breakdown under the intensity chart (intensity match vs the best a split crowd allows, clunky links, empties, repeats, Savasana end, liked poses, theme, studio, hype), head-count weighted, plus red ✕ marks on the chart at broken links. Playtest found that matching the best-mix line could lower fit because 4 clunky links cost more than the shape gained; the breakdown makes that visible. Scoring is unchanged (segSat now sums named parts from segParts).
 
 - **v0.5.1:** the class designer's intensity chart defaults to **All crowds + best mix**: every crowd's curve in its own color (thicker and stronger the more of them are expected at the target slot, or across the whole day for "Any"), plus a dashed best-mix target line, the per-pose weighted median of the crowd curves, which is the shape that loses the fewest fit points since fit scores absolute distance. A "mix fit" % shows the head-count-weighted fit. Tapping a crowd still shows its own curve.

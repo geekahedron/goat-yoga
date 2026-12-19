@@ -163,6 +163,18 @@
     .segfit { display:grid; grid-template-columns:24px 104px 1fr 40px; gap:6px; align-items:center; font-size:.75rem; font-weight:800; margin:3px 0; border:0; background:none; width:100%; padding:2px 0; text-align:left; }
     .segfit .sgw { position:relative; } .segfit .sgw::after { content:""; position:absolute; left:2px; right:2px; bottom:-3px; height:3px; border-radius:2px; background:var(--sc); }
     .fitparts { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; } .fitparts .chip { font-size:.7rem; padding:2px 7px; }
+    .cseq { position:relative; display:block; margin-top:6px; background:#fffaf2; border:2px solid var(--line); border-radius:14px; padding:2px 2px 0; }
+    .cseq .chart { display:block; }
+    .cseq .ccols { position:absolute; top:2px; bottom:0; right:2px; left:calc(2px + (100% - 4px) * 14 / 300); display:grid; grid-template-columns:repeat(6, 1fr); }
+    .pslot.ccol { width:auto; min-height:0; background:transparent; box-shadow:none; border-radius:10px; padding:0 0 3px; justify-content:flex-end; gap:0; }
+    .pslot.ccol .pe { font-size:1.35rem; line-height:1.1; }
+    .pslot.ccol .st { font-size:.58rem; opacity:.8; }
+    .pslot.ccol.empty { background:transparent; box-shadow:none; }
+    .pslot.ccol .add { margin-bottom:6px; width:34px; height:34px; border-radius:10px; border:2px dashed rgba(58,42,34,.35); display:grid; place-items:center; font-size:.8rem; font-weight:700; color:var(--ink-soft); background:rgba(255,255,255,.7); }
+    .pslot.ccol.on { outline:3px solid var(--gold); outline-offset:-3px; background:rgba(212,160,74,.14); }
+    .pslot.ccol.drop { background:rgba(107,127,90,.25); outline:3px dashed var(--sage); outline-offset:-3px; }
+    .cseq .cleg { position:absolute; top:5px; right:9px; font-size:.58rem; font-weight:600; color:var(--ink-soft); pointer-events:none; }
+    .pcard.picked { outline:3px solid var(--gold); outline-offset:1px; transform:translateY(-2px); }
     .segfit.on { background:rgba(212,160,74,.18); border-radius:8px; }
     .chart { width:100%; height:auto; display:block; }
 
@@ -581,7 +593,7 @@
       side:{ shift:-1, extra:-1, priv:-1, earned:0 },
     };
   }
-  const ui = { tab:"today", editing:null, editSlot:null, editFrom:null, sel:null, segView:"all", lab:[], modal:null, run:null };
+  const ui = { tab:"today", editing:null, editSlot:null, editFrom:null, pick:null, sel:null, segView:"all", lab:[], modal:null, run:null };
 
   // ================= Helpers =================
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1231,30 +1243,42 @@
     return tot ? sum(ks.map(k => w[k] * Math.max(0, 1 - (sum(mx.map((v, i) => Math.abs(v - SEGS[k].curve[i]))) / CLASS_LEN) / 2.2))) / tot : 1; }
   function mixFit(A, w) { const ks = Object.keys(SEGS).filter(k => w[k] > 0.05), tot = sum(ks.map(k => w[k])); return tot ? sum(ks.map(k => segSat(A, k).sat * w[k])) / tot : 0; }
   // tgt: the curve the bars are judged against; overlays: other crowds' curves drawn underneath.
-  function chartSVG(A, tgt, overlays = []) {
-    const W = 300, H = 112, padL = 14, padB = 22, cw = (W - padL) / CLASS_LEN, y = (v) => H - padB - (v / 5) * (H - padB - 8), cx = (i) => padL + i * cw + cw / 2;
+  function chartSVG(A, tgt, overlays = [], o = {}) {
+    const W = 300, H = o.H || 112, padL = 14, padB = o.padB || 22, cw = (W - padL) / CLASS_LEN, y = (v) => H - padB - (v / 5) * (H - padB - 8), cx = (i) => padL + i * cw + cw / 2;
     let bars = "";
     A.eff.forEach((v, i) => { const x = padL + i * cw, d = Math.abs(v - tgt[i]);
       if (v) bars += `<rect x="${x + 6}" y="${y(v)}" width="${cw - 12}" height="${H - padB - y(v)}" rx="6" fill="${d <= 0.5 ? "#6b7f5a" : d <= 1.5 ? "#d4a04a" : "#c44b3a"}" opacity="${overlays.length ? .55 : .85}"/>`;
-      bars += `<text x="${cx(i)}" y="${H - 6}" font-size="13" text-anchor="middle">${A.poses[i] ? A.poses[i].e : "·"}</text>`; });
+      if (!o.strip) bars += `<text x="${cx(i)}" y="${H - 6}" font-size="13" text-anchor="middle">${A.poses[i] ? A.poses[i].e : "·"}</text>`; });
     const grid = [1, 3, 5].map(v => `<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(58,42,34,.12)"/><text x="2" y="${y(v) + 4}" font-size="9" fill="#6a5348">${v}</text>`).join("")
-      + A.links.map((l, i) => i && l === false ? `<text x="${padL + i * cw}" y="${H - 7}" font-size="12" font-weight="700" text-anchor="middle" fill="#c44b3a">✕</text>` : "").join("");
+      + A.links.map((l, i) => !i ? "" : l === false ? `<text x="${padL + i * cw}" y="${H - (o.strip ? 22 : 7)}" font-size="12" font-weight="700" text-anchor="middle" fill="#c44b3a">✕</text>`
+        : l === true && o.strip ? `<text x="${padL + i * cw}" y="${H - 22}" font-size="9" text-anchor="middle">🔗</text>` : "").join("");
     const lines = overlays.map((o, j) => { const off = (j - (overlays.length - 1) / 2) * 1.6;
       return `<polyline points="${o.curve.map((v, i) => `${cx(i)},${y(v) + off}`).join(" ")}" fill="none" stroke="${o.col}" stroke-width="${o.w || 2}" stroke-linejoin="round" stroke-linecap="round" opacity="${o.op}"/>`; }).join("");
     const pts = tgt.map((v, i) => `${cx(i)},${y(v)}`);
     return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}${bars}${lines}<polyline points="${pts.join(" ")}" fill="none" stroke="#3a2a22" stroke-width="${overlays.length ? 3.5 : 2.5}" stroke-dasharray="5 4" stroke-linecap="round"/>
       ${pts.map(p => `<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="${overlays.length ? 4.5 : 3.5}" fill="#3a2a22" stroke="#fff" stroke-width="${overlays.length ? 1.5 : 0}"/>`).join("")}</svg>`;
   }
-  function chartPanel(A, si) {
-    const allV = ui.segView === "all", seg = SEGS[ui.segView];
-    const toggle = `<div class="tgt" style="margin:6px 0 2px"><button class="${allV ? "on" : ""}" data-act="segView" data-arg="all">👥 All crowds + best mix</button>${allV ? "" : `<button class="on">${seg.e} ${seg.n}</button>`}</div>`;
-    if (!allV) return `<div class="panel" style="margin-top:10px"><b>Intensity vs. ${seg.e} ${seg.n}</b>${toggle}<div class="muted">Bars are your class. The dashed line is what this crowd wants.</div>${chartSVG(A, seg.curve)}${fitBreakdown(A, { [ui.segView]:1 })}`;
-    const w = crowdWeights(si), mx = mixCurve(w), top = Math.max(0.01, ...Object.values(w)), mf = mixFit(A, w);
+  // What the chart is judged against: one crowd's curve, or every crowd plus the best mix.
+  function chartData(A, si) {
+    if (ui.segView !== "all") { const seg = SEGS[ui.segView]; return { allV:false, tgt:seg.curve, ov:[], w:{ [ui.segView]:1 }, title:`${seg.e} ${seg.n}`, fit:segSat(A, ui.segView).sat }; }
+    const w = crowdWeights(si), mx = mixCurve(w), top = Math.max(0.01, ...Object.values(w));
     const ov = Object.keys(SEGS).map(k => ({ k, curve:SEGS[k].curve, col:SEG_COL[k], op:w[k] > 0.5 ? 0.35 + 0.55 * (w[k] / top) : 0.12, w:w[k] > 0.5 ? 1.5 + 1.5 * (w[k] / top) : 1.2 }))
       .sort((a, b) => (w[a.k] || 0) - (w[b.k] || 0));
-    return `<div class="panel" style="margin-top:10px"><div class="row"><b class="grow">Intensity vs. ${si != null ? `the ${SLOTS[si].label} crowd` : "today's crowds"}</b><span class="fit" style="color:${pctColor(mf)}">mix fit ${Math.round(mf * 100)}%</span></div>${toggle}
-      <div class="muted">Colored lines are each crowd (thicker = more of them${si != null ? " at this time" : " today"}). The <b>dashed line is the best mix</b>: the single shape that pleases the most people. Bars are your class.</div>
-      ${chartSVG(A, mx, ov)}${fitBreakdown(A, w, bestShape(mx, w))}`;
+    return { allV:true, tgt:mx, ov, w, best:bestShape(mx, w), title:si != null ? `${SLOTS[si].label} best mix` : "today's best mix", fit:mixFit(A, w) };
+  }
+  // The class as a chart: each column is a slot (tap, drop a pose on it, or drag it to swap/clear).
+  function stripHTML(A, D, sel) {
+    const cols = A.poses.map((p, i) => `<button class="pslot ccol ${p ? "" : "empty"} ${sel === i ? "on" : ""}" data-act="pslot" data-arg="${i}" data-slot="${i}">
+        ${p ? `<span class="pe">${p.e}</span><span class="st">${STANCE[p.f]}➜${STANCE[p.t]}</span>` : `<span class="add">${i === CLASS_LEN - 1 ? "end" : "＋"}</span>`}</button>`).join("");
+    return `<div class="seq cseq">${chartSVG(A, D.tgt, D.ov, { strip:true, H:150, padB:44 })}<div class="ccols">${cols}</div>
+      <span class="cleg">${D.allV ? "- - best mix · lines = crowds" : `- - ${D.title} wants`}</span></div>`;
+  }
+  function crowdPanel(A, si, D, fits, fc) {
+    const toggle = `<div class="tgt" style="margin:6px 0 2px"><button class="${D.allV ? "on" : ""}" data-act="segView" data-arg="all">👥 All crowds + best mix</button>${D.allV ? "" : `<button class="on">${D.title}</button>`}</div>`;
+    return `<div class="panel" style="margin-top:10px"><div class="row"><b class="grow">Fit vs. ${D.allV ? (si != null ? `the ${SLOTS[si].label} crowd` : "today's crowds") : D.title}</b><span class="fit" style="color:${pctColor(D.fit)}">${D.allV ? "mix fit" : "fit"} ${Math.round(D.fit * 100)}%</span></div>${toggle}
+      <div class="muted">${D.allV ? `The pinned chart shows every crowd as a colored line (thicker = more of them${si != null ? " at this time" : " today"}) and the <b>dashed best mix</b>: the single shape that pleases the most people.` : "The pinned chart's dashed line is what this crowd wants."}</div>
+      ${fitBreakdown(A, D.w, D.allV ? D.best : null)}
+      <div style="margin-top:6px">${fits}</div><p class="muted" style="margin:4px 0 0">${fc ? "Crowds expected at this time slot come first, with head counts." : "Fit per crowd"} (before instructor and studio bonuses). ${D.allV ? "Tap a crowd to see only its curve." : "Tap a crowd to see its curve."}</p></div>`;
   }
   function copyClass(id) {
     const src = classById(id); if (!src || state.classes.length >= MAX_CLASSES) { toast(`You can keep up to ${MAX_CLASSES} classes.`); return null; }
@@ -1267,7 +1291,7 @@
     const id = "c" + state.nextId++; state.classes.push({ id, name:`My Class ${state.nextId - 1}`, theme:null, poses:Array(CLASS_LEN).fill(null) }); return id;
   }
   function openEditor(id, slot, from) {
-    ui.editing = id; ui.editSlot = slot == null ? null : slot; ui.editFrom = from || null; ui.tab = "classes";
+    ui.editing = id; ui.pick = null; ui.editSlot = slot == null ? null : slot; ui.editFrom = from || null; ui.tab = "classes";
     const c = classById(id); ui.sel = c && c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null;
     if (ui.editSlot != null && ui.segView !== "all") { const fc = forecast(ui.editSlot, { cls:id, ins:slotIns(ui.editSlot) }); const top = Object.keys(fc.counts).sort((a, b) => fc.counts[b] - fc.counts[a])[0]; if (top) ui.segView = top; }
     if (ui.modal) { ui.modal = null; $("modal").classList.add("hidden"); }
@@ -1277,17 +1301,14 @@
   function renderEditor() {
     const c = classById(ui.editing); if (!c) { ui.editing = null; return renderClasses(); }
     const A = analyze(c), sel = ui.sel, si = ui.editSlot;
-    const seq = A.poses.map((p, i) => (i ? `<div class="lnk ${A.links[i] === true ? "ok" : A.links[i] === false ? "bad" : ""}">${A.links[i] === true ? "🔗" : A.links[i] === false ? "✕" : ""}</div>` : "") +
-      (p ? `<button class="pslot ${sel === i ? "on" : ""}" data-act="pslot" data-arg="${i}" data-slot="${i}"><span class="pe">${p.e}</span><b>${p.n}</b><span class="dots">${"●".repeat(A.eff[i])}</span><span class="st">${STANCE[p.f]}➜${STANCE[p.t]}</span></button>`
-         : `<button class="pslot empty ${sel === i ? "on" : ""}" data-act="pslot" data-arg="${i}" data-slot="${i}">${i === CLASS_LEN - 1 ? "end" : "+"}</button>`)).join("");
-    const prev = sel != null && sel > 0 ? A.poses[sel - 1] : null;
+    const prev = sel != null && sel > 0 ? A.poses[sel - 1] : null; // (A pose picked first is placed when a column is tapped.)
     const pal = Object.keys(POSES).map(k => { const p = POSES[k], owned = state.poses.includes(k);
-      return `<button class="pcard ${owned ? "" : "locked"} ${owned && prev && prev.t === p.f ? "links" : ""}" data-act="${owned ? "place" : "lockedPose"}" data-arg="${k}" ${owned ? `data-pose="${k}"` : ""}><span class="pe">${p.e}</span><b>${p.n}</b>
+      return `<button class="pcard ${owned ? "" : "locked"} ${owned && prev && prev.t === p.f ? "links" : ""} ${ui.pick === k ? "picked" : ""}" data-act="${owned ? "place" : "lockedPose"}" data-arg="${k}" ${owned ? `data-pose="${k}"` : ""}><span class="pe">${p.e}</span><b>${p.n}</b>
         <small>${STANCE[p.f]}➜${STANCE[p.t]} · <span class="dots">${"●".repeat(p.i)}</span></small>${owned ? "" : `<small>🔒 Lv ${poseLvl(p)}</small>`}</button>`; }).join("");
     // Target time slot: live crowd + fit while you design
     const fc = si != null ? forecast(si, { cls:c.id, ins:slotIns(si) }) : null;
     const order = Object.keys(SEGS).sort((a, b) => fc ? fc.counts[b] - fc.counts[a] : 0);
-    const allV = ui.segView === "all";
+    const D = chartData(A, si);
     const fits = order.map(k => { const s2 = segSat(A, k).sat, n = fc ? fc.counts[k] : null, faint = fc && n < 0.5;
       return `<button class="segfit ${ui.segView === k ? "on" : ""}" data-act="segView" data-arg="${k}" ${faint ? `style="opacity:.45"` : ""}><span class="sgw" style="--sc:${SEG_COL[k]}">${SEGS[k].e}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n != null && !faint ? `×${Math.round(n)} ` : ""}${SEGS[k].n}</span><div class="bar"><i style="width:${s2 * 100}%;background:${pctColor(s2)}"></i></div><span style="color:${pctColor(s2)}">${Math.round(s2 * 100)}%</span></button>`; }).join("");
     const tgt = `<div class="tgt"><button class="${si == null ? "on" : ""}" data-act="edSlot" data-arg="">🎯 Any</button>${SLOTS.map((sl, i) => `<button class="${si === i ? "on" : ""}" data-act="edSlot" data-arg="${i}">${sl.label}${state.plan[i].cls === c.id ? " ✓" : ""}</button>`).join("")}</div>`;
@@ -1303,11 +1324,10 @@
     const themes = Object.keys(state.discovered);
     const back = ui.editFrom === "today" ? "‹ Today" : "‹ Library";
     return `<div class="row" style="margin-bottom:8px"><button class="btn sm ghost" data-act="doneEdit">${back}</button><h2 class="grow" style="margin:0;text-align:center;font-size:1rem" data-act="rename">${c.name} ✏️</h2><button class="btn sm ghost" data-act="copyClass" title="Make a copy">⧉</button><button class="btn sm ghost" data-act="delClass" title="Delete">🗑</button></div>
-      <div class="edit-sticky">${tgt}${fitline}<div class="seq">${seq}</div>
-        <p class="muted" style="margin:6px 0 0;font-size:.74rem">${issues.length ? "⚠️ " + issues.join(" · ") : "✨ Clean flow."} ${sel != null ? "Tap a pose to fill the highlighted slot." : "Tap a slot, then a pose."} Or drag poses onto slots${"ontouchstart" in window ? " (press and hold)" : ""}; drag a slot away to clear it.</p></div>
+      <div class="edit-sticky">${tgt}${fitline}${stripHTML(A, D, sel)}
+        <p class="muted" style="margin:4px 0 0;font-size:.72rem">${issues.length ? "⚠️ " + issues.join(" · ") + "." : "✨ Clean flow."} ${ui.pick ? `<b>Tap a column to place ${POSES[ui.pick].e} ${POSES[ui.pick].n}.</b>` : sel != null ? "Tap a pose to fill the highlighted column." : "Tap a pose and a column, in either order."} ${"ontouchstart" in window ? "Or press, hold and drag a pose onto the chart." : "Or drag a pose onto the chart."}</p></div>
       <div class="palette">${pal}</div>
-      ${chartPanel(A, si)}
-        <div style="margin-top:6px">${fits}</div><p class="muted" style="margin:4px 0 0">${fc ? "Crowds expected at this time slot come first, with head counts." : "Fit per crowd"} (before instructor and studio bonuses). ${allV ? "Tap a crowd to see only its curve." : "Tap a crowd to see its curve."}</p></div>
+      ${crowdPanel(A, si, D, fits, fc)}
       <div class="panel"><b>Theme</b> <span class="muted">· from the Trend Lab</span><div class="row" style="margin-top:6px">
         <button class="btn sm ${c.theme ? "ghost" : ""}" data-act="theme" data-arg="">None</button>
         ${themes.map(k => { const r = recipe(k); return `<button class="btn sm ${c.theme === k ? "" : "ghost"}" data-act="theme" data-arg="${k}">${r.e} ${r.n}</button>`; }).join("") || `<span class="muted">Discover trends in the Trend Lab.</span>`}</div>
@@ -1735,12 +1755,13 @@
         state.classes = state.classes.filter(c => c.id !== ui.editing); state.plan.forEach(p => { if (p.cls === ui.editing) p.cls = null; }); ui.editing = null; render(); break; }
       case "rename": { const c = classById(ui.editing), n = prompt("Class name", c.name); if (n && n.trim()) c.name = n.trim().slice(0, 28); render(); break; }
       case "pslot": { const i = +arg, c = classById(ui.editing);
+        if (ui.pick) { c.poses[i] = ui.pick; ui.pick = null; ui.sel = c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null; Platform.haptic(8); render(); break; }
         if (ui.sel == null) ui.sel = i;
         else if (ui.sel === i) { if (c.poses[i]) c.poses[i] = null; else ui.sel = null; }
         else if (c.poses[ui.sel] || c.poses[i]) { [c.poses[i], c.poses[ui.sel]] = [c.poses[ui.sel], c.poses[i]]; ui.sel = null; }
         else ui.sel = i;
         render(); break; }
-      case "place": { const c = classById(ui.editing); let i = ui.sel; if (i == null) i = c.poses.indexOf(null); if (i < 0) return toast("Tap a slot first to replace a pose.");
+      case "place": { const c = classById(ui.editing); let i = ui.sel; if (i == null) i = c.poses.indexOf(null); if (i < 0) { ui.pick = ui.pick === arg ? null : arg; render(); break; } ui.pick = null;
         c.poses[i] = arg; Platform.haptic(8);
         const nx = c.poses.indexOf(null, i + 1); ui.sel = nx >= 0 ? nx : (c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null); render(); break; }
       case "lockedPose": toast(`Unlock ${POSES[arg].n} in Studio → Teacher training (level ${poseLvl(POSES[arg])}).`); break;

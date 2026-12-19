@@ -1,7 +1,7 @@
 {
   "name": "yoga-mogul-native",
   "private": true,
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Capacitor wrapper that turns /mogul into Android (and later iOS) apps",
   "scripts": {
     "web": "rm -rf www && mkdir -p www/mogul www/daily && cp -R ../mogul/. www/mogul/ && cp -R ../daily/. www/daily/ && cp index.native.html www/index.html",

@@ -243,12 +243,115 @@
     #toast { position:absolute; left:50%; bottom:86px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:10px 14px; border-radius:12px;
       font-size:.85rem; font-weight:700; opacity:0; pointer-events:none; transition:all .25s; z-index:50; max-width:90%; text-align:center; }
     #toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* ===== v0.5 game skin ===== */
+    @font-face { font-family:"Fredoka"; src:url(fonts/fredoka-latin.woff2) format("woff2"); font-weight:300 700; font-display:swap; }
+    :root { --line:#3a2a22; }
+    html, body { font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Avenir Next","Segoe UI",system-ui,sans-serif; }
+    b, strong { font-weight:600; }
+    .panel, .slot, .ccard, .offer, .proj, .tip, .ticket { border:2px solid var(--line); box-shadow:0 4px 0 var(--line); }
+    .panel { background:var(--cream); }
+    .btn { border:2px solid var(--line); box-shadow:0 4px 0 var(--line); font-weight:600; letter-spacing:.01em; text-shadow:0 1px 0 rgba(0,0,0,.18); }
+    .btn:active { transform:translateY(3px); box-shadow:0 1px 0 var(--line); }
+    .btn.alt, .btn.gold, .btn.ghost { box-shadow:0 4px 0 var(--line); }
+    .btn.ghost, .btn.gold { text-shadow:none; }
+    .btn.sm { box-shadow:0 3px 0 var(--line); }
+    .chip { border:1.5px solid rgba(58,42,34,.25); font-weight:600; }
+    h2 { font-weight:700; }
+    /* HUD */
+    #hud { background:var(--cream); border-bottom:3px solid var(--line); padding:7px 10px; }
+    #hud h1 { font-size:1.02rem; font-weight:700; }
+    #hud h1 span { font-weight:600; font-size:.72rem; }
+    #hud .xpbar { display:none; }
+    .lvl { --p:0; width:40px; height:40px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; position:relative;
+      background:conic-gradient(var(--gold) calc(var(--p) * 1%), rgba(58,42,34,.15) 0); border:2px solid var(--line); }
+    .lvl::before { content:""; position:absolute; inset:4px; border-radius:50%; background:linear-gradient(180deg,#fff3d6,#f3d08a); border:1.5px solid rgba(58,42,34,.35); }
+    .lvl b { position:relative; font-size:1rem; font-weight:700; line-height:1; text-align:center; }
+    .lvl b small { display:block; font-size:.45rem; letter-spacing:.06em; }
+    .pill { border:2px solid var(--line); box-shadow:0 2px 0 var(--line); background:#fff; font-weight:600; }
+    .pill.money { background:#eef5e2; } .pill.gems { background:#e6f0fb; border:2px solid var(--line); } .pill.daily { border:2px solid var(--line); background:#fff3d6; }
+    /* tab bar */
+    #tabs { background:var(--line); border-top:0; }
+    #tabs button { color:#f3e6d4; opacity:.62; isolation:isolate; transition:transform .15s; }
+    #tabs button span { font-weight:600; }
+    #tabs button.on { opacity:1; transform:translateY(-3px); }
+    #tabs button.on::after { content:""; position:absolute; z-index:-1; top:3px; left:50%; width:50px; height:32px; margin-left:-25px; border-radius:12px; background:var(--gold); border:2px solid #f3e6d4; }
+    #tabs button.on span { color:#ffd98a; }
+    #tabs .dot { box-shadow:0 0 0 2px var(--line); }
+
+    /* Studio scene hero */
+    .hero { position:relative; border:2px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:0 4px 0 var(--line); margin-bottom:12px; height:178px;
+      background:linear-gradient(180deg, #f6e3c8 0 58%, transparent 58%), repeating-linear-gradient(90deg, var(--floor-a) 0 46px, var(--floor-b) 46px 48px); }
+    .hero .wall { position:absolute; inset:0 0 42% 0; background:linear-gradient(180deg, rgba(255,255,255,.35), transparent), repeating-linear-gradient(90deg, transparent 0 22px, rgba(58,42,34,.035) 22px 24px); border-bottom:4px solid #b98a5f; }
+    .hero .win { position:absolute; top:36px; width:58px; height:52px; border:4px solid #fffaf0; border-radius:28px 28px 6px 6px; box-shadow:0 0 0 2px var(--line);
+      background:linear-gradient(180deg, var(--sky1,#9fd0ee), var(--sky2,#e9f5fb)); overflow:hidden; }
+    .hero .win::after { content:""; position:absolute; left:50%; top:0; bottom:0; width:3px; margin-left:-1.5px; background:#fffaf0; }
+    .hero .win i { position:absolute; font-style:normal; font-size:1.05rem; right:5px; top:4px; }
+    .hero .sign { position:absolute; top:14px; left:50%; transform:translateX(-50%) rotate(-2deg); background:var(--terracotta); color:#fff; border:2px solid var(--line); border-radius:10px;
+      padding:3px 12px 4px; font-weight:700; font-size:.92rem; white-space:nowrap; box-shadow:0 3px 0 var(--line); text-shadow:0 1px 0 rgba(0,0,0,.25); }
+    .hero .sign small { display:block; font-size:.62rem; font-weight:600; text-align:center; color:#ffe7b8; letter-spacing:.06em; }
+    .hero .plant { position:absolute; bottom:38%; font-size:1.7rem; }
+    .hero .floor { position:absolute; left:0; right:0; bottom:8px; display:flex; justify-content:center; align-items:flex-end; gap:5px; padding:0 30px; }
+    .hero .hmat { width:30px; height:44px; border-radius:7px; background:var(--mat); border:1.5px solid rgba(58,42,34,.45); position:relative; flex:0 1 30px; transform:perspective(120px) rotateX(28deg); }
+    .hero .hmat span { position:absolute; left:50%; bottom:18px; transform:translateX(-50%) rotateX(-28deg); font-size:1.45rem; line-height:1; animation:breathe 2.6s ease-in-out infinite; }
+    .hero .hmat:nth-child(2n) span { animation-delay:-1.3s; } .hero .hmat:nth-child(3n) span { animation-delay:-.6s; }
+    @keyframes breathe { 50% { transform:translateX(-50%) rotateX(-28deg) translateY(-3px) scale(1.04); } }
+    .hero .coachfig { position:absolute; left:12px; bottom:10px; font-size:2.1rem; animation:breathe2 3s ease-in-out infinite; }
+    @keyframes breathe2 { 50% { transform:translateY(-3px); } }
+    .hero .badges { position:absolute; top:8px; left:8px; right:8px; display:flex; justify-content:space-between; pointer-events:none; }
+    .hero .badge { background:rgba(255,255,255,.92); border:2px solid var(--line); border-radius:999px; padding:2px 8px; font-weight:600; font-size:.78rem; box-shadow:0 2px 0 var(--line); }
+    .hero .badge.hot { background:#ffe1cf; color:#8c3b1f; }
+    .hero .hvibe { position:absolute; right:10px; top:60px; width:134px; background:rgba(255,255,255,.92); border:2px solid var(--line); border-radius:12px; padding:3px 7px 5px; font-size:.62rem; font-weight:600; box-shadow:0 2px 0 var(--line); }
+    .hero .hvibe .vtrack { height:7px; margin-top:3px; }
+    .hero .hvibe .vtrack i { width:12px; height:12px; margin:-6px 0 0 -6px; box-shadow:0 0 0 2px var(--ink); }
+    body.th-neon .hero { background:linear-gradient(180deg, #3e2d58 0 58%, transparent 58%), repeating-linear-gradient(90deg, var(--floor-a) 0 46px, var(--floor-b) 46px 48px); }
+
+    /* Coach / next step */
+    .next { display:flex; gap:10px; align-items:center; background:#fff7e3; border:2px solid var(--line); border-radius:18px; padding:10px 12px; margin-bottom:12px; box-shadow:0 4px 0 var(--line); position:relative; }
+    .next .who { font-size:2.2rem; flex:0 0 auto; animation:breathe2 2.4s ease-in-out infinite; }
+    .next .say { flex:1; min-width:0; font-size:.88rem; line-height:1.3; }
+    .next .say small { display:block; color:var(--terracotta); font-weight:700; font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; }
+    .next .say .sub { display:block; color:var(--ink-soft); font-size:.74rem; margin-top:3px; }
+    .next .btn { flex:0 0 auto; animation:nudge 1.6s ease-in-out infinite; }
+    @keyframes nudge { 0%,70%,100% { transform:none; } 80% { transform:translateY(-3px) scale(1.04); } 90% { transform:translateY(0) scale(1); } }
+
+    /* Timetable cards */
+    .tt-head { display:flex; align-items:center; gap:8px; margin:2px 0 8px; }
+    .tt-head h2 { margin:0; flex:1; }
+    .feed { display:flex; gap:6px; overflow-x:auto; margin:0 -12px 10px; padding:0 12px 2px; scrollbar-width:none; }
+    .feed::-webkit-scrollbar { display:none; }
+    .feed .chip { flex:0 0 auto; }
+    .slot { padding:8px; gap:10px; align-items:center; border-radius:18px; transition:transform .12s; }
+    .slot:active { transform:translateY(3px); box-shadow:0 1px 0 var(--line); }
+    .slot .time { width:62px; align-self:stretch; background:linear-gradient(180deg,var(--tc1,#fff1d8),var(--tc2,#f6d9a8)); border:2px solid var(--line); font-weight:700; font-size:.98rem; padding:4px 0; }
+    .slot .time .ti { font-size:1.15rem; line-height:1; margin-bottom:2px; }
+    .slot .time small { font-weight:600; color:var(--ink); opacity:.7; }
+    .slot b { font-weight:700; font-size:.98rem; }
+    .slot .who { font-size:.78rem; color:var(--ink-soft); font-weight:500; }
+    .slot .crowd { font-size:.8rem; margin:3px 0 0; }
+    .slot .score { flex:0 0 auto; text-align:center; min-width:54px; }
+    .slot .stars { font-size:1rem; letter-spacing:-1px; color:var(--gold); text-shadow:0 1px 0 var(--line); }
+    .slot .stars .off { color:rgba(58,42,34,.18); text-shadow:none; }
+    .slot .score small { display:block; font-weight:700; font-size:.72rem; }
+    .slot.empty { background:rgba(250,244,234,.7); border-style:dashed; box-shadow:none; }
+    .slot.empty .time { opacity:1; filter:saturate(.5); }
+    .slot .plus { width:40px; height:40px; border-radius:50%; background:var(--sage); color:#fff; border:2px solid var(--line); display:grid; place-items:center; font-size:1.5rem; font-weight:700; box-shadow:0 3px 0 var(--line); }
+    .slot.focus { box-shadow:0 0 0 4px var(--gold), 0 4px 0 var(--line); animation:glow 1.4s ease-in-out infinite; position:relative; }
+    .slot.empty.focus { border-style:solid; background:var(--cream); }
+    @keyframes glow { 50% { box-shadow:0 0 0 7px rgba(212,160,74,.55), 0 4px 0 var(--line); } }
+    .go-bar { position:sticky; bottom:-24px; margin:4px -12px 0; padding:10px 12px 12px; background:linear-gradient(180deg, transparent, var(--bg) 40%); z-index:3; }
+    .btn.go { width:100%; min-height:58px; font-size:1.2rem; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:10px; }
+    .btn.go small { font-size:.72rem; font-weight:600; background:rgba(0,0,0,.18); border-radius:99px; padding:2px 8px; }
+    .btn.go:not([disabled]) { animation:nudge 2.2s ease-in-out infinite; }
+    .room { border:2px solid var(--line); box-shadow:0 4px 0 var(--line); }
+    .strip span { border:2px solid rgba(58,42,34,.35); }
   </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
-    <h1>Yoga Mogul<span id="h-date">Lv 1 · Week 1 · Mon</span><i class="xpbar"><b id="h-xp"></b></i></h1>
+    <div class="lvl" id="h-lvl" aria-label="Studio level"><b><small>LV</small><span id="h-lvnum">1</span></b></div>
+    <h1>Yoga Mogul<span id="h-date">Week 1 · Mon</span><i class="xpbar"><b id="h-xp"></b></i></h1>
     <div class="hstats">
       <span class="pill money" id="h-money">$0</span>
       <button class="pill gems" id="h-gems" data-act="tab" data-arg="shop">💎0</button>
@@ -971,8 +1074,9 @@
     if (tutActive()) setTimeout(tutSync, 0);
   }
   function hud() {
-    $("h-date").textContent = `Lv ${state.level} · Week ${week()} · ${DAYS[dow()]}`;
-    $("h-xp").style.width = `${Math.min(100, state.xp / xpNeed(state.level) * 100)}%`;
+    $("h-date").textContent = `Week ${week()} · ${DAYS[dow()]}`;
+    const xpP = Math.min(100, state.xp / xpNeed(state.level) * 100);
+    $("h-xp").style.width = `${xpP}%`; $("h-lvl").style.setProperty("--p", xpP.toFixed(1)); $("h-lvnum").textContent = state.level;
     $("h-money").textContent = money(state.money);
     $("h-gems").textContent = gemsTxt(state.gems);
     $("h-daily").innerHTML = `🎁${dailyReady() ? `<i class="dot"></i>` : ""}`;
@@ -984,31 +1088,74 @@
     return `<div class="panel" style="padding:10px 12px"><div class="row"><b class="grow" style="font-size:.86rem">Studio vibe: ${vibeLabel(v)}</b><span class="muted">${v > 0.3 ? "Trend-chasers ▲ · regulars ▼" : v < -0.3 ? "Regulars ▲ · trend-chasers ▼" : "Everyone's welcome"}</span></div>
       <div class="vibe"><span>🌿</span><div class="vtrack"><i style="left:${pct}%"></i></div><span>📱</span></div></div>`;
   }
+  const SLOT_ICON = ["🌅", "☀️", "🥗", "🌆", "🌙"];
+  const SLOT_TINT = [["#ffe3c4","#f7b98a"], ["#fff6c9","#f6dc7a"], ["#e3f3d4","#b9db97"], ["#ffd9c9","#ee9f86"], ["#dcd8f3","#a99de0"]];
+  const SKY = [["#ffc9a0","#ffe9cf"], ["#8fcbef","#e6f4fb"], ["#7cc0ec","#dff1fb"], ["#f59e7c","#ffd7a8"], ["#3b3f78","#7b6fb8"]];
+  function stars(fit) { const n = fit >= 0.85 ? 3 : fit >= 0.65 ? 2 : fit >= 0.45 ? 1 : 0; return `<span class="stars">${"★".repeat(n)}<span class="off">${"★".repeat(3 - n)}</span></span>`; }
+  // The one thing the player should do next on the Today screen.
+  function nextStep() {
+    if (tutActive()) return null;
+    const P = state.plan, fcs = P.map((p, si) => forecast(si, p));
+    const noIns = P.findIndex(p => p.cls && !p.ins);
+    if (noIns >= 0) return { si:noIns, e:"🧑‍🏫", t:`<b>${classById(P[noIns].cls).name}</b> at ${SLOTS[noIns].label} has no instructor.`, btn:"Assign", act:"assign" };
+    const ready = P.filter(p => p.cls && p.ins).length;
+    const busiest = (pred) => P.map((p, si) => [si, fcs[si].total]).filter(([si]) => pred(si)).sort((a, b) => b[1] - a[1])[0];
+    if (!ready) { const b = busiest(si => !P[si].cls); if (b) return { si:b[0], e:"📋", t:`Your timetable is empty. About <b>${Math.round(b[1])} people</b> want a ${SLOTS[b[0]].label} class.`, btn:"Schedule", act:"assign" }; }
+    const weak = P.map((p, si) => [si, fcs[si].fit]).filter(([si, f]) => P[si].cls && P[si].ins && f != null && f < 0.55).sort((a, b) => a[1] - b[1])[0];
+    if (weak) return { si:weak[0], e:"🛠️", t:`<b>${classById(P[weak[0]].cls).name}</b> only fits the ${SLOTS[weak[0]].label} crowd <b>${Math.round(weak[1] * 100)}%</b>. Swap a pose or two.`, btn:"✏️ Tweak", act:"tweak" };
+    const use = energyUse(P), spare = state.staff.some(k => (use[k] || 0) < energyOf(k));
+    const b = spare && busiest(si => !P[si].cls && fcs[si].total >= 3);
+    if (b) return { si:b[0], e:"🙋", t:`<b>~${Math.round(b[1])} people</b> are hoping for a ${SLOTS[b[0]].label} class, and you have a free instructor.`, btn:"Schedule", act:"assign" };
+    return { si:null, e:"✨", t:`All set! <b>${ready} class${ready > 1 ? "es" : ""}</b> ready. Open the doors and watch them run.`, btn:"▶ Open", act:"open" };
+  }
+  function heroHTML() {
+    const cap = capacity(), shown = Math.min(cap, 9), mem = membersTotal();
+    const segs = Object.keys(state.members).filter(k => state.members[k] > 0.5);
+    const pool = segs.length ? segs : Object.keys(SEGS);
+    const filled = Math.min(shown, Math.max(2, Math.round(Math.min(mem, cap) * shown / cap) || 2));
+    const mats = Array.from({ length:shown }, (_, i) => `<div class="hmat">${i < filled ? `<span>${SEGS[pool[(i * 7 + state.day) % pool.length]].e}</span>` : ""}</div>`).join("");
+    const v = state.vibe, hr = new Date().getHours(), sky = SKY[hr < 6 || hr >= 21 ? 4 : hr < 9 ? 0 : hr < 17 ? 1 : 3];
+    return `<div class="hero" style="--sky1:${sky[0]};--sky2:${sky[1]}">
+      <div class="wall"></div>
+      <div class="win" style="left:16px"><i>${hr < 6 || hr >= 21 ? "🌙" : state.viral ? "📱" : "☁️"}</i></div>
+      <div class="sign">🪷 Yoga Mogul<small>LEVEL ${state.level} STUDIO</small></div>
+      <span class="plant" style="left:84px">🪴</span>
+      <div class="floor">${mats}</div>
+      <span class="coachfig">🧘</span>
+      <div class="badges"><span class="badge">★ ${state.rating.toFixed(1)}</span></div>
+      <div class="hvibe"><div class="row" style="gap:4px"><span class="grow">Vibe: ${vibeLabel(v)}</span><span>👥 ${mem}</span></div><div class="vtrack"><i style="left:${(v + 1) * 50}%"></i></div></div>
+    </div>`;
+  }
   function renderToday() {
     const t = tip(), f = state.feed, use = energyUse(state.plan);
     const over = Object.keys(use).filter(k => use[k] > energyOf(k));
     const goals = weekGoals(week()), gr = goalReward(week());
+    const ns = nextStep(), ready = state.plan.filter(p => p.cls && p.ins).length;
     const slots = state.plan.map((p, si) => {
       const fc = forecast(si, p), cls = p.cls && classById(p.cls), ins = p.ins && STAFF[p.ins];
       const tinfo = cls && cls.theme && state.discovered[cls.theme] ? recipe(cls.theme) : null;
-      return `<button class="slot ${cls ? "" : "empty"}" data-act="assign" data-arg="${si}">
-        <div class="time">${SLOTS[si].label}<small>${SLOTS[si].name}</small></div>
+      const tint = SLOT_TINT[si % 5];
+      return `<button class="slot ${cls ? "" : "empty"} ${ns && ns.si === si ? "focus" : ""}" data-act="assign" data-arg="${si}">
+        <div class="time" style="--tc1:${tint[0]};--tc2:${tint[1]}"><span class="ti">${SLOT_ICON[si % 5]}</span>${SLOTS[si].label}<small>${SLOTS[si].name}</small></div>
         <div class="grow">
-          ${cls ? `<b>${cls.name}</b> ${tinfo ? `<span class="chip theme">${tinfo.e} ${tinfo.n}</span>` : ""}<div class="muted">${ins ? ins.e + " " + ins.n : "<span class='warn'>No instructor</span>"}</div>` : `<b style="opacity:.6">No class</b> <span class="muted">· tap to schedule</span>`}
-          <div class="crowd">${segIcons(fc.counts) || "<span class='muted'>Quiet slot</span>"} <span class="muted">· ~${Math.round(fc.total)} people / ${capacity()} mats</span></div>
-          ${fc.fit != null && ins ? `<div class="row"><div class="bar grow"><i style="width:${fc.fit * 100}%;background:${pctColor(fc.fit)}"></i></div><span class="fit" style="color:${pctColor(fc.fit)}">${Math.round(fc.fit * 100)}% fit</span></div>` : ""}
-        </div></button>`;
+          ${cls ? `<b>${cls.name}</b> ${tinfo ? `<span class="chip theme">${tinfo.e} ${tinfo.n}</span>` : ""}<div class="who">${ins ? ins.e + " " + ins.n : "<span class='warn'>No instructor</span>"}</div>` : `<b style="opacity:.7">Open slot</b>`}
+          <div class="crowd">${segIcons(fc.counts) || "<span class='muted'>Quiet slot</span>"} <span class="muted">· ~${Math.round(fc.total)}/${capacity()} mats</span></div>
+        </div>
+        ${cls ? `<div class="score">${fc.fit != null && ins ? `${stars(fc.fit)}<small style="color:${pctColor(fc.fit)}">${Math.round(fc.fit * 100)}% fit</small>` : `<small class="warn">Needs<br>teacher</small>`}</div>` : `<span class="plus">＋</span>`}
+      </button>`;
     }).join("");
-    return `${t ? `<div class="tip"><span class="e">${t[0]}</span><div>${t[1]}</div></div>` : ""}
-      <div class="row" style="gap:6px;margin-bottom:8px"><span class="chip">★${state.rating.toFixed(1)}</span><span class="chip">👥 ${membersTotal()} members</span><span class="chip">🏅 Lv ${state.level} · ${state.xp}/${xpNeed(state.level)} XP</span>${state.streak.n ? `<span class="chip hot">🔥 ${state.streak.n}-day streak</span>` : ""}</div>
-      <div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">${DAY_FULL[dow()]}'s timetable</h2><button class="chip" data-act="guide" style="border:0">❔ How to play</button>${state.viral ? `<span class="chip hot">📱 Viral ×${state.viral}</span>` : ""}${state.rested ? `<span class="chip">😌 Rested</span>` : ""}</div>
-      ${f ? `<div class="row" style="margin-bottom:10px;gap:6px"><span class="chip hot">📈 Trending: ${f.hot.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span><span class="chip cold">📉 Over: ${f.over.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span></div>` : ""}
-      ${vibeHTML()}${slots}
+    const coach = ns ? `<div class="next"><span class="who">🧘‍♀️</span><div class="say"><small>Next step</small>${ns.t}${t && ns.act === "open" ? `<span class="sub">💡 ${t[1]}</span>` : ""}</div>
+        <button class="btn ${ns.act === "open" ? "alt" : ""} sm" data-act="${ns.act}" ${ns.si != null ? `data-arg="${ns.si}"` : ""}>${ns.btn}</button></div>`
+      : t && !tutActive() ? `<div class="tip"><span class="e">${t[0]}</span><div>${t[1]}</div></div>` : "";
+    return `${heroHTML()}${coach}
+      <div class="tt-head"><h2>${DAY_FULL[dow()]}'s classes</h2>${state.streak.n ? `<span class="chip hot">🔥 ${state.streak.n}</span>` : ""}<button class="chip" data-act="guide" style="border:0">❔ How to play</button></div>
+      ${f || state.viral || state.rested ? `<div class="feed">${f ? `<span class="chip hot">📈 ${f.hot.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span><span class="chip cold">📉 ${f.over.map(k => ING[k].e + " " + ING[k].n).join(", ")}</span>` : ""}${state.viral ? `<span class="chip hot">📱 Viral ×${state.viral}</span>` : ""}${state.rested ? `<span class="chip">😌 Rested</span>` : ""}</div>` : ""}
+      ${slots}
       ${over.length ? `<p class="warn">${over.map(k => STAFF[k].n).join(", ")}: too many classes today (max ${over.map(k => energyOf(k)).join("/")}).</p>` : ""}
-      <button class="btn alt wide" data-act="open" ${state.plan.some(p => p.cls && p.ins) ? "" : "disabled"} style="margin-top:4px">Open the studio ▶</button>
+      <div class="go-bar"><button class="btn alt go" data-act="open" ${ready ? "" : "disabled"}>▶ Open the studio <small>${ready} class${ready === 1 ? "" : "es"}</small></button></div>
       ${!state.rested && state.daily.espresso !== state.day ? `<button class="btn ghost wide sm" data-act="adEspresso" style="margin-top:8px">📺 Espresso shot: watch a sponsor for +1 founder class today</button>` : ""}
       ${hustleHTML()}
-      <div class="panel week-panel" style="margin-top:14px"><div class="row"><b class="grow">Week ${week()} review</b><span class="muted">Sunday night</span></div>
+      <div class="panel week-panel" style="margin-top:14px"><div class="row"><b class="grow">🏆 Week ${week()} goals</b><span class="muted">Sunday night</span></div>
         ${goals.map(g => `<div class="kv"><span>${goalDone(g) ? "✅" : "⬜"} ${g.text}</span></div>`).join("")}
         <div class="muted" style="margin-top:4px">Each goal: +${money(gr.money)} · ${gemsTxt(gr.gems)} · +20 XP. No penalty for missing one.</div></div>`;
   }
@@ -1510,6 +1657,7 @@
       case "pickIns": state.plan[ui.modal.data].ins = arg; render(); break;
       case "closeModal": closeModal(); break;
       case "open": startRun(); break;
+      case "tweak": { const pl = state.plan[+arg]; if (pl && pl.cls) openEditor(pl.cls, +arg, "today"); break; }
       case "speed": ui.run.speed = ui.speed = ui.run.speed === 1 ? 2 : ui.run.speed === 2 ? 4 : 1; el.textContent = `⏩ ${ui.run.speed}×`; break;
       case "skipRun": showDaySummary(); break;
       case "endRun": ui.run = null; $("overlay").classList.add("hidden"); render(); break;

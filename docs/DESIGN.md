@@ -149,6 +149,8 @@ Silly in tone, but a real strategy. Both are on the Today tab and pay **×2 whil
 
 ## Iteration log
 
+- **v0.5:** game skin and a guided start page. A bundled rounded font (Fredoka, OFL), ink outlines and chunky drop shadows on cards and buttons, a level badge with an XP ring in the HUD, and a dark tab bar with a raised active tab. Today now opens on an illustrated studio scene (window sky follows the real time of day, members on mats, rating and vibe badges), then a coach "Next step" card that names the single most useful action (assign an instructor, fill the empty timetable, tweak a weak class, schedule a busy open slot, or open the studio) and highlights that slot. Timetable slots are game cards with time-of-day stubs, 0–3 stars for fit, and a ＋ on open slots; "Open the studio" is a big sticky button.
+
 - **v0.4.2:** class designer rework. The slot strip and a live fit line (target time slot, expected crowd, head count vs mats, fit %, "Use at HH:MM") stay pinned at the top, and the pose palette sits directly below it. Poses can be dragged onto slots (press and hold on touch); slots can be dragged to swap or dragged away to clear. Classes can be duplicated (⧉) from the library, the editor or the Today class picker, and the picker can also edit a class or start a new one for that slot without leaving Today. The class limit is now 12. Fixed the tutorial dim layer flashing on first launch.
 
 - **v0.4.1:** first-launch Coach Marigold tutorial, ❔ How to play guide with replay, one-time tab intro cards; the starter draft class now has a single obvious fix.

@@ -161,6 +161,7 @@
     .pcard.links { box-shadow:0 0 0 2px var(--ok), 0 2px 0 var(--shadow); }
     .pcard.locked { opacity:.45; }
     .segfit { display:grid; grid-template-columns:24px 104px 1fr 40px; gap:6px; align-items:center; font-size:.75rem; font-weight:800; margin:3px 0; border:0; background:none; width:100%; padding:2px 0; text-align:left; }
+    .segfit .sgw { position:relative; } .segfit .sgw::after { content:""; position:absolute; left:2px; right:2px; bottom:-3px; height:3px; border-radius:2px; background:var(--sc); }
     .segfit.on { background:rgba(212,160,74,.18); border-radius:8px; }
     .chart { width:100%; height:auto; display:block; }
 
@@ -579,7 +580,7 @@
       side:{ shift:-1, extra:-1, priv:-1, earned:0 },
     };
   }
-  const ui = { tab:"today", editing:null, editSlot:null, editFrom:null, sel:null, segView:"office", lab:[], modal:null, run:null };
+  const ui = { tab:"today", editing:null, editSlot:null, editFrom:null, sel:null, segView:"all", lab:[], modal:null, run:null };
 
   // ================= Helpers =================
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1185,16 +1186,47 @@
         return classCard(c, `<div class="muted">Best for: ${best.map(([k, s]) => `${SEGS[k].e} ${Math.round(s * 100)}%`).join(" · ")}</div>`); }).join("")}
       <button class="btn wide" data-act="newClass" ${state.classes.length >= MAX_CLASSES ? "disabled" : ""}>＋ Design a new class</button>`;
   }
-  function chartSVG(A, segK) {
-    const W = 300, H = 112, padL = 14, padB = 22, cw = (W - padL) / CLASS_LEN, y = (v) => H - padB - (v / 5) * (H - padB - 8);
-    let bars = "", pts = [];
-    A.eff.forEach((v, i) => { const x = padL + i * cw;
-      if (v) bars += `<rect x="${x + 6}" y="${y(v)}" width="${cw - 12}" height="${H - padB - y(v)}" rx="6" fill="${Math.abs(v - SEGS[segK].curve[i]) <= 0.5 ? "#6b7f5a" : Math.abs(v - SEGS[segK].curve[i]) <= 1.5 ? "#d4a04a" : "#c44b3a"}" opacity=".85"/>`;
-      bars += `<text x="${x + cw / 2}" y="${H - 6}" font-size="13" text-anchor="middle">${A.poses[i] ? A.poses[i].e : "·"}</text>`;
-      pts.push(`${x + cw / 2},${y(SEGS[segK].curve[i])}`); });
+  const SEG_COL = { office:"#3a7ca5", bros:"#c44b3a", retirees:"#9a8572", parents:"#d77fa1", artsy:"#8a4fa8", influencers:"#e09a2a", athletes:"#2e8b57" };
+  // Who you'd expect: one time slot's forecast, or (no slot) the whole day's crowds added up.
+  function crowdWeights(si) {
+    const w = {}, add = (i) => { const c = forecast(i, { cls:ui.editing, ins:slotIns(i) }).counts; for (const k in c) w[k] = (w[k] || 0) + c[k]; };
+    if (si != null) add(si); else SLOTS.forEach((_, i) => add(i));
+    return w;
+  }
+  // Best single target for a mixed crowd. Fit is scored on absolute distance, so the
+  // weighted median of the crowd curves (per pose) is the line that loses the fewest points.
+  function mixCurve(w) {
+    return Array.from({ length:CLASS_LEN }, (_, i) => {
+      const pts = Object.keys(SEGS).filter(k => w[k] > 0.05).map(k => [SEGS[k].curve[i], w[k]]).sort((a, b) => a[0] - b[0]);
+      const tot = sum(pts.map(p => p[1])); if (!tot) return 2;
+      let acc = 0; for (const [v, ww] of pts) { acc += ww; if (acc >= tot / 2 - 1e-9) return v; } return pts[pts.length - 1][0];
+    });
+  }
+  function mixFit(A, w) { const ks = Object.keys(SEGS).filter(k => w[k] > 0.05), tot = sum(ks.map(k => w[k])); return tot ? sum(ks.map(k => segSat(A, k).sat * w[k])) / tot : 0; }
+  // tgt: the curve the bars are judged against; overlays: other crowds' curves drawn underneath.
+  function chartSVG(A, tgt, overlays = []) {
+    const W = 300, H = 112, padL = 14, padB = 22, cw = (W - padL) / CLASS_LEN, y = (v) => H - padB - (v / 5) * (H - padB - 8), cx = (i) => padL + i * cw + cw / 2;
+    let bars = "";
+    A.eff.forEach((v, i) => { const x = padL + i * cw, d = Math.abs(v - tgt[i]);
+      if (v) bars += `<rect x="${x + 6}" y="${y(v)}" width="${cw - 12}" height="${H - padB - y(v)}" rx="6" fill="${d <= 0.5 ? "#6b7f5a" : d <= 1.5 ? "#d4a04a" : "#c44b3a"}" opacity="${overlays.length ? .55 : .85}"/>`;
+      bars += `<text x="${cx(i)}" y="${H - 6}" font-size="13" text-anchor="middle">${A.poses[i] ? A.poses[i].e : "·"}</text>`; });
     const grid = [1, 3, 5].map(v => `<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(58,42,34,.12)"/><text x="2" y="${y(v) + 4}" font-size="9" fill="#6a5348">${v}</text>`).join("");
-    return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}${bars}<polyline points="${pts.join(" ")}" fill="none" stroke="#3a2a22" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
-      ${pts.map(p => `<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="3.5" fill="#3a2a22"/>`).join("")}</svg>`;
+    const lines = overlays.map((o, j) => { const off = (j - (overlays.length - 1) / 2) * 1.6;
+      return `<polyline points="${o.curve.map((v, i) => `${cx(i)},${y(v) + off}`).join(" ")}" fill="none" stroke="${o.col}" stroke-width="${o.w || 2}" stroke-linejoin="round" stroke-linecap="round" opacity="${o.op}"/>`; }).join("");
+    const pts = tgt.map((v, i) => `${cx(i)},${y(v)}`);
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}${bars}${lines}<polyline points="${pts.join(" ")}" fill="none" stroke="#3a2a22" stroke-width="${overlays.length ? 3.5 : 2.5}" stroke-dasharray="5 4" stroke-linecap="round"/>
+      ${pts.map(p => `<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="${overlays.length ? 4.5 : 3.5}" fill="#3a2a22" stroke="#fff" stroke-width="${overlays.length ? 1.5 : 0}"/>`).join("")}</svg>`;
+  }
+  function chartPanel(A, si) {
+    const allV = ui.segView === "all", seg = SEGS[ui.segView];
+    const toggle = `<div class="tgt" style="margin:6px 0 2px"><button class="${allV ? "on" : ""}" data-act="segView" data-arg="all">👥 All crowds + best mix</button>${allV ? "" : `<button class="on">${seg.e} ${seg.n}</button>`}</div>`;
+    if (!allV) return `<div class="panel" style="margin-top:10px"><b>Intensity vs. ${seg.e} ${seg.n}</b>${toggle}<div class="muted">Bars are your class. The dashed line is what this crowd wants.</div>${chartSVG(A, seg.curve)}`;
+    const w = crowdWeights(si), mx = mixCurve(w), top = Math.max(0.01, ...Object.values(w)), mf = mixFit(A, w);
+    const ov = Object.keys(SEGS).map(k => ({ k, curve:SEGS[k].curve, col:SEG_COL[k], op:w[k] > 0.5 ? 0.35 + 0.55 * (w[k] / top) : 0.12, w:w[k] > 0.5 ? 1.5 + 1.5 * (w[k] / top) : 1.2 }))
+      .sort((a, b) => (w[a.k] || 0) - (w[b.k] || 0));
+    return `<div class="panel" style="margin-top:10px"><div class="row"><b class="grow">Intensity vs. ${si != null ? `the ${SLOTS[si].label} crowd` : "today's crowds"}</b><span class="fit" style="color:${pctColor(mf)}">mix fit ${Math.round(mf * 100)}%</span></div>${toggle}
+      <div class="muted">Colored lines are each crowd (thicker = more of them${si != null ? " at this time" : " today"}). The <b>dashed line is the best mix</b>: the single shape that pleases the most people. Bars are your class.</div>
+      ${chartSVG(A, mx, ov)}`;
   }
   function copyClass(id) {
     const src = classById(id); if (!src || state.classes.length >= MAX_CLASSES) { toast(`You can keep up to ${MAX_CLASSES} classes.`); return null; }
@@ -1209,7 +1241,7 @@
   function openEditor(id, slot, from) {
     ui.editing = id; ui.editSlot = slot == null ? null : slot; ui.editFrom = from || null; ui.tab = "classes";
     const c = classById(id); ui.sel = c && c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null;
-    if (ui.editSlot != null) { const fc = forecast(ui.editSlot, { cls:id, ins:slotIns(ui.editSlot) }); const top = Object.keys(fc.counts).sort((a, b) => fc.counts[b] - fc.counts[a])[0]; if (top) ui.segView = top; }
+    if (ui.editSlot != null && ui.segView !== "all") { const fc = forecast(ui.editSlot, { cls:id, ins:slotIns(ui.editSlot) }); const top = Object.keys(fc.counts).sort((a, b) => fc.counts[b] - fc.counts[a])[0]; if (top) ui.segView = top; }
     if (ui.modal) { ui.modal = null; $("modal").classList.add("hidden"); }
     render(); $("view").scrollTop = 0;
   }
@@ -1227,8 +1259,9 @@
     // Target time slot: live crowd + fit while you design
     const fc = si != null ? forecast(si, { cls:c.id, ins:slotIns(si) }) : null;
     const order = Object.keys(SEGS).sort((a, b) => fc ? fc.counts[b] - fc.counts[a] : 0);
+    const allV = ui.segView === "all";
     const fits = order.map(k => { const s2 = segSat(A, k).sat, n = fc ? fc.counts[k] : null, faint = fc && n < 0.5;
-      return `<button class="segfit ${ui.segView === k ? "on" : ""}" data-act="segView" data-arg="${k}" ${faint ? `style="opacity:.45"` : ""}><span>${SEGS[k].e}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n != null && !faint ? `×${Math.round(n)} ` : ""}${SEGS[k].n}</span><div class="bar"><i style="width:${s2 * 100}%;background:${pctColor(s2)}"></i></div><span style="color:${pctColor(s2)}">${Math.round(s2 * 100)}%</span></button>`; }).join("");
+      return `<button class="segfit ${ui.segView === k ? "on" : ""}" data-act="segView" data-arg="${k}" ${faint ? `style="opacity:.45"` : ""}><span class="sgw" style="--sc:${SEG_COL[k]}">${SEGS[k].e}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n != null && !faint ? `×${Math.round(n)} ` : ""}${SEGS[k].n}</span><div class="bar"><i style="width:${s2 * 100}%;background:${pctColor(s2)}"></i></div><span style="color:${pctColor(s2)}">${Math.round(s2 * 100)}%</span></button>`; }).join("");
     const tgt = `<div class="tgt"><button class="${si == null ? "on" : ""}" data-act="edSlot" data-arg="">🎯 Any</button>${SLOTS.map((sl, i) => `<button class="${si === i ? "on" : ""}" data-act="edSlot" data-arg="${i}">${sl.label}${state.plan[i].cls === c.id ? " ✓" : ""}</button>`).join("")}</div>`;
     const ins = si != null ? STAFF[slotIns(si)] : null;
     const fitline = fc ? `<div class="fitline"><span class="big" style="color:${pctColor(fc.fit)}">${Math.round(fc.fit * 100)}% fit</span><span class="grow muted">${SLOTS[si].name}: ${segIcons(fc.counts) || "almost nobody"} · ~${Math.round(fc.total)} for ${capacity()} mats · ${ins.e}</span>
@@ -1245,9 +1278,8 @@
       <div class="edit-sticky">${tgt}${fitline}<div class="seq">${seq}</div>
         <p class="muted" style="margin:6px 0 0;font-size:.74rem">${issues.length ? "⚠️ " + issues.join(" · ") : "✨ Clean flow."} ${sel != null ? "Tap a pose to fill the highlighted slot." : "Tap a slot, then a pose."} Or drag poses onto slots${"ontouchstart" in window ? " (press and hold)" : ""}; drag a slot away to clear it.</p></div>
       <div class="palette">${pal}</div>
-      <div class="panel" style="margin-top:10px"><b>Intensity vs. ${SEGS[ui.segView].e} ${SEGS[ui.segView].n}</b><div class="muted">Bars are your class. The dashed line is what this crowd wants.</div>
-        ${chartSVG(A, ui.segView)}
-        <div style="margin-top:6px">${fits}</div><p class="muted" style="margin:4px 0 0">${fc ? "Crowds expected at this time slot come first, with head counts." : "Fit per crowd"} (before instructor and studio bonuses). Tap a crowd to see its curve.</p></div>
+      ${chartPanel(A, si)}
+        <div style="margin-top:6px">${fits}</div><p class="muted" style="margin:4px 0 0">${fc ? "Crowds expected at this time slot come first, with head counts." : "Fit per crowd"} (before instructor and studio bonuses). ${allV ? "Tap a crowd to see only its curve." : "Tap a crowd to see its curve."}</p></div>
       <div class="panel"><b>Theme</b> <span class="muted">· from the Trend Lab</span><div class="row" style="margin-top:6px">
         <button class="btn sm ${c.theme ? "ghost" : ""}" data-act="theme" data-arg="">None</button>
         ${themes.map(k => { const r = recipe(k); return `<button class="btn sm ${c.theme === k ? "" : "ghost"}" data-act="theme" data-arg="${k}">${r.e} ${r.n}</button>`; }).join("") || `<span class="muted">Discover trends in the Trend Lab.</span>`}</div>
@@ -1668,7 +1700,7 @@
       case "slotEdit": openEditor(arg, ui.modal.data, "today"); break;
       case "slotCopy": { const si = ui.modal.data, id = copyClass(arg); if (id) openEditor(id, si, "today"); break; }
       case "slotNew": { const si = ui.modal.data, id = newClass(); if (id) openEditor(id, si, "today"); break; }
-      case "edSlot": { ui.editSlot = arg === "" ? null : +arg; if (ui.editSlot != null) { const fc = forecast(ui.editSlot, { cls:ui.editing, ins:slotIns(ui.editSlot) }); const top = Object.keys(fc.counts).sort((a, b) => fc.counts[b] - fc.counts[a])[0]; if (top) ui.segView = top; } render(); break; }
+      case "edSlot": { ui.editSlot = arg === "" ? null : +arg; if (ui.editSlot != null && ui.segView !== "all") { const fc = forecast(ui.editSlot, { cls:ui.editing, ins:slotIns(ui.editSlot) }); const top = Object.keys(fc.counts).sort((a, b) => fc.counts[b] - fc.counts[a])[0]; if (top) ui.segView = top; } render(); break; }
       case "edSchedule": { const si = ui.editSlot, pl = state.plan[si]; pl.cls = ui.editing; if (!pl.ins) { const use = energyUse(state.plan); pl.ins = state.staff.find(k => (use[k] || 0) < energyOf(k)) || null; }
         toast(`📅 Scheduled at ${SLOTS[si].label}${pl.ins ? ` with ${STAFF[pl.ins].n}` : ". Pick an instructor on Today."}`); render(); break; }
       case "delClass": { if (state.classes.length <= 1) return toast("Keep at least one class."); if (!confirm("Delete this class?")) break;

@@ -176,6 +176,7 @@
     .cseq .cleg { position:absolute; top:5px; right:9px; font-size:.58rem; font-weight:600; color:var(--ink-soft); pointer-events:none; }
     .pcard { position:relative; } .pcard .pstar { position:absolute; top:3px; right:5px; font-style:normal; font-size:.85rem; }
     .pcard.star { box-shadow:0 0 0 3px var(--gold), 0 3px 0 var(--line); background:#fff7e3; }
+    .autobar { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .autobar:empty { display:none; }
     .pcard.picked { outline:3px solid var(--gold); outline-offset:1px; transform:translateY(-2px); }
     .segfit.on { background:rgba(212,160,74,.18); border-radius:8px; }
     .chart { width:100%; height:auto; display:block; }
@@ -595,7 +596,7 @@
       side:{ shift:-1, extra:-1, priv:-1, earned:0 },
     };
   }
-  const ui = { tab:"today", editing:null, editSlot:null, editFrom:null, pick:null, sel:null, segView:"all", lab:[], modal:null, run:null };
+  const ui = { tab:"today", editing:null, editSlot:null, editFrom:null, pick:null, undo:null, sel:null, segView:"all", lab:[], modal:null, run:null };
 
   // ================= Helpers =================
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1072,6 +1073,7 @@
 
   // One-time intro cards per tab, and the How to play sheet.
   const INTROS = {
+    editor:["👆", "<b>Build by dragging:</b> press and hold a pose, then drop it on a column of the chart. Or tap a pose and a column, in either order. With a column selected, <b>green</b> poses link cleanly and <b>⭐</b> ones also hit the line. The gold <b style='color:#c4861a'>■ line</b> is the best class your poses allow: <b>✨ Build best</b> makes it, <b>🪄 Fix links</b> makes the smallest repair."],
     classes:["🧘", "<b>Classes</b> are 6-pose sequences. Link each pose to the next (🧍🧎🛌), match the intensity a crowd wants, and end in Savasana. Tap a class to edit it."],
     lab:["🧪", "<b>Trend Lab</b>: pick two ingredients and test the combo. Hits (★★★) attract trend-chasers and can go viral, but too many themed classes turn your studio into a \"hype machine\" and regulars leave."],
     studio:["🏠", "<b>Studio</b>: spend money on mats, upgrades and workshops. Projects take real minutes and keep building while you're away. Levels (from XP) unlock staff and gear."],
@@ -1257,23 +1259,47 @@
     const lines = overlays.map((o, j) => { const off = (j - (overlays.length - 1) / 2) * 1.6;
       return `<polyline points="${o.curve.map((v, i) => `${cx(i)},${y(v) + off}`).join(" ")}" fill="none" stroke="${o.col}" stroke-width="${o.w || 2}" stroke-linejoin="round" stroke-linecap="round" opacity="${o.op}"/>`; }).join("");
     const pts = tgt.map((v, i) => `${cx(i)},${y(v)}`);
-    return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}${bars}${lines}<polyline points="${pts.join(" ")}" fill="none" stroke="#3a2a22" stroke-width="${overlays.length ? 3.5 : 2.5}" stroke-dasharray="5 4" stroke-linecap="round"/>
+    const bl = o.build ? `<polyline points="${o.build.map((v, i) => `${cx(i)},${y(v)}`).join(" ")}" fill="none" stroke="#e0a030" stroke-width="3" stroke-linejoin="round" opacity=".95"/>${o.build.map((v, i) => `<rect x="${cx(i) - 3.5}" y="${y(v) - 3.5}" width="7" height="7" rx="1.5" fill="#e0a030" stroke="#3a2a22" stroke-width="1"/>`).join("")}` : "";
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}${bars}${lines}<polyline points="${pts.join(" ")}" fill="none" stroke="#3a2a22" stroke-width="${overlays.length ? 3.5 : 2.5}" stroke-dasharray="5 4" stroke-linecap="round"/>${bl}
       ${pts.map(p => `<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="${overlays.length ? 4.5 : 3.5}" fill="#3a2a22" stroke="#fff" stroke-width="${overlays.length ? 1.5 : 0}"/>`).join("")}</svg>`;
+  }
+  // Best class you can build from owned poses for crowd weights w (beam search).
+  // Cost units ~ total intensity distance; a clunky link or missing Savasana end costs about what it does in fit.
+  // keep: current poses, with changePen per changed slot, so it prefers small edits.
+  function bestClass(w, theme, keep, changePen = 0, linkPen = 1) {
+    const owned = state.poses.filter(k => POSES[k]), ks = Object.keys(w).filter(k => w[k] > 0.05), tot = sum(ks.map(k => w[k])) || 1;
+    const shift = theme && state.discovered[theme] ? trendInfo(theme).shift : 0;
+    const cost = (k, i) => { const e = clamp(POSES[k].i + shift, 1, 5); return sum(ks.map(g => w[g] * Math.abs(e - SEGS[g].curve[i]))) / tot; };
+    let beam = [{ seq:[], c:0 }];
+    for (let i = 0; i < CLASS_LEN; i++) {
+      const next = [];
+      for (const b of beam) for (const k of owned) {
+        if (b.seq.includes(k)) continue;
+        const pv = b.seq[i - 1];
+        next.push({ seq:[...b.seq, k], c:b.c + cost(k, i) + (pv && POSES[pv].t !== POSES[k].f ? linkPen : 0) + (i === CLASS_LEN - 1 && !POSES[k].rest ? 2.1 : 0) + (keep && keep[i] !== k ? changePen : 0) });
+      }
+      next.sort((a, b) => a.c - b.c); beam = next.slice(0, 80);
+    }
+    const ch = (seq) => keep ? seq.filter((k, i) => keep[i] !== k).length : 0;
+    const best = beam.map(b => { const BA = analyze({ poses:b.seq, theme }); return { seq:b.seq, s:mixFit(BA, w) - ch(b.seq) * changePen * 0.076 - BA.broken.length * (linkPen - 1) * 0.076 }; }).sort((a, b) => b.s - a.s)[0];
+    return best ? best.seq : null;
   }
   // What the chart is judged against: one crowd's curve, or every crowd plus the best mix.
   function chartData(A, si) {
-    if (ui.segView !== "all") { const seg = SEGS[ui.segView]; return { allV:false, tgt:seg.curve, ov:[], w:{ [ui.segView]:1 }, title:`${seg.e} ${seg.n}`, fit:segSat(A, ui.segView).sat }; }
+    const theme = classById(ui.editing) && classById(ui.editing).theme;
+    const withBuild = (D) => { const bs = bestClass(D.w, theme); if (bs) { const BA = analyze({ poses:bs, theme }); D.build = bs; D.buildCurve = BA.eff; D.buildFit = D.allV ? mixFit(BA, D.w) : segSat(BA, ui.segView).sat; } return D; };
+    if (ui.segView !== "all") { const seg = SEGS[ui.segView]; return withBuild({ allV:false, tgt:seg.curve, ov:[], w:{ [ui.segView]:1 }, title:`${seg.e} ${seg.n}`, fit:segSat(A, ui.segView).sat }); }
     const w = crowdWeights(si), mx = mixCurve(w), top = Math.max(0.01, ...Object.values(w));
     const ov = Object.keys(SEGS).map(k => ({ k, curve:SEGS[k].curve, col:SEG_COL[k], op:w[k] > 0.5 ? 0.35 + 0.55 * (w[k] / top) : 0.12, w:w[k] > 0.5 ? 1.5 + 1.5 * (w[k] / top) : 1.2 }))
       .sort((a, b) => (w[a.k] || 0) - (w[b.k] || 0));
-    return { allV:true, tgt:mx, ov, w, best:bestShape(mx, w), title:si != null ? `${SLOTS[si].label} best mix` : "today's best mix", fit:mixFit(A, w) };
+    return withBuild({ allV:true, tgt:mx, ov, w, best:bestShape(mx, w), title:si != null ? `${SLOTS[si].label} best mix` : "today's best mix", fit:mixFit(A, w) });
   }
   // The class as a chart: each column is a slot (tap, drop a pose on it, or drag it to swap/clear).
   function stripHTML(A, D, sel) {
     const cols = A.poses.map((p, i) => `<button class="pslot ccol ${p ? "" : "empty"} ${sel === i ? "on" : ""}" data-act="pslot" data-arg="${i}" data-slot="${i}">
         ${p ? `<span class="pe">${p.e}</span><span class="st">${STANCE[p.f]}➜${STANCE[p.t]}</span>` : `<span class="add">${i === CLASS_LEN - 1 ? "end" : "＋"}</span>`}</button>`).join("");
-    return `<div class="seq cseq">${chartSVG(A, D.tgt, D.ov, { strip:true, H:150, padB:44 })}<div class="ccols">${cols}</div>
-      <span class="cleg">${D.allV ? "- - best mix · lines = crowds" : `- - ${D.title} wants`}</span></div>`;
+    return `<div class="seq cseq">${chartSVG(A, D.tgt, D.ov, { strip:true, H:150, padB:44, build:D.buildCurve })}<div class="ccols">${cols}</div>
+      <span class="cleg">${D.allV ? "- - ideal mix" : `- - ${D.title} wants`}${D.buildCurve ? ` · <b style="color:#c4861a">■ best you can build</b>` : ""}</span></div>`;
   }
   function crowdPanel(A, si, D, fits, fc) {
     const toggle = `<div class="tgt" style="margin:6px 0 2px"><button class="${D.allV ? "on" : ""}" data-act="segView" data-arg="all">👥 All crowds + best mix</button>${D.allV ? "" : `<button class="on">${D.title}</button>`}</div>`;
@@ -1328,8 +1354,9 @@
     const themes = Object.keys(state.discovered);
     const back = ui.editFrom === "today" ? "‹ Today" : "‹ Library";
     return `<div class="row" style="margin-bottom:8px"><button class="btn sm ghost" data-act="doneEdit">${back}</button><h2 class="grow" style="margin:0;text-align:center;font-size:1rem" data-act="rename">${c.name} ✏️</h2><button class="btn sm ghost" data-act="copyClass" title="Make a copy">⧉</button><button class="btn sm ghost" data-act="delClass" title="Delete">🗑</button></div>
-      <div class="edit-sticky">${tgt}${fitline}${stripHTML(A, D, sel)}
-        <p class="muted" style="margin:4px 0 0;font-size:.72rem">${issues.length ? "⚠️ " + issues.join(" · ") + "." : "✨ Clean flow."} ${ui.pick ? `<b>Tap a column to place ${POSES[ui.pick].e} ${POSES[ui.pick].n}.</b>` : sel != null ? "Tap a pose for the highlighted column: green links cleanly, ⭐ also fits the line." : "Tap a pose and a column, in either order."} ${"ontouchstart" in window ? "Or press, hold and drag a pose onto the chart." : "Or drag a pose onto the chart."}</p></div>
+      ${introHTML("editor")}<div class="edit-sticky">${tgt}${fitline}${stripHTML(A, D, sel)}
+        <p class="muted" style="margin:4px 0 0;font-size:.72rem">${issues.length ? "⚠️ " + issues.join(" · ") + "." : "✨ Clean flow."} ${ui.pick ? `<b>Tap a column to place ${POSES[ui.pick].e} ${POSES[ui.pick].n}.</b>` : sel != null ? "Tap a pose for the highlighted column: green links cleanly, ⭐ also fits the line." : "Tap a pose and a column, in either order."} ${"ontouchstart" in window ? "Or press, hold and drag a pose onto the chart." : "Or drag a pose onto the chart."}</p>
+        <div class="autobar">${A.broken.length ? `<button class="btn sm alt" data-act="autoFix">🪄 Fix ${A.broken.length} link${A.broken.length > 1 ? "s" : ""}</button>` : ""}${D.build && D.build.join() !== c.poses.join() ? `<button class="btn sm gold" data-act="autoBest">✨ Build best (+${Math.max(1, Math.round((D.buildFit - D.fit) * 100))} fit)</button>` : D.build ? `<span class="chip">✨ This is the best you can build</span>` : ""}${ui.undo && ui.undo.id === c.id ? `<button class="btn sm ghost" data-act="autoUndo">↶ Undo</button>` : ""}</div></div>
       <div class="palette">${pal}</div>
       ${crowdPanel(A, si, D, fits, fc)}
       <div class="panel"><b>Theme</b> <span class="muted">· from the Trend Lab</span><div class="row" style="margin-top:6px">
@@ -1758,6 +1785,13 @@
       case "delClass": { if (state.classes.length <= 1) return toast("Keep at least one class."); if (!confirm("Delete this class?")) break;
         state.classes = state.classes.filter(c => c.id !== ui.editing); state.plan.forEach(p => { if (p.cls === ui.editing) p.cls = null; }); ui.editing = null; render(); break; }
       case "rename": { const c = classById(ui.editing), n = prompt("Class name", c.name); if (n && n.trim()) c.name = n.trim().slice(0, 28); render(); break; }
+      case "autoFix": case "autoBest": { const c = classById(ui.editing), D = chartData(analyze(c), ui.editSlot);
+        const seq = a === "autoFix" ? bestClass(D.w, c.theme, c.poses, 0.8, 6) : D.build;
+        if (!seq || seq.join() === c.poses.join()) { toast("That's already the best version."); break; }
+        const n = seq.filter((k, i) => c.poses[i] !== k).length;
+        ui.undo = { id:c.id, poses:c.poses.slice() }; c.poses = seq.slice(); ui.sel = null; ui.pick = null; Platform.haptic(15);
+        toast(`${a === "autoFix" ? "🪄 Fixed" : "✨ Rebuilt"}: ${n} pose${n > 1 ? "s" : ""} changed.`); render(); break; }
+      case "autoUndo": { const c = classById(ui.editing); if (ui.undo && c && ui.undo.id === c.id) c.poses = ui.undo.poses; ui.undo = null; render(); break; }
       case "pslot": { const i = +arg, c = classById(ui.editing);
         if (ui.pick) { c.poses[i] = ui.pick; ui.pick = null; ui.sel = c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null; Platform.haptic(8); render(); break; }
         if (ui.sel == null) ui.sel = i;

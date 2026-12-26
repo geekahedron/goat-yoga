@@ -362,11 +362,60 @@
     .btn.go:not([disabled]) { animation:nudge 2.2s ease-in-out infinite; }
     .room { border:2px solid var(--line); box-shadow:0 4px 0 var(--line); }
     .strip span { border:2px solid rgba(58,42,34,.35); }
+
+    /* ===== Town ===== */
+    #tabs { display:none !important; }
+    #view { padding-bottom:calc(24px + var(--safe-b)); }
+    .pill.back { background:var(--terracotta); color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.25); padding:5px 10px; }
+    body:not(.in-town) #hud h1 { display:none; }
+    .town { margin:-12px -12px -24px; padding:10px 12px 28px; min-height:calc(100% + 36px);
+      background:linear-gradient(180deg, #bfe3f5 0, #e4f3fa 150px, #b9d99a 150px, #a9cf87 100%); }
+    .townsign { margin:0 auto 10px; width:max-content; background:#6b4a35; color:#fff3d6; border:2px solid var(--line); border-radius:12px; padding:4px 16px 5px; font-weight:700; font-size:1.05rem; box-shadow:0 4px 0 var(--line); text-align:center; transform:rotate(-1.5deg); }
+    .townsign small { display:block; font-size:.66rem; font-weight:600; color:#f3d08a; }
+    .bld { position:relative; border:0; background:none; padding:0; display:flex; flex-direction:column; align-items:stretch; width:100%; transition:transform .12s; }
+    .bld:active { transform:translateY(3px) scale(.98); }
+    .bld .roof { height:24px; margin:0 6px -2px; background:var(--rc); clip-path:polygon(0 100%, 12% 0, 88% 0, 100% 100%); position:relative; z-index:1; }
+    .bld .facade { position:relative; background:var(--wc); border:2px solid var(--line); border-radius:4px 4px 10px 10px; box-shadow:0 4px 0 var(--line); padding:4px 6px 22px; display:flex; flex-direction:column; align-items:center; gap:1px; overflow:hidden; }
+    .bld .big { font-size:1.85rem; line-height:1.15; filter:drop-shadow(0 2px 0 rgba(58,42,34,.2)); }
+    .bld .sign { background:#fff; border:1.5px solid var(--line); border-radius:6px; padding:1px 7px; font-weight:700; font-size:.78rem; white-space:nowrap; }
+    .bld small { font-size:.62rem; color:var(--ink-soft); font-weight:600; }
+    .bld .door { position:absolute; bottom:0; left:50%; width:22px; height:20px; margin-left:-11px; background:var(--rc); border:2px solid var(--line); border-bottom:0; border-radius:10px 10px 0 0; filter:brightness(.85); }
+    .bld .badge { position:absolute; top:4px; right:-4px; z-index:2; background:#fff; border:2px solid var(--line); border-radius:999px; padding:1px 7px; font-size:.66rem; font-weight:700; box-shadow:0 2px 0 var(--line); }
+    .bld .badge.go { background:#e3f3d4; color:var(--sage-dk); animation:nudge 1.8s ease-in-out infinite; }
+    .bld .badge.warn { background:#ffe1cf; color:#8c3b1f; animation:nudge 1.8s ease-in-out infinite; }
+    .bld.wide .roof { height:30px; margin:0 14px -2px; }
+    .bld.wide .facade { padding:8px 8px 34px; }
+    .bld.wide .big { font-size:2.8rem; }
+    .bld.wide .sign { font-size:1rem; padding:2px 12px; background:var(--terracotta); color:#fff; }
+    .bld.wide .door { width:34px; height:30px; margin-left:-17px; }
+    .bld .awning { position:absolute; top:0; left:0; right:0; height:12px; background:repeating-linear-gradient(90deg, #c26a48 0 14px, #fff3d6 14px 28px); border-bottom:2px solid var(--line); }
+    .bld.wide .facade::before, .bld.wide .facade::after { content:"🪟"; position:absolute; top:26px; font-size:1.6rem; }
+    .bld.wide .facade::before { left:14%; } .bld.wide .facade::after { right:14%; }
+    .road { position:relative; height:38px; margin:12px -12px; background:#8d8a86; border-top:3px solid #6f6c68; border-bottom:3px solid #6f6c68; overflow:hidden; }
+    .road::before { content:""; position:absolute; left:0; right:0; top:50%; height:3px; margin-top:-1.5px; background:repeating-linear-gradient(90deg, #f3e6d4 0 18px, transparent 18px 36px); opacity:.8; }
+    .road span { position:absolute; bottom:4px; left:-10%; font-size:1.25rem; animation:stroll 18s linear infinite; }
+    @keyframes stroll { from { left:-10%; } to { left:105%; } }
+    .street { display:grid; grid-template-columns:1fr 1fr; gap:12px 12px; }
+    .park { text-align:center; font-size:1.4rem; letter-spacing:4px; margin-top:16px; }
+    .town .next, .town .tip { margin-bottom:12px; }
+    /* Place header with a shopkeeper */
+    .place { border:2px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 4px 0 var(--line); margin-bottom:12px; background:var(--cream); }
+    .place .ptop { display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--rc); color:#fff; border-bottom:2px solid var(--line); }
+    .place .ptop b { font-size:1.1rem; display:block; text-shadow:0 1px 0 rgba(0,0,0,.25); }
+    .place .ptop small { font-size:.7rem; font-weight:600; opacity:.9; }
+    .place .pbig { font-size:2rem; background:var(--wc); border:2px solid var(--line); border-radius:12px; width:46px; height:46px; display:grid; place-items:center; }
+    .place .npc { display:flex; gap:10px; align-items:center; padding:8px 12px; background:var(--wc); }
+    .place .npc .who { font-size:2rem; animation:breathe2 2.6s ease-in-out infinite; }
+    .place .npc .say { flex:1; background:#fff; border:2px solid var(--line); border-radius:12px; padding:6px 10px; font-size:.84rem; line-height:1.3; position:relative; }
+    .place .npc .say::before { content:""; position:absolute; left:-8px; top:50%; margin-top:-6px; border:6px solid transparent; border-right-color:var(--line); border-left:0; }
+    .place .npc .say small { display:block; font-size:.62rem; font-weight:700; color:var(--terracotta); text-transform:uppercase; letter-spacing:.06em; }
+    .opt { border:2px solid var(--line); box-shadow:0 3px 0 var(--line); background:var(--cream); border-radius:14px; }
   </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
+    <button class="pill back" id="h-back" data-act="go" data-arg="town">‹ Town</button>
     <div class="lvl" id="h-lvl" aria-label="Studio level"><b><small>LV</small><span id="h-lvnum">1</span></b></div>
     <h1>Yoga Mogul<span id="h-date">Week 1 · Mon</span><i class="xpbar"><b id="h-xp"></b></i></h1>
     <div class="hstats">
@@ -596,7 +645,7 @@
       side:{ shift:-1, extra:-1, priv:-1, earned:0 },
     };
   }
-  const ui = { tab:"today", editing:null, editSlot:null, editFrom:null, pick:null, undo:null, sel:null, segView:"all", lab:[], modal:null, run:null };
+  const ui = { tab:"town", editing:null, editSlot:null, editFrom:null, pick:null, undo:null, sel:null, segView:"all", lab:[], modal:null, run:null };
 
   // ================= Helpers =================
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -981,13 +1030,13 @@
     if (tutActive()) return null;
     if (state.day === 0) return ["🧘", "Welcome to your studio! Two classes are on today's timetable. Tap <b>Open the studio</b> and read the reviews."];
     if (state.daily && !state.daily.checked) return ["🎁", "Your daily check-in is ready. Tap 🎁 at the top. Come back every day to grow your streak."];
-    if (state.money < 60 && state.day > 0) return ["🍔", "Cash is tight. <b>Side hustles</b> (below the timetable) pay double while you're low. Flip burgers or teach a celebrity."];
-    if (scheduledBroken && state.stats.classes < 30) return ["😵", `<b>${scheduledBroken.name}</b> has clunky transitions. In <b>Classes</b>, make each pose start where the last one ended (🧍🧎🛌).`];
-    if (state.stats.lastTurned >= 3) return ["🚪", `You turned away <b>${state.stats.lastTurned}</b> people yesterday. Buy more mats in <b>Studio</b>.`];
+    if (state.money < 60 && state.day > 0) return ["🍔", "Cash is tight. <b>Side hustles</b> at 🍔 Drive-Thru Dharma pay double while you're low. Flip burgers or teach a celebrity."];
+    if (scheduledBroken && state.stats.classes < 30) return ["😵", `<b>${scheduledBroken.name}</b> has clunky transitions. At the <b>🎨 Flow Workshop</b>, make each pose start where the last one ended (🧍🧎🛌).`];
+    if (state.stats.lastTurned >= 3) return ["🚪", `You turned away <b>${state.stats.lastTurned}</b> people yesterday. Buy more mats at the <b>🛠️ Gear Shop</b>.`];
     if (!Object.keys(state.discovered).length && state.day >= 2) return ["🧪", "Try the <b>Trend Lab</b>: combine two ideas into a new class theme. Some become hits."];
-    if (state.staff.length === 1 && state.day >= 3) return state.level >= 2 ? ["🤝", "You can only teach 2 classes a day. Hire an instructor in <b>Studio</b> to fill more slots."]
+    if (state.staff.length === 1 && state.day >= 3) return state.level >= 2 ? ["🤝", "You can only teach 2 classes a day. Hire an instructor at the <b>☕ Chai Café</b> to fill more slots."]
       : ["🏅", "Every student earns studio XP. At <b>level 2</b> you can hire your first instructor."];
-    if (state.feed && Object.keys(state.discovered).length && !state.plan.some(p => p.cls && classById(p.cls) && classById(p.cls).theme)) return ["✨", "None of today's classes has a trend theme. Add one in <b>Classes</b> to pull in trend-chasers."];
+    if (state.feed && Object.keys(state.discovered).length && !state.plan.some(p => p.cls && classById(p.cls) && classById(p.cls).theme)) return ["✨", "None of today's classes has a trend theme. Add one at the <b>🎨 Flow Workshop</b> to pull in trend-chasers."];
     if (state.vibe > 0.5) return ["📱", "Your studio is a <b>hype machine</b>. Trend-chasers love it, but regulars are cancelling. Run some great classes without a theme to win them back."];
     if (state.vibe < -0.5 && state.day > 7) return ["🌿", "You're a <b>beloved local secret</b>. Regulars stay, but a trend theme now and then would bring in new faces."];
     return null;
@@ -1002,16 +1051,19 @@
   const tutC2 = () => classById("c2");
   const TUT = [
     { center:true, text:`Welcome to your very own yoga studio! I'm Marigold, and I'll walk you through your first day. It takes about two minutes.<br><br>Here's the whole game in one line: <b>plan the day → open the studio → read the reviews → improve</b>. Repeat, and grow a wellness empire. You can't fail here, only grow faster or slower.`, next:"Show me around", skip:true },
+    { core:true, target:'.bld[data-arg="today"]', tap:true, skipIf:() => ui.tab !== "town", text:"This is <b>Willowbrook</b>, your little town. Every building is a place to visit: hire staff at the café, buy gear, design classes… Your studio is the big one. <b>Tap it.</b>" },
     { core:true, target:'.slot[data-arg="1"]', text:"This is today's <b>timetable</b>. Each time slot shows who's likely to come (👵×2 means two retirees) and how well your class <b>fits</b> them. <b>Gentle Start</b> fits well. Green is good.", next:"Next" },
     { core:true, target:'.slot[data-arg="2"]', text:"But <b>Power Hour</b> is only a draft, and its fit is low. Unhappy students leave bad reviews and never come back. Let's fix it!", next:"Let's fix it" },
-    { core:true, target:'#tabs [data-arg="classes"]', tap:true, text:"Tap <b>Classes</b> to open your class library." },
+    { core:true, target:'#h-back', tap:true, skipIf:() => ui.tab === "town" || ui.tab === "classes", text:"Classes are designed across the street at the <b>🎨 Flow Workshop</b>. Tap <b>‹ Town</b>." },
+    { core:true, target:'.bld[data-arg="classes"]', tap:true, skipIf:() => ui.tab === "classes", text:"Tap the <b>🎨 Flow Workshop</b>." },
     { core:true, target:'.ccard[data-arg="c2"]', tap:true, skipIf:() => !tutC2(), text:"Open <b>Power Hour</b>." },
     { core:true, target:'.seq', skipIf:() => !tutC2() || ui.editing !== "c2", text:"A class is <b>6 poses</b>. Every pose starts and ends <b>standing 🧍, kneeling 🧎 or lying down 🛌</b>. When one pose starts where the last ended, the link is smooth 🔗. A mismatch is clunky ✕ and students hate it.<br>See the problem? <b>The last slot is empty.</b>", next:"Next" },
     { core:true, target:'.pcard[data-arg="savasana"]', skipIf:() => !tutC2() || ui.editing !== "c2", enter:() => { ui.sel = CLASS_LEN - 1; render(); },
       done:() => tutC2() && tutC2().poses[CLASS_LEN - 1] === "savasana", text:"Every class should end in <b>😌 Savasana</b> (lying still, the best part). The last slot is selected, so tap <b>Savasana</b>." },
     { core:true, target:'.chart', skipIf:() => ui.editing !== "c2", text:"Smooth all the way through! 🔗 This chart is the other half of the puzzle: <b>bars</b> are your class's intensity, and the <b>dashed line</b> is what a crowd wants. Closer means happier. Tap the crowds under the chart any time to compare.", next:"Next" },
     { core:true, target:'[data-act="doneEdit"]', tap:true, skipIf:() => !ui.editing, text:"That's enough design for now. Tap <b>‹ Library</b>." },
-    { core:true, target:'#tabs [data-arg="today"]', tap:true, text:"Back to <b>Today</b>." },
+    { core:true, target:'#h-back', tap:true, skipIf:() => ui.tab === "town" || ui.tab === "today", text:"Nice work. Head back to <b>‹ Town</b>." },
+    { core:true, target:'.bld[data-arg="today"]', tap:true, skipIf:() => ui.tab === "today", text:"And back into <b>your studio</b>." },
     { core:true, target:'.slot[data-arg="2"]', text:"Look at Power Hour's fit now! 🎉 Better classes bring happier students, better reviews, and new <b>members</b> who pay you every day.", next:"Next" },
     { core:true, target:'[data-act="open"]', tap:true, text:"Ready? Tap <b>Open the studio</b>. Your classes play out by themselves, so just watch." },
     { core:true, dim:false, coachTop:true, allowAll:true, done:() => ui.run && ui.run.done, text:"Watch the faces on the mats: 😌 just right · 🙂 close · 😰 too hard · 🥱 too easy · 😵 clunky link · ⭐ joined as a member. <b>⏩</b> speeds it up." },
@@ -1019,11 +1071,13 @@
     { target:'#h-daily', tap:true, skipIf:() => !!(ui.modal && ui.modal.kind === "daily"), enter:() => { if (ui.modal) closeModal(); }, text:"Come back every real day for rewards. Tap <b>🎁</b>: daily check-in, quests and the Daily Flow puzzle live here." },
     { target:'[data-act="checkin"]', tap:true, skipIf:() => !(ui.modal && ui.modal.kind === "daily") || state.daily.checked, text:"Claim your first <b>check-in</b>. Check in on consecutive days to grow a streak that boosts your earnings." },
     { target:'#sheet .btn.wide[data-act="closeModal"]', tap:true, skipIf:() => !ui.modal, text:"Quests refresh daily too. Tap <b>Close</b>." },
-    { target:'#tabs [data-arg="studio"]', text:"<b>Studio</b> is where money goes: more mats, upgrades that build in real time (even while you're away), and staff. Every student earns <b>XP</b>, and <b>level 2</b> lets you hire your first instructor.", next:"Next" },
-    { target:'#tabs [data-arg="lab"]', text:"<b>Trend Lab</b>: mix two ideas (🍺 + 🧘, 🐐 + 🪩…) into a class theme. Hits pull in trend-chasers and can go viral. You get 3 free tests a day.", next:"Next" },
-    { target:'.hustle-panel', text:"Cash running low? <b>Side hustles</b> always pay, and they pay double when you're broke. Flip burgers or teach a celebrity.", next:"Next" },
-    { target:'.week-panel', text:"Each Sunday your week is reviewed against these goals. Every goal met pays a bonus, and missing one costs nothing.", next:"Next" },
-    { center:true, text:`That's the loop:<div class="loop"><div><b>📅</b>Plan</div><div><b>▶</b>Open</div><div><b>📝</b>Read</div><div><b>🔧</b>Improve</div></div>A good next goal: design a class for the crowd that shows up at a time slot you don't use yet. Find <b>❔ How to play</b> on the Today tab any time. Here's a little something to get started. Namaste!`, next:"Let's go! (+💎20 +$100)", finish:true },
+    { target:'#h-back', tap:true, skipIf:() => ui.tab === "town", enter:() => { if (ui.modal) closeModal(); }, text:"Let's take a walk around town. Tap <b>‹ Town</b>." },
+    { target:'.bld[data-arg="cafe"]', text:"The <b>☕ Chai Café</b> has the job board. Every student earns <b>XP</b>, and at <b>level 2</b> instructors start looking for work, so you can teach more classes a day.", next:"Next" },
+    { target:'.bld[data-arg="gear"]', text:"The <b>🛠️ Gear Shop</b> sells mats and upgrades. They build in real time, even while you're away. Badges on buildings tell you when something's worth a visit.", next:"Next" },
+    { target:'.bld[data-arg="lab"]', text:"The <b>📣 Trend Lab</b> mixes two ideas (🍺 + 🧘, 🐐 + 🪩…) into a class theme. Hits pull in trend-chasers and can go viral. 3 free tests a day.", next:"Next" },
+    { target:'.bld[data-arg="diner"]', text:"Cash running low? <b>🍔 Drive-Thru Dharma</b> always has side hustles, and they pay double when you're broke.", next:"Next" },
+    { target:'.bld[data-arg="hall"]', text:"<b>🏛️ Town Hall</b> keeps your studio level, stats and weekly goals. Every goal met pays a bonus, and missing one costs nothing.", next:"Next" },
+    { center:true, text:`That's the loop:<div class="loop"><div><b>📅</b>Plan</div><div><b>▶</b>Open</div><div><b>📝</b>Read</div><div><b>🔧</b>Improve</div></div>A good next goal: design a class for the crowd that shows up at a time slot you don't use yet. Find <b>❔ How to play</b> in your studio or at Town Hall any time. Here's a little something to get started. Namaste!`, next:"Let's go! (+💎20 +$100)", finish:true },
   ];
   const tutActive = () => state && state.tut && !state.tut.done;
   let tutStepShown = -1, tutAdvancing = false;
@@ -1123,7 +1177,9 @@
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.arg === ui.tab));
     const v = $("view"), top = v.scrollTop;
     ensureDaily();
-    v.innerHTML = ({ today:renderToday, classes:renderClasses, lab:renderLab, studio:renderStudio, shop:renderShop })[ui.tab]();
+    if (ui.tab === "studio") ui.tab = "hall";
+    v.innerHTML = (({ town:renderTown, today:renderToday, classes:renderClasses, lab:renderLab, cafe:renderCafe, gear:renderGear, academy:renderAcademy, diner:renderDiner, hall:renderHall, shop:renderShop })[ui.tab] || renderTown)();
+    document.body.classList.toggle("in-town", ui.tab === "town");
     v.scrollTop = top;
     if (ui.modal) renderModal();
     hud();
@@ -1131,6 +1187,7 @@
   }
   function hud() {
     $("h-date").textContent = `Week ${week()} · ${DAYS[dow()]}`;
+    $("h-back").style.display = ui.tab === "town" ? "none" : "";
     const xpP = Math.min(100, state.xp / xpNeed(state.level) * 100);
     $("h-xp").style.width = `${xpP}%`; $("h-lvl").style.setProperty("--p", xpP.toFixed(1)); $("h-lvnum").textContent = state.level;
     $("h-money").textContent = money(state.money);
@@ -1210,10 +1267,7 @@
       ${over.length ? `<p class="warn">${over.map(k => STAFF[k].n).join(", ")}: too many classes today (max ${over.map(k => energyOf(k)).join("/")}).</p>` : ""}
       <div class="go-bar"><button class="btn alt go" data-act="open" ${ready ? "" : "disabled"}>▶ Open the studio <small>${ready} class${ready === 1 ? "" : "es"}</small></button></div>
       ${!state.rested && state.daily.espresso !== state.day ? `<button class="btn ghost wide sm" data-act="adEspresso" style="margin-top:8px">📺 Espresso shot: watch a sponsor for +1 founder class today</button>` : ""}
-      ${hustleHTML()}
-      <div class="panel week-panel" style="margin-top:14px"><div class="row"><b class="grow">🏆 Week ${week()} goals</b><span class="muted">Sunday night</span></div>
-        ${goals.map(g => `<div class="kv"><span>${goalDone(g) ? "✅" : "⬜"} ${g.text}</span></div>`).join("")}
-        <div class="muted" style="margin-top:4px">Each goal: +${money(gr.money)} · ${gemsTxt(gr.gems)} · +20 XP. No penalty for missing one.</div></div>`;
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost sm grow" data-act="go" data-arg="classes">🎨 Flow Workshop</button><button class="btn ghost sm grow" data-act="go" data-arg="diner">🍔 Side hustles</button><button class="btn ghost sm grow" data-act="go" data-arg="hall">🏆 Goals</button></div>`;
   }
 
   function hustleHTML() {
@@ -1234,9 +1288,16 @@
     return `<button class="ccard" data-act="edit" data-arg="${c.id}"><div class="row"><b class="grow">${c.name}</b>${r ? `<span class="chip theme">${r.e} ${r.n}</span>` : ""}</div>
       <div class="seqmini">${seq}</div>${extra}</button>`;
   }
+  function workshopLine() {
+    const bad = state.plan.map(p => p.cls && classById(p.cls)).filter(Boolean).find(c => analyze(c).broken.length);
+    if (bad) return `<b>${bad.name}</b> is on today's timetable with clunky links. Open it and smooth them out.`;
+    const open = state.plan.map((p, si) => [si, forecast(si, p).total]).filter(([si, n]) => !state.plan[si].cls && n >= 3).sort((a, b) => b[1] - a[1])[0];
+    if (open) return `About <b>${Math.round(open[1])} people</b> want a ${SLOTS[open[0]].label} class you don't run. Design one for them: pick the slot at the top of the designer to see who they are.`;
+    return "Each class is 6 poses. Fit the intensity to the crowd, link each pose to the next 🔗, and end in 😌 Savasana.";
+  }
   function renderClasses() {
     if (ui.editing) return renderEditor();
-    return `${introHTML("classes")}<h2>Class library</h2><p class="muted" style="margin-top:-4px">Each class is 6 poses. Fit the intensity to the crowd, link each pose to the next, and end in Savasana.</p>
+    return `${placeHead("classes", workshopLine())}${introHTML("classes")}<h3>Class library</h3>
       ${state.classes.map(c => { const best = Object.keys(SEGS).map(k => [k, segSat(analyze(c), k).sat]).sort((a, b) => b[1] - a[1]).slice(0, 2);
         return classCard(c, `<div class="muted">Best for: ${best.map(([k, s]) => `${SEGS[k].e} ${Math.round(s * 100)}%`).join(" · ")}</div>`); }).join("")}
       <button class="btn wide" data-act="newClass" ${state.classes.length >= MAX_CLASSES ? "disabled" : ""}>＋ Design a new class</button>`;
@@ -1429,7 +1490,7 @@
       return `<div class="trend"><span class="pe">${r.e}</span><div class="grow"><b>${r.n}</b> <span class="stars">${"★".repeat(r.stars)}<span style="opacity:.25">${"★".repeat(3 - r.stars)}</span></span>
         <div class="muted">${r.line}</div><div class="row"><div class="bar grow"><i style="width:${d.fresh * 100}%;background:var(--plum)"></i></div><span class="muted">fresh ${Math.round(d.fresh * 100)}% · used ${d.uses}×</span></div></div></div>`; }).join("");
     const hitsFound = Object.keys(state.discovered).filter(k => RECIPES[k] && RECIPES[k].syn >= 1.3).length;
-    return `${introHTML("lab")}<h2>Trend Lab</h2><p class="muted" style="margin-top:-4px">Combine two ideas into a class theme. Test it with a pop-up class to see if it's a hit, a dud or a lawsuit.</p>
+    return `${placeHead("lab", state.daily.labFree > 0 ? `You've got <b>${state.daily.labFree} free test${state.daily.labFree > 1 ? "s" : ""}</b> today. Mix two ideas into a campaign theme. Ideas marked 📈 are trending right now!` : "Out of free tests today. Hits (★★★) pull in trend-chasers and can go viral, so keep experimenting tomorrow.")}${introHTML("lab")}
       <div class="panel"><div class="mix"><div class="q">${a ? ING[a].e : "?"}</div>+<div class="q">${b ? ING[b].e : "?"}</div></div>
         ${known ? `<p class="muted" style="text-align:center">Already discovered: <b>${recipe(key).n}</b></p>` : ""}
         <button class="btn wide" data-act="test" ${key && !known && (state.daily.labFree > 0 || state.money >= LAB_COST * 2) ? "" : "disabled"}>${key && known ? "Already tried" : state.daily.labFree > 0 ? `Test it · free (${state.daily.labFree} left today)` : `Test it · $${LAB_COST * 2}`}</button>
@@ -1451,7 +1512,7 @@
     return `<h3>Contractors · ${state.projects.length}/${builders()} busy</h3>${list || `<p class="muted" style="margin:0 0 6px">Idle. Start an upgrade or workshop below. Projects keep building while you're away.</p>`}
       ${builders() < 3 ? `<p class="muted" style="margin:0">Want two projects at once? Another contractor is in the <b>Shop</b>.</p>` : ""}`;
   }
-  function renderStudio() {
+  function studioParts() {
     const mem = Object.keys(SEGS).filter(k => state.members[k]).map(k => `${SEGS[k].e}${state.members[k]}`).join(" ") || "none yet";
     const hired = state.staff.map(k => { const s = STAFF[k];
       return `<div class="opt"><span class="pe">${s.e}</span><div class="grow"><b>${s.n}</b><div class="muted">${s.quirk}</div><div class="muted">${s.sal ? `$${s.sal}/class` : "free"} · ${energyOf(k)} classes/day</div></div>
@@ -1469,21 +1530,98 @@
       return `<div class="opt"><span class="pe">${I.e}</span><div class="grow"><b>${I.unlock.n}</b><div class="muted">Unlocks the ${I.n} ingredient in the Trend Lab.</div></div>${buildBtn("ing", k)}</div>`; }).join("");
     const poses = Object.keys(POSES).filter(k => !state.poses.includes(k)).sort((a, b) => POSES[a].cost - POSES[b].cost).map(k => { const p = POSES[k];
       return `<div class="opt"><span class="pe">${p.e}</span><div class="grow"><b>${p.n} workshop</b><div class="muted">${STANCE[p.f]}➜${STANCE[p.t]} · intensity ${p.i} · ${p.tags.join(", ")}</div></div>${buildBtn("pose", k)}</div>`; }).join("");
-    return `${introHTML("studio")}<h2>Your studio</h2>
+    return { mem, hired, apps, goatAd, upg, gear, poses };
+  }
+
+  const Sound = { on:true, play() {} };
+  // ================= Town: little places to visit =================
+  const PLACES = {
+    today:   { n:"Your Studio",      sub:"Today's classes",       e:"🧘", roof:"#c26a48", wall:"#fbe7cf" },
+    classes: { n:"Flow Workshop",    sub:"Design classes",        e:"🎨", roof:"#8a4fa8", wall:"#efe2f6", npc:"🧑‍🎨", who:"Dev the designer" },
+    cafe:    { n:"Chai Café",        sub:"Job board: hire staff",  e:"☕", roof:"#6b4a35", wall:"#f6e6d2", npc:"🧑‍🍳", who:"Bea the barista" },
+    gear:    { n:"Gear Shop",        sub:"Mats & upgrades",       e:"🛠️", roof:"#3a7ca5", wall:"#e2eef6", npc:"👷", who:"Hal the handyman" },
+    academy: { n:"Teacher Academy",  sub:"Learn new poses",       e:"🎓", roof:"#4d5e40", wall:"#e6eedc", npc:"🧑‍🏫", who:"Professor Lotus" },
+    lab:     { n:"Trend Lab",        sub:"Ads & trend themes",    e:"📣", roof:"#d4a04a", wall:"#fff3d6", npc:"🧑‍💻", who:"Pip from marketing" },
+    diner:   { n:"Drive-Thru Dharma", sub:"Side hustles",         e:"🍔", roof:"#c44b3a", wall:"#ffe1d6", npc:"🧔", who:"Manager Moe" },
+    hall:    { n:"Town Hall",        sub:"Level, stats & goals",  e:"🏛️", roof:"#9a8572", wall:"#f1ebe3", npc:"🧑‍⚖️", who:"Mayor Maple" },
+    shop:    { n:"Market",           sub:"Gems & cosmetics",      e:"🛍️", roof:"#d77fa1", wall:"#fbe4ee", npc:"🧕", who:"Stallholder Suri" },
+  };
+  const TOWN_ORDER = ["classes", "cafe", "gear", "academy", "lab", "diner", "hall", "shop"];
+  function placeHead(k, line) {
+    const P = PLACES[k];
+    return `<div class="place" style="--rc:${P.roof};--wc:${P.wall}"><div class="ptop"><span class="pbig">${P.e}</span><div class="grow"><b>${P.n}</b><small>${P.sub}</small></div></div>
+      ${line ? `<div class="npc"><span class="who">${P.npc}</span><div class="say"><small>${P.who}</small>${line}</div></div>` : ""}</div>`;
+  }
+  const cheapestApp = () => Object.keys(STAFF).filter(k => !state.staff.includes(k) && !STAFF[k].premium && STAFF[k].lvl >= 1 && state.level >= STAFF[k].lvl).sort((a, b) => STAFF[a].sal - STAFF[b].sal)[0];
+  const builderFree = () => state.projects.length < builders();
+  function placeBadge(k) {
+    const P = state.plan, ready = P.filter(p => p.cls && p.ins).length;
+    if (k === "today") return ready ? ["▶ Open", "go"] : ["Plan today", "warn"];
+    if (k === "classes") { const bad = P.map(p => p.cls && classById(p.cls)).filter(Boolean).find(c => analyze(c).broken.length); return bad ? ["✕ links", "warn"] : null; }
+    if (k === "cafe") { const c = cheapestApp(); return c && state.money >= STAFF[c].sal * 5 && state.staff.length < 5 ? ["🙋 Hiring", "go"] : null; }
+    if (k === "gear") return builderFree() ? (state.stats.lastTurned >= 2 ? ["🚪 Full!", "warn"] : ["🔨 Crew free", ""]) : ["⏳ Building", ""];
+    if (k === "academy") { const n = Object.keys(POSES).filter(q => !state.poses.includes(q) && POSES[q].cost && state.level >= poseLvl(POSES[q]) && state.money >= projectFor("pose", q).cost).length; return n && builderFree() ? [`📚 ${n} new`, ""] : null; }
+    if (k === "lab") return state.daily.labFree > 0 ? [`🧪 ${state.daily.labFree} free`, "go"] : null;
+    if (k === "diner") return shiftOpen() ? [cashLow() ? "💰 Pay ×2" : "🍔 Shift", cashLow() ? "warn" : ""] : null;
+    if (k === "hall") { const g = weekGoals(week()); return [`🏆 ${g.filter(goalDone).length}/${g.length}`, ""]; }
+    return null;
+  }
+  function renderTown() {
+    const bld = (k, wide) => { const P = PLACES[k], bd = placeBadge(k);
+      return `<button class="bld ${wide ? "wide" : ""}" data-act="go" data-arg="${k}" style="--rc:${P.roof};--wc:${P.wall}">
+        <span class="roof"></span><span class="facade">${wide ? `<span class="awning"></span>` : ""}<span class="big">${P.e}</span><span class="sign">${P.n}</span><small>${P.sub}</small><span class="door"></span></span>
+        ${bd ? `<span class="badge ${bd[1]}">${bd[0]}</span>` : ""}</button>`; };
+    const walkers = ["🚶", "🏃‍♀️", "🧘", "🐕", "🚴", "👵", "🧑‍💼"].map((e, i) => `<span style="animation-delay:${-i * 2.7}s;animation-duration:${15 + (i % 3) * 4}s;${i % 2 ? "animation-direction:reverse;" : ""}">${e}</span>`).join("");
+    const t = tip(), ns = nextStep();
+    return `<div class="town">
+      <div class="townsign">🌳 Willowbrook 🌳<small>Day ${state.day + 1} · ${DAY_FULL[dow()]}</small></div>
+      ${ns && !tutActive() ? `<div class="next"><span class="who">🧘‍♀️</span><div class="say"><small>Marigold says</small>${ns.t}</div><button class="btn sm ${ns.act === "open" ? "alt" : ""}" data-act="go" data-arg="today">Go ›</button></div>`
+        : t && !tutActive() ? `<div class="tip"><span class="e">${t[0]}</span><div>${t[1]}</div></div>` : ""}
+      ${bld("today", true)}
+      <div class="road">${walkers}</div>
+      <div class="street">${TOWN_ORDER.map(k => bld(k)).join("")}</div>
+      <div class="park">🌳 🌷 🪑 🌳 ⛲ 🌳 🌼 🌳</div>
+    </div>`;
+  }
+  function renderCafe() {
+    const S = studioParts(), c = cheapestApp(), L = state.level;
+    const line = L < 2 ? "Nobody's looking for work yet. Reach <b>studio level 2</b> and instructors start pinning their cards to the board."
+      : c && state.money >= STAFF[c].sal * 5 ? `<b>${STAFF[c].e} ${STAFF[c].n}</b> was in this morning asking about work. ${STAFF[c].quirk}`
+      : c ? `Save up <b>${money(STAFF[c].sal * 5)}</b> to hire ${STAFF[c].e} ${STAFF[c].n}. Each instructor teaches 2–3 classes a day.`
+      : "Your team's set for now. New faces arrive as your studio levels up.";
+    return `${placeHead("cafe", line)}<h3>Your team</h3>${S.hired}${S.goatAd}${S.apps ? `<h3>📌 Job board</h3>${S.apps}` : ""}`;
+  }
+  function renderGear() {
+    const S = studioParts();
+    const line = state.stats.lastTurned >= 2 ? `You turned away <b>${state.stats.lastTurned} people</b> yesterday. More <b>mats</b> would fit them in.`
+      : !builderFree() ? "My crew's on it. Projects keep building while you're away. Gems or a sponsor can rush them."
+      : "Crew's free! Upgrades make every class a little nicer, and more mats mean more paying students.";
+    return `${placeHead("gear", line)}${projectsHTML()}<h3>Equipment & upgrades</h3>${S.upg}${S.gear ? `<h3>Trend gear</h3>${S.gear}` : ""}`;
+  }
+  function renderAcademy() {
+    const S = studioParts();
+    const next = Object.keys(POSES).filter(q => !state.poses.includes(q) && POSES[q].cost).sort((a, b) => poseLvl(POSES[a]) - poseLvl(POSES[b]) || POSES[a].cost - POSES[b].cost)[0];
+    const line = !next ? "You've mastered every pose we teach. Namaste!" : state.level < poseLvl(POSES[next]) ? `Come back at <b>level ${poseLvl(POSES[next])}</b> and I'll teach you ${POSES[next].e} <b>${POSES[next].n}</b>.`
+      : `Learn ${POSES[next].e} <b>${POSES[next].n}</b> (${STANCE[POSES[next].f]}➜${STANCE[POSES[next].t]}, intensity ${POSES[next].i}) to give your classes new options.`;
+    return `${placeHead("academy", line)}${projectsHTML()}${S.poses ? `<h3>Workshops</h3>${S.poses}` : `<p class="muted">All poses learned.</p>`}`;
+  }
+  function renderDiner() {
+    return `${placeHead("diner", cashLow() ? "Cash running low? Shifts and private lessons pay <b>double</b> right now. No shame in it!" : "Need quick cash? A shift's open if you want one. Fries don't flip themselves.")}${hustleHTML()}`;
+  }
+  function renderHall() {
+    const S = studioParts(), goals = weekGoals(week()), gr = goalReward(week()), done = goals.filter(goalDone).length;
+    return `${placeHead("hall", `Week ${week()}: <b>${done} of ${goals.length}</b> goals met. We review every Sunday night, and missing one costs you nothing.`)}
+      <div class="panel week-panel"><div class="row"><b class="grow">🏆 Week ${week()} goals</b><span class="muted">Sunday night</span></div>
+        ${goals.map(g => `<div class="kv"><span>${goalDone(g) ? "✅" : "⬜"} ${g.text}</span></div>`).join("")}
+        <div class="muted" style="margin-top:4px">Each goal: +${money(gr.money)} · ${gemsTxt(gr.gems)} · +20 XP.</div></div>
       <div class="panel"><div class="row"><b class="grow">🏅 Studio level ${state.level}</b><span class="muted">${state.xp}/${xpNeed(state.level)} XP</span></div>
         <div class="bar" style="margin:6px 0"><i style="width:${state.xp / xpNeed(state.level) * 100}%;background:var(--gold)"></i></div>
         <div class="muted">Earn XP from every student, new member, trend and finished project.${unlocksAt(state.level + 1).length ? ` Next level unlocks: ${unlocksAt(state.level + 1).join(", ")}.` : ""}</div></div>
-      <div class="panel"><div class="kv"><span>Rating</span><b>★${state.rating.toFixed(2)}</b></div><div class="kv"><span>Members (pay $${DUES}/day each)</span><b>${mem}</b></div>
+      <div class="panel"><div class="kv"><span>Rating</span><b>★${state.rating.toFixed(2)}</b></div><div class="kv"><span>Members (pay $${DUES}/day each)</span><b>${S.mem}</b></div>
         <div class="kv"><span>Vibe</span><b>${vibeLabel(state.vibe)} (${state.vibe >= 0 ? "+" : ""}${state.vibe.toFixed(2)})</b></div><div class="kv"><span>Capacity</span><b>${state.mats} mats</b></div><div class="kv"><span>Studio comfort</span><b>+${Math.round(ambiance() * 100)}% satisfaction</b></div>
         <div class="kv"><span>Drop-in price</span><b>$${price()}${state.shop.investor ? " (premium)" : ""}</b></div></div>
-      ${projectsHTML()}
-      <h3>Staff</h3>${hired}${goatAd}${apps ? `<h3>Applicants</h3>${apps}` : ""}
-      <h3>Upgrades</h3>${upg}
-      ${gear ? `<h3>Trend gear</h3>${gear}` : ""}
-      ${poses ? `<h3>Teacher training</h3>${poses}` : ""}
-      <div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="guide">❔ How to play</button><button class="btn sm ghost" data-act="tutReplay">🎓 Replay tutorial</button><button class="btn sm ghost" data-act="reset" style="opacity:.6">Reset save (prototype)</button></div>`;
+      <div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="guide">❔ How to play</button><button class="btn sm ghost" data-act="tutReplay">🎓 Replay tutorial</button><button class="btn sm ghost" data-act="sound">${Sound.on ? "🔊 Sound on" : "🔇 Sound off"}</button><button class="btn sm ghost" data-act="reset" style="opacity:.6">Reset save (prototype)</button></div>`;
   }
-
   // ================= Shop (all purchases simulated in the prototype) =================
   function renderShop() {
     const sh = state.shop, L = state.level;
@@ -1496,7 +1634,7 @@
     const cos = (kind, table) => Object.keys(table).map(k => { const c = table[k], id = kind === "mat" ? "mat:" + k : k, own = state.cos.owned.includes(id), on = state.cos[kind] === k;
       return `<div class="offer"><span class="sw" style="background:${c.sw}"></span><div class="grow"><b>${c.n}</b></div>
         ${on ? `<span class="chip">Equipped</span>` : own ? `<button class="btn sm ghost" data-act="equip" data-arg="${kind}:${k}">Equip</button>` : c.cost == null ? `<button class="btn sm ghost" data-act="openFlow">🧩 Earn it</button>` : `<button class="btn sm" data-act="gemBuy" data-arg="cos:${kind}:${k}" ${state.gems >= c.cost ? "" : "disabled"}>💎${c.cost}</button>`}</div>`; }).join("");
-    return `${introHTML("shop")}<h2>Shop</h2>
+    return `${placeHead("shop", "Gems buy cosmetics, contractors and shortcuts. Everything here is simulated in this prototype, so nothing costs real money.")}${introHTML("shop")}
       <div class="notice">🧪 Prototype: purchases and ads are simulated. Nothing is charged.</div>
       <div class="panel" style="text-align:center"><div style="font-size:1.6rem;font-weight:900;color:#3a6ea5">${gemsTxt(state.gems)}</div><div class="muted">Free gems come from daily check-ins, quests, level-ups and weekly reviews.</div></div>
       <h3>Offers</h3>${sh.starter ? "" : offer("starter", true)}${offer("vip", !sh.vip)}${offer("investor")}
@@ -1773,14 +1911,14 @@
         ${r.shift ? `<div class="kv"><span>Intensity</span><b>${r.shift > 0 ? "+" : ""}${r.shift} per pose</b></div>` : ""}
         <div class="kv"><span>Viral potential</span><b>${"📱".repeat(Math.max(1, Math.round(r.hype * 5)))}</b></div>
         ${r.risk >= 0.08 ? `<div class="kv"><span>Mishap risk</span><b class="warn">High</b></div>` : ""}</div>
-      <p class="muted">Now available as a class theme. Add it to a class in <b>Classes</b>.</p><button class="btn wide" data-act="closeModal">Nice</button>`);
+      <p class="muted">Now available as a class theme. Add it to a class at the <b>🎨 Flow Workshop</b>.</p><button class="btn wide" data-act="closeModal">Nice</button>`);
   }
 
   document.addEventListener("click", (e) => {
     const el = e.target.closest("[data-act]"); if (!el) return;
     const a = el.dataset.act, arg = el.dataset.arg;
     switch (a) {
-      case "tab": if (ui.modal) { ui.modal = null; $("modal").classList.add("hidden"); } ui.tab = arg; ui.editing = null; ui.editSlot = null; ui.editFrom = null; ui.sel = null; $("view").scrollTop = 0; render(); break;
+      case "go": case "tab": if (ui.modal) { ui.modal = null; $("modal").classList.add("hidden"); } ui.tab = arg; ui.editing = null; ui.editSlot = null; ui.editFrom = null; ui.sel = null; $("view").scrollTop = 0; render(); break;
       case "assign": openModal("assign", +arg); break;
       case "pickCls": { const p = state.plan[ui.modal.data]; p.cls = arg || null; if (p.cls && !p.ins) { const use = energyUse(state.plan); p.ins = state.staff.find(k => (use[k] || 0) < energyOf(k) + (0)) || null; } render(); break; }
       case "pickIns": state.plan[ui.modal.data].ins = arg; render(); break;
@@ -1823,11 +1961,11 @@
       case "place": { ui.undo = null; const c = classById(ui.editing); let i = ui.sel; if (i == null) i = c.poses.indexOf(null); if (i < 0) { ui.pick = ui.pick === arg ? null : arg; render(); break; } ui.pick = null;
         c.poses[i] = arg; Platform.haptic(8);
         const nx = c.poses.indexOf(null, i + 1); ui.sel = nx >= 0 ? nx : (c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null); render(); break; }
-      case "lockedPose": toast(`Unlock ${POSES[arg].n} in Studio → Teacher training (level ${poseLvl(POSES[arg])}).`); break;
+      case "lockedPose": toast(`Learn ${POSES[arg].n} at the 🎓 Teacher Academy (level ${poseLvl(POSES[arg])}).`); break;
       case "segView": ui.segView = arg; render(); break;
       case "theme": classById(ui.editing).theme = arg || null; render(); break;
       case "ing": { const i = ui.lab.indexOf(arg); if (i >= 0) ui.lab.splice(i, 1); else { if (ui.lab.length >= 2) ui.lab.shift(); ui.lab.push(arg); } render(); break; }
-      case "lockedIng": toast(`Unlock ${ING[arg].n} in Studio → Trend gear (level ${ING[arg].unlock.lvl}).`); break;
+      case "lockedIng": toast(`Unlock ${ING[arg].n} at the 🛠️ Gear Shop (level ${ING[arg].unlock.lvl}).`); break;
       case "test": testTrend(); render(); break;
       case "hire": { const s = STAFF[arg], fee = s.sal * 5; if (state.money < fee || state.level < s.lvl) break; state.money -= fee; state.staff.push(arg); toast(`${s.e} ${s.n} joined your studio!`); render(); break; }
       case "fire": if (confirm(`Let ${STAFF[arg].n} go?`)) { state.staff = state.staff.filter(k => k !== arg); state.plan.forEach(p => { if (p.ins === arg) p.ins = null; }); render(); } break;
@@ -1885,7 +2023,7 @@
   });
 
   // Escape / Android back closes the top-most sheet or editor (Capacitor: hook App 'backButton' to the same function).
-  function goBack() { if (!$("ad").classList.contains("hidden")) { closeAd(false); return true; } if (ui.mg) { const M = ui.mg; if (M.kind === "ff" ? (!M.end || M.over) : (M.round === 0 && !M.seq && !M.showing) || M.done) mgClose(); return true; } if (ui.modal) { closeModal(); return true; } if (ui.editing) { const from = ui.editFrom; ui.editing = null; ui.sel = null; ui.editSlot = null; ui.editFrom = null; if (from === "today") ui.tab = "today"; render(); return true; } return false; }
+  function goBack() { if (!$("ad").classList.contains("hidden")) { closeAd(false); return true; } if (ui.mg) { const M = ui.mg; if (M.kind === "ff" ? (!M.end || M.over) : (M.round === 0 && !M.seq && !M.showing) || M.done) mgClose(); return true; } if (ui.modal) { closeModal(); return true; } if (ui.editing) { const from = ui.editFrom; ui.editing = null; ui.sel = null; ui.editSlot = null; ui.editFrom = null; if (from === "today") ui.tab = "today"; render(); return true; } if (ui.tab !== "town") { ui.tab = "town"; render(); return true; } return false; }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") goBack(); });
 
   // ================= Boot =================

@@ -180,3 +180,5 @@ Used in the class editor palette, the sequence slots and the class progress stri
 - Named regulars (Kevin from Accounting, etc.): portraits with 3 "progress" variants.
 - Pilates reformer machine sprite; athleisure leggings pattern swatches; retreat destination postcards (Bali, Sedona, mountain monastery).
 - Guru "renunciation" prestige: wandering founder in robes, mountain backdrop.
+
+| UI-INS | Guru Insight icon (crystal ball / third-eye orb), used on buttons, shop row and out-of-insights sheet | 64, 128 | P2 |

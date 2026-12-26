@@ -591,7 +591,7 @@
       nextId:3, plan:[{cls:null, ins:null}, {cls:"c1", ins:"you"}, {cls:"c2", ins:"you"}, {cls:null, ins:null}, {cls:null, ins:null}],
       discovered:{}, tried:{}, feed:null, viral:0, vibe:0, rested:false, lastDay:null, lastWeek:null, stats:{classes:0, turned:0, lastTurned:0},
       lastSeen:Date.now(), seenTips:{}, tut:{ step:0, done:false },
-      level:1, xp:0, gems:25, projects:[], reno:0, wk:{classes:0}, daily:null, streak:{n:0, last:null}, cal:0, savers:0,
+      level:1, xp:0, gems:25, insights:3, projects:[], reno:0, wk:{classes:0}, daily:null, streak:{n:0, last:null}, cal:0, savers:0,
       shop:{}, cos:{ owned:["classic", "mat:classic"], theme:"classic", mat:"classic" }, levelUps:[],
       side:{ shift:-1, extra:-1, priv:-1, earned:0 },
     };
@@ -635,11 +635,23 @@
   function save() { state.lastSeen = Date.now(); Platform.store.set(SAVE_KEY, state); }
 
   // ================= Progression: XP, levels, projects, dailies =================
+  // 🔮 Guru Insight: a consumable that powers the designer's auto buttons. Free forever from MASTER_LVL.
+  const MASTER_LVL = 8, INSIGHT_PACK = { n:3, gems:15 };
+  const insightFree = () => state.level >= MASTER_LVL;
+  const insightTag = () => insightFree() ? "free" : `🔮${state.insights || 0}`;
+  function useInsight() { if (insightFree()) return true; if ((state.insights || 0) > 0) { state.insights--; return true; } openModal("html", insightOfferHTML()); return false; }
+  function insightOfferHTML() {
+    const adOk = state.daily && state.daily.insightAd !== state.day;
+    return `<div style="text-align:center"><div style="font-size:2.6rem">🔮</div><h2>Out of Guru Insights</h2><p class="muted">A Guru Insight builds the best class your poses allow (✨) or repairs every clunky link (🪄) in one tap. You earn one every studio level, and at <b>level ${MASTER_LVL}</b> they're free forever.</p></div>
+      ${adOk ? `<button class="btn wide" data-act="adInsight" style="margin-bottom:8px">📺 Watch a sponsor: +1 insight (once a day)</button>` : ""}
+      <button class="btn gold wide" data-act="buyInsight" ${state.gems >= INSIGHT_PACK.gems ? "" : "disabled"} style="margin-bottom:8px">Buy ${INSIGHT_PACK.n} insights · 💎${INSIGHT_PACK.gems}</button>
+      <button class="btn ghost wide" data-act="closeModal">I'll design it myself</button>`;
+  }
   function addXP(n) {
     state.xp += Math.round(n);
     while (state.xp >= xpNeed(state.level)) {
       state.xp -= xpNeed(state.level); state.level++;
-      grant({ gems:15, money:100 * state.level }); state.levelUps.push(state.level);
+      grant({ gems:15, money:100 * state.level }); state.insights = (state.insights || 0) + 1; state.levelUps.push(state.level);
     }
   }
   function unlocksAt(L) {
@@ -648,11 +660,12 @@
     for (const k in UPGRADES) if (UPGRADES[k].lvl === L && L > 1) out.push(`${UPGRADES[k].e} ${UPGRADES[k].n}`);
     for (const k in ING) if (ING[k].unlock && ING[k].unlock.lvl === L) out.push(`${ING[k].e} ${ING[k].unlock.n}`);
     for (const k in POSES) if (POSES[k].cost && poseLvl(POSES[k]) === L) out.push(`${POSES[k].e} ${POSES[k].n}`);
+    if (L === MASTER_LVL) out.push("🔮 Master's Eye: free ✨ Build best and 🪄 Fix links");
     return out;
   }
   function levelUpHTML(levels) {
     return levels.map(L => { const u = unlocksAt(L);
-      return `<div class="lvlup"><div style="font-size:1.6rem">🎉</div><b>Studio level ${L}!</b><div class="muted">+${gemsTxt(15)} · +${money(100 * L)}</div>${u.length ? `<div class="muted" style="margin-top:4px">Unlocked: ${u.join(", ")}</div>` : ""}</div>`; }).join("");
+      return `<div class="lvlup"><div style="font-size:1.6rem">🎉</div><b>Studio level ${L}!</b><div class="muted">+${gemsTxt(15)} · +${money(100 * L)} · +1 🔮 Guru Insight</div>${u.length ? `<div class="muted" style="margin-top:4px">Unlocked: ${u.join(", ")}</div>` : ""}</div>`; }).join("");
   }
   function flushLevelUps() {
     if (ui.run || ui.mg || !state.levelUps.length || $("ad").classList.contains("hidden") === false) return;
@@ -1073,7 +1086,7 @@
 
   // One-time intro cards per tab, and the How to play sheet.
   const INTROS = {
-    editor:["👆", "<b>Build by dragging:</b> press and hold a pose, then drop it on a column of the chart. Or tap a pose and a column, in either order. With a column selected, <b>green</b> poses link cleanly and <b>⭐</b> ones also hit the line. The gold <b style='color:#c4861a'>■ line</b> is the best class your poses allow: <b>✨ Build best</b> makes it, <b>🪄 Fix links</b> makes the smallest repair."],
+    editor:["👆", "<b>Build by dragging:</b> press and hold a pose, then drop it on a column of the chart. Or tap a pose and a column, in either order. With a column selected, <b>green</b> poses link cleanly and <b>⭐</b> ones also hit the line. The gold <b style='color:#c4861a'>■ line</b> is the best class your poses allow: <b>✨ Build best</b> makes it, <b>🪄 Fix links</b> makes the smallest repair (each uses a 🔮 Guru Insight)."],
     classes:["🧘", "<b>Classes</b> are 6-pose sequences. Link each pose to the next (🧍🧎🛌), match the intensity a crowd wants, and end in Savasana. Tap a class to edit it."],
     lab:["🧪", "<b>Trend Lab</b>: pick two ingredients and test the combo. Hits (★★★) attract trend-chasers and can go viral, but too many themed classes turn your studio into a \"hype machine\" and regulars leave."],
     studio:["🏠", "<b>Studio</b>: spend money on mats, upgrades and workshops. Projects take real minutes and keep building while you're away. Levels (from XP) unlock staff and gear."],
@@ -1356,7 +1369,7 @@
     return `<div class="row" style="margin-bottom:8px"><button class="btn sm ghost" data-act="doneEdit">${back}</button><h2 class="grow" style="margin:0;text-align:center;font-size:1rem" data-act="rename">${c.name} ✏️</h2><button class="btn sm ghost" data-act="copyClass" title="Make a copy">⧉</button><button class="btn sm ghost" data-act="delClass" title="Delete">🗑</button></div>
       ${introHTML("editor")}<div class="edit-sticky">${tgt}${fitline}${stripHTML(A, D, sel)}
         <p class="muted" style="margin:4px 0 0;font-size:.72rem">${issues.length ? "⚠️ " + issues.join(" · ") + "." : "✨ Clean flow."} ${ui.pick ? `<b>Tap a column to place ${POSES[ui.pick].e} ${POSES[ui.pick].n}.</b>` : sel != null ? "Tap a pose for the highlighted column: green links cleanly, ⭐ also fits the line." : "Tap a pose and a column, in either order."} ${"ontouchstart" in window ? "Or press, hold and drag a pose onto the chart." : "Or drag a pose onto the chart."}</p>
-        <div class="autobar">${A.broken.length ? `<button class="btn sm alt" data-act="autoFix">🪄 Fix ${A.broken.length} link${A.broken.length > 1 ? "s" : ""}</button>` : ""}${D.build && D.build.join() !== c.poses.join() ? `<button class="btn sm gold" data-act="autoBest">✨ Build best (+${Math.max(1, Math.round((D.buildFit - D.fit) * 100))} fit)</button>` : D.build ? `<span class="chip">✨ This is the best you can build</span>` : ""}${ui.undo && ui.undo.id === c.id ? `<button class="btn sm ghost" data-act="autoUndo">↶ Undo</button>` : ""}</div></div>
+        <div class="autobar">${A.broken.length ? `<button class="btn sm alt" data-act="autoFix">🪄 Fix ${A.broken.length} link${A.broken.length > 1 ? "s" : ""} · ${insightTag()}</button>` : ""}${D.build && D.build.join() !== c.poses.join() ? `<button class="btn sm gold" data-act="autoBest">✨ Build best (+${Math.max(1, Math.round((D.buildFit - D.fit) * 100))} fit) · ${insightTag()}</button>` : D.build ? `<span class="chip">✨ This is the best you can build</span>` : ""}${ui.undo && ui.undo.id === c.id ? `<button class="btn sm ghost" data-act="autoUndo">↶ Undo</button>` : ""}</div>${!insightFree() && (A.broken.length || (D.build && D.build.join() !== c.poses.join())) ? `<p class="muted" style="margin:4px 0 0;font-size:.68rem">🔮 Each auto button uses a Guru Insight (you have ${state.insights || 0}). +1 per studio level; free at level ${MASTER_LVL}. Or match the gold line yourself for free.</p>` : ""}</div>
       <div class="palette">${pal}</div>
       ${crowdPanel(A, si, D, fits, fc)}
       <div class="panel"><b>Theme</b> <span class="muted">· from the Trend Lab</span><div class="row" style="margin-top:6px">
@@ -1383,6 +1396,7 @@
     const d = DnD.drag, c = classById(ui.editing); DnD.ghost.remove(); DnD.ghost = null; DnD.drag = null; DnD.suppress = Date.now();
     const el = document.elementFromPoint(x, y), slot = el && el.closest(".pslot"), inSeq = el && el.closest(".seq");
     if (!c) return;
+    ui.undo = null;
     if (slot) { const i = +slot.dataset.slot;
       if (d.kind === "pose") c.poses[i] = d.key; else [c.poses[i], c.poses[d.i]] = [c.poses[d.i], c.poses[i]];
       Platform.haptic(8); }
@@ -1486,6 +1500,8 @@
       <h3>Offers</h3>${sh.starter ? "" : offer("starter", true)}${offer("vip", !sh.vip)}${offer("investor")}
       <h3>Gems</h3><div class="gems-grid">${packs}</div>
       <h3>Spend gems</h3>
+      <div class="offer"><span class="pe">🔮</span><div class="grow"><b>${INSIGHT_PACK.n} Guru Insights</b><div class="muted">${insightFree() ? "Free forever: you have Master's Eye." : `One-tap ✨ Build best or 🪄 Fix links in the class designer. You have ${state.insights || 0}. Free at level ${MASTER_LVL}.`}</div></div>
+        ${insightFree() ? `<span class="chip">Free</span>` : `<button class="btn sm" data-act="buyInsight" ${state.gems >= INSIGHT_PACK.gems ? "" : "disabled"}>💎${INSIGHT_PACK.gems}</button>`}</div>
       ${spend("cashS", "💵", `Cash injection · ${money(300 * L)}`, "Scales with your studio level.", 20)}
       ${spend("cashL", "💰", `Angel investor · ${money(1600 * L)}`, "Scales with your studio level.", 90)}
       ${spend("goat", "🐐", "The Goat (instructor)", STAFF.goat.quirk, 400, state.staff.includes("goat"))}
@@ -1788,18 +1804,21 @@
       case "autoFix": case "autoBest": { const c = classById(ui.editing), D = chartData(analyze(c), ui.editSlot);
         const seq = a === "autoFix" ? bestClass(D.w, c.theme, c.poses, 0.8, 6) : D.build;
         if (!seq || seq.join() === c.poses.join()) { toast("That's already the best version."); break; }
+        const paid = !insightFree(); if (!useInsight()) break;
         const n = seq.filter((k, i) => c.poses[i] !== k).length;
-        ui.undo = { id:c.id, poses:c.poses.slice() }; c.poses = seq.slice(); ui.sel = null; ui.pick = null; Platform.haptic(15);
+        ui.undo = { id:c.id, poses:c.poses.slice(), paid }; c.poses = seq.slice(); ui.sel = null; ui.pick = null; Platform.haptic(15);
         toast(`${a === "autoFix" ? "🪄 Fixed" : "✨ Rebuilt"}: ${n} pose${n > 1 ? "s" : ""} changed.`); render(); break; }
-      case "autoUndo": { const c = classById(ui.editing); if (ui.undo && c && ui.undo.id === c.id) c.poses = ui.undo.poses; ui.undo = null; render(); break; }
-      case "pslot": { const i = +arg, c = classById(ui.editing);
+      case "adInsight": watchAd(() => { state.insights = (state.insights || 0) + 1; state.daily.insightAd = state.day; if (ui.modal) closeModal(); toast("🔮 +1 Guru Insight"); }); break;
+      case "buyInsight": { if (state.gems < INSIGHT_PACK.gems) { toast("Not enough gems."); break; } state.gems -= INSIGHT_PACK.gems; state.insights = (state.insights || 0) + INSIGHT_PACK.n; if (ui.modal && ui.modal.kind === "html") closeModal(); toast(`🔮 +${INSIGHT_PACK.n} Guru Insights`); render(); break; }
+      case "autoUndo": { const c = classById(ui.editing); if (ui.undo && c && ui.undo.id === c.id) { c.poses = ui.undo.poses; if (ui.undo.paid) { state.insights = (state.insights || 0) + 1; toast("↶ Undone. 🔮 Insight refunded."); } } ui.undo = null; render(); break; }
+      case "pslot": { ui.undo = null; const i = +arg, c = classById(ui.editing);
         if (ui.pick) { c.poses[i] = ui.pick; ui.pick = null; ui.sel = c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null; Platform.haptic(8); render(); break; }
         if (ui.sel == null) ui.sel = i;
         else if (ui.sel === i) { if (c.poses[i]) c.poses[i] = null; else ui.sel = null; }
         else if (c.poses[ui.sel] || c.poses[i]) { [c.poses[i], c.poses[ui.sel]] = [c.poses[ui.sel], c.poses[i]]; ui.sel = null; }
         else ui.sel = i;
         render(); break; }
-      case "place": { const c = classById(ui.editing); let i = ui.sel; if (i == null) i = c.poses.indexOf(null); if (i < 0) { ui.pick = ui.pick === arg ? null : arg; render(); break; } ui.pick = null;
+      case "place": { ui.undo = null; const c = classById(ui.editing); let i = ui.sel; if (i == null) i = c.poses.indexOf(null); if (i < 0) { ui.pick = ui.pick === arg ? null : arg; render(); break; } ui.pick = null;
         c.poses[i] = arg; Platform.haptic(8);
         const nx = c.poses.indexOf(null, i + 1); ui.sel = nx >= 0 ? nx : (c.poses.indexOf(null) >= 0 ? c.poses.indexOf(null) : null); render(); break; }
       case "lockedPose": toast(`Unlock ${POSES[arg].n} in Studio → Teacher training (level ${poseLvl(POSES[arg])}).`); break;

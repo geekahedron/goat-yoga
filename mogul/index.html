@@ -636,7 +636,7 @@
 
   // ================= Progression: XP, levels, projects, dailies =================
   // 🔮 Guru Insight: a consumable that powers the designer's auto buttons. Free forever from MASTER_LVL.
-  const MASTER_LVL = 8, INSIGHT_PACK = { n:3, gems:15 };
+  const MASTER_LVL = 12, INSIGHT_PACK = { n:3, gems:15 };
   const insightFree = () => state.level >= MASTER_LVL;
   const insightTag = () => insightFree() ? "free" : `🔮${state.insights || 0}`;
   function useInsight() { if (insightFree()) return true; if ((state.insights || 0) > 0) { state.insights--; return true; } openModal("html", insightOfferHTML()); return false; }
@@ -799,12 +799,14 @@
     const last = poses[poses.length - 1];
     return { poses, eff, links, broken, t, empties:CLASS_LEN - filled.length, dupes:filled.length - new Set(filled).size, endRest:!!(last && last.rest) };
   }
+  // Average intensity miss that drops the shape score to 0. Lower = design matters more.
+  const SHAPE_TOL = 1.7;
   // A crowd's fit, split into named parts (they add up to the score before the instructor).
   function segParts(A, k) {
     const g = SEGS[k]; let abs = 0, signed = 0, n = 0, likes = 0;
     A.poses.forEach((p, i) => { if (!p) return; const d = A.eff[i] - g.curve[i]; abs += Math.abs(d); signed += d; n++; p.tags.forEach(tg => { if (g.likes.includes(tg)) likes++; }); });
     if (!n) return null;
-    const shape = Math.max(0, 1 - (abs / n) / 2.2);
+    const shape = Math.max(0, 1 - (abs / n) / SHAPE_TOL);
     return { diff:signed / n, shape, links:-shape * 0.1 * A.broken.length, empty:-0.12 * A.empties, dupes:-0.06 * A.dupes, likes:Math.min(0.1, likes * 0.02), end:A.endRest ? 0.06 : -0.1,
       theme:A.t ? (A.t.app[k] || 0) * 0.1 * A.t.fresh : 0, studio:ambiance(),
       hype:state.vibe > 0.3 && g.trendy < 0.5 ? -(state.vibe - 0.3) * 0.3 : 0 }; // "it's become an Instagram studio"
@@ -1257,7 +1259,7 @@
   }
   // Intensity match a class would get by sitting exactly on the best-mix line (a split crowd can't reach 100%).
   function bestShape(mx, w) { const ks = Object.keys(SEGS).filter(k => w[k] > 0.05), tot = sum(ks.map(k => w[k]));
-    return tot ? sum(ks.map(k => w[k] * Math.max(0, 1 - (sum(mx.map((v, i) => Math.abs(v - SEGS[k].curve[i]))) / CLASS_LEN) / 2.2))) / tot : 1; }
+    return tot ? sum(ks.map(k => w[k] * Math.max(0, 1 - (sum(mx.map((v, i) => Math.abs(v - SEGS[k].curve[i]))) / CLASS_LEN) / SHAPE_TOL))) / tot : 1; }
   function mixFit(A, w) { const ks = Object.keys(SEGS).filter(k => w[k] > 0.05), tot = sum(ks.map(k => w[k])); return tot ? sum(ks.map(k => segSat(A, k).sat * w[k])) / tot : 0; }
   // tgt: the curve the bars are judged against; overlays: other crowds' curves drawn underneath.
   function chartSVG(A, tgt, overlays = [], o = {}) {
@@ -1927,7 +1929,7 @@
   }, 1000);
 
   // Test hooks for automated playtests
-  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, forecast, analyze, segSat, segParts, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, tutGo, tutStart, tutEnd, get tutStepNo() { return state.tut.step; }, TUT, sideIntro, ffPay, pvBase, cashLow, watchAd, closeAd,
+  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, bestClass, freshState, forecast, analyze, segSat, segParts, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, tutGo, tutStart, tutEnd, get tutStepNo() { return state.tut.step; }, TUT, sideIntro, ffPay, pvBase, cashLow, watchAd, closeAd,
     shift(ms) { timeShift += ms; }, SEGS, POSES, ING, STAFF, UPGRADES, ui };
 })();
 </script>

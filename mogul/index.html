@@ -369,7 +369,7 @@
     .pill.back { background:var(--terracotta); color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.25); padding:5px 10px; }
     body:not(.in-town) #hud h1 { display:none; }
     .town { margin:-12px -12px -24px; padding:10px 12px 28px; min-height:calc(100% + 36px);
-      background:linear-gradient(180deg, #bfe3f5 0, #e4f3fa 150px, #b9d99a 150px, #a9cf87 100%); }
+      background:linear-gradient(180deg, var(--sky, #bfe3f5) 0, #f4fafc 150px, var(--grass, #b9d99a) 150px, var(--grass, #a9cf87) 100%); }
     .townsign { margin:0 auto 10px; width:max-content; background:#6b4a35; color:#fff3d6; border:2px solid var(--line); border-radius:12px; padding:4px 16px 5px; font-weight:700; font-size:1.05rem; box-shadow:0 4px 0 var(--line); text-align:center; transform:rotate(-1.5deg); }
     .townsign small { display:block; font-size:.66rem; font-weight:600; color:#f3d08a; }
     .bld { position:relative; border:0; background:none; padding:0; display:flex; flex-direction:column; align-items:stretch; width:100%; transition:transform .12s; }
@@ -413,6 +413,18 @@
     .confetti { position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden; }
     .confetti i { position:absolute; top:-14px; width:8px; height:13px; border-radius:2px; animation:fall linear forwards; }
     @keyframes fall { to { transform:translate(var(--dx), 105vh) rotate(var(--r)); } }
+    .road.short { height:30px; margin-top:16px; }
+    .towncard { display:flex; gap:10px; align-items:center; border:2px solid var(--line); border-radius:16px; padding:10px; box-shadow:0 4px 0 var(--line);
+      background:linear-gradient(180deg, var(--sky) 0 45%, var(--grass) 45%); }
+    .towncard .grow { background:rgba(255,255,255,.9); border-radius:10px; padding:6px 8px; }
+    .towncard .te { font-size:2.2rem; width:44px; text-align:center; }
+    .towncard.locked { filter:grayscale(.7); opacity:.75; }
+    .towncard.next { box-shadow:0 0 0 3px var(--gold), 0 4px 0 var(--line); }
+    .route { height:22px; width:6px; margin:0 auto; background:repeating-linear-gradient(180deg, var(--line) 0 5px, transparent 5px 10px); opacity:.5; }
+    .planner .opt { display:flex; gap:8px; align-items:flex-start; text-align:left; width:100%; margin-top:6px; }
+    .planner .opt .te { font-size:1.7rem; width:34px; text-align:center; }
+    .planner .opt.on { box-shadow:0 0 0 3px var(--gold); background:#fff8e6; }
+    .planner .opt[disabled] { opacity:.5; }
   </style>
 </head>
 <body>
@@ -467,6 +479,26 @@
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const DAY_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const STANCE = { stand:"🧍", kneel:"🧎", floor:"🛌" };
+  // ================= Franchise: one studio per town; bigger towns pay far more =================
+  const TOWNS = [
+    { k:"willow", n:"Willowbrook",     e:"🌳", mult:1,   cost:0,        lvl:1,  sky:"#bfe3f5", grass:"#b9d99a", blurb:"A sleepy village with one bakery. Where it all began." },
+    { k:"maple",  n:"Maple Heights",   e:"🍁", mult:3,   cost:8000,     lvl:5,  sky:"#f8dcc0", grass:"#d8c07e", blurb:"Leafy suburb: minivans, book clubs, very stressed parents." },
+    { k:"river",  n:"Riverside",       e:"🌊", mult:8,   cost:60000,    lvl:8,  sky:"#bfe7ea", grass:"#9fd3b2", blurb:"Canal-side lofts and craft breweries. Trend-chasers everywhere." },
+    { k:"harbor", n:"Harbor City",     e:"⚓", mult:20,  cost:320000,   lvl:11, sky:"#cfe0f5", grass:"#a9c3a0", blurb:"Ferries, fish markets and a booming wellness scene." },
+    { k:"metro",  n:"Metro Downtown",  e:"🏙️", mult:50,  cost:1600000,  lvl:14, sky:"#d9d4ee", grass:"#b8b8b0", blurb:"Glass towers full of office burnouts with expense accounts." },
+    { k:"sky",    n:"Skyline Heights", e:"🌆", mult:120, cost:5000000,  lvl:17, sky:"#f5d0e0", grass:"#c8c0d8", blurb:"Penthouse studios. Celebrities. Oat-milk fountains." },
+  ];
+  // Studio types: same poses and classes, different crowds, prices and room size.
+  const STYPES = {
+    yoga:   { n:"Yoga Studio",       e:"🧘", lvl:1,  price:1,    mats:0,  sat:0,    crowd:{},                                                        desc:"The classic. Every crowd shows up a little." },
+    goat:   { n:"Goat Yoga Barn",    e:"🐐", lvl:5,  price:1.1,  mats:0,  sat:.05,  crowd:{ influencers:1.8, parents:1.5, artsy:1.4, bros:.6, office:.9 }, desc:"Goats wander the mats. Influencers and families queue round the block." },
+    spin:   { n:"Spin Studio",       e:"🚴", lvl:6,  price:.9,   mats:4,  sat:0,    crowd:{ bros:1.7, office:1.4, retirees:.5, artsy:.7 },          desc:"Bikes, beats and yoga cool-downs. Big rooms, cheaper drop-ins." },
+    hot:    { n:"Hot Yoga Loft",     e:"🔥", lvl:8,  price:1.25, mats:0,  sat:0,    crowd:{ bros:1.4, influencers:1.4, retirees:.4, parents:.6 },   desc:"40°C and proud. Premium prices; seniors stay away." },
+    zen:    { n:"Zen Garden Retreat", e:"🪷", lvl:10, price:1.15, mats:-2, sat:.04,  crowd:{ retirees:1.8, parents:1.4, office:1.3, bros:.5 },      desc:"Koi pond, gong, silence. Calm crowds who stay members for years." },
+    aerial: { n:"Aerial Silks Studio", e:"🎪", lvl:12, price:1.35, mats:-2, sat:.02, crowd:{ artsy:1.8, influencers:1.6, retirees:.3, bros:.8 },     desc:"Hammocks from the ceiling. Small rooms, top prices, very photogenic." },
+    gym:    { n:"Power Gym",         e:"🏋️", lvl:14, price:.85,  mats:6,  sat:0,    crowd:{ bros:2.1, office:1.2, retirees:.6, artsy:.5, influencers:.8 }, desc:"Squat racks plus a yoga room. Huge capacity, Gym Bro heaven." },
+  };
+  const STUDIO_KEYS = ["plan", "staff", "mats", "upgrades", "reno", "members", "rating", "vibe", "viral", "rested", "projects"];
   const PRICE = 15, DUES = 5, CLASS_LEN = 6, LAB_COST = 60, CHURN = 0.03, JOIN = 0.14;
 
   // Each crowd wants a different intensity curve across the 6 poses of a class.
@@ -574,6 +606,30 @@
     gary:     { n:"Gary the Guru", e:"🧔", sal:36, en:2, ch:.09, aff:{}, flaky:.12, lvl:6, quirk:"Everyone feels it. 12% chance he just doesn't show up." },
     priya:    { n:"Priya", e:"🙏", sal:50, en:3, ch:.1, aff:{office:.08, parents:.08}, lvl:6, quirk:"Namaste anyway. Great with every crowd." },
     goat:     { n:"The Goat", e:"🐐", sal:0, en:3, ch:.12, aff:{artsy:.15, influencers:.2, parents:.1}, viral:2, premium:true, quirk:"Exclusive. Doesn't know it's an instructor. Free, tireless, and its classes go viral twice as often." },
+    ananda:   { n:"Master Ananda", e:"🧘‍♂️", sal:40, en:4, ch:.12, aff:{retirees:.08, office:.08}, head:"yoga", premium:true, quirk:"Trained in Rishikesh for 20 years. Never raises his voice." },
+    lotus:    { n:"Lotus Lee", e:"👩‍🏫", sal:45, en:4, ch:.1, aff:{artsy:.1, parents:.1}, head:"yoga", premium:true, quirk:"Runs her studio like a warm, slightly chaotic family." },
+    fern:     { n:"Farmer Fern", e:"👩‍🌾", sal:40, en:4, ch:.1, aff:{parents:.15, artsy:.1}, head:"goat", premium:true, quirk:"Raised every goat by hand. Knows them all by name." },
+    gruff:    { n:"Billy Gruff", e:"🧔", sal:45, en:4, ch:.08, aff:{influencers:.18, bros:.08}, head:"goat", premium:true, quirk:"Bearded, gruff, secretly the goats' favorite." },
+    velo:     { n:"Coach Velo", e:"🚴‍♀️", sal:45, en:4, ch:.1, aff:{office:.15, bros:.08}, head:"spin", premium:true, quirk:"Her playlists have BPM spreadsheets." },
+    watts:    { n:"Max Watts", e:"⚡", sal:50, en:4, ch:.08, aff:{bros:.2}, head:"spin", premium:true, quirk:"Yells 'MORE WATTS!' then leads a lovely Savasana." },
+    blaze:    { n:"Blaze", e:"🦸", sal:55, en:4, ch:.1, aff:{bros:.15, influencers:.1}, head:"hot", premium:true, quirk:"Has never once been seen sweating." },
+    sol:      { n:"Sahara Sol", e:"🧖‍♀️", sal:55, en:4, ch:.12, aff:{influencers:.12, artsy:.08}, head:"hot", premium:true, quirk:"Calls the thermostat 'the sun'. Treats it with respect." },
+    haru:     { n:"Monk Haru", e:"🧑‍🦲", sal:55, en:4, ch:.14, aff:{retirees:.12, office:.1}, head:"zen", premium:true, quirk:"Rings the gong exactly once per class. It is enough." },
+    moon:     { n:"Grandmother Moon", e:"🧓", sal:50, en:4, ch:.12, aff:{parents:.15, retirees:.1}, head:"zen", premium:true, quirk:"Brings homemade tea. Remembers everyone's birthday." },
+    celeste:  { n:"Celeste", e:"🧚", sal:65, en:4, ch:.12, aff:{artsy:.15, influencers:.12}, head:"aerial", premium:true, quirk:"Ex-circus. Hangs upside down to think." },
+    ari:      { n:"Ari Swing", e:"🤸", sal:60, en:4, ch:.1, aff:{influencers:.2}, head:"aerial", premium:true, quirk:"Every class ends with a group photo in the silks." },
+    ivan:     { n:"Iron Ivan", e:"🦾", sal:65, en:4, ch:.08, aff:{bros:.22}, head:"gym", premium:true, quirk:"Deadlifts 300kg. Cries at Savasana music." },
+    brenda:   { n:"Brick Brenda", e:"🏋️‍♀️", sal:60, en:4, ch:.1, aff:{office:.15, bros:.1}, head:"gym", premium:true, quirk:"Turns office workers into weekend warriors." },
+    tamsin:   { n:"Coach Tamsin", e:"👩‍🦰", sal:30, en:3, ch:.05, aff:{parents:.15, office:.08}, lvl:5, town:"maple", quirk:"Runs a stroller-yoga class that has a waiting list." },
+    raj:      { n:"Sunny Raj", e:"😎", sal:34, en:3, ch:.07, aff:{}, lvl:6, town:"maple", quirk:"Unshakeably cheerful. Every crowd likes him a bit." },
+    rae:      { n:"River Rae", e:"🧜‍♀️", sal:38, en:3, ch:.05, aff:{artsy:.15, influencers:.12}, lvl:8, town:"river", quirk:"Teaches paddleboard yoga on weekends. Very photogenic." },
+    dmitri:   { n:"Dmitri", e:"🏋️", sal:40, en:3, ch:.05, aff:{bros:.15, athletes:.15}, lvl:9, town:"river", quirk:"Former powerlifter. Surprisingly gentle hands-on adjustments." },
+    nadia:    { n:"Nadia", e:"🧕", sal:45, en:3, ch:.08, aff:{retirees:.1, office:.1}, lvl:11, town:"harbor", quirk:"Calm as a harbor at dawn. Students fall asleep in Savasana." },
+    cappy:    { n:"Captain Calm", e:"👨‍✈️", sal:45, en:3, ch:.06, aff:{athletes:.12, bros:.08}, lvl:12, town:"harbor", quirk:"Retired ferry captain. Shouts 'steady as she goes!' during balances." },
+    zoe:      { n:"Zen Zoe", e:"👩‍💻", sal:55, en:3, ch:.08, aff:{office:.18}, lvl:14, town:"metro", quirk:"Teaches lunchtime classes in a blazer. Office Burnouts worship her." },
+    marcus:   { n:"Marcus", e:"🕺", sal:55, en:3, ch:.07, aff:{influencers:.15, artsy:.1}, lvl:15, town:"metro", quirk:"His playlists trend on their own." },
+    aurora:   { n:"Aurora", e:"👸", sal:70, en:3, ch:.12, aff:{influencers:.15}, lvl:18, town:"sky", quirk:"Taught three pop stars. Won't say which." },
+    kenji:    { n:"Kenji", e:"🧑‍🎤", sal:70, en:3, ch:.1, aff:{athletes:.1, artsy:.1}, lvl:19, town:"sky", quirk:"Former stage dancer. His flows look like choreography." },
     juniper:  { n:"Juniper", e:"🤸", sal:45, en:3, ch:.06, aff:{artsy:.15, athletes:.12}, lvl:6, quirk:"Arm balances look easy when she does them." },
   };
 
@@ -643,7 +699,7 @@
       nextId:3, plan:[{cls:null, ins:null}, {cls:"c1", ins:"you"}, {cls:"c2", ins:"you"}, {cls:null, ins:null}, {cls:null, ins:null}],
       discovered:{}, tried:{}, feed:null, viral:0, vibe:0, rested:false, lastDay:null, lastWeek:null, stats:{classes:0, turned:0, lastTurned:0},
       lastSeen:Date.now(), seenTips:{}, tut:{ step:0, done:false },
-      level:1, xp:0, gems:25, insights:3, projects:[], reno:0, wk:{classes:0}, daily:null, streak:{n:0, last:null}, cal:0, savers:0,
+      level:1, xp:0, gems:25, insights:3, studios:[{ town:"willow" }], cur:0, projects:[], reno:0, wk:{classes:0}, daily:null, streak:{n:0, last:null}, cal:0, savers:0,
       shop:{}, cos:{ owned:["classic", "mat:classic"], theme:"classic", mat:"classic" }, levelUps:[],
       side:{ shift:-1, extra:-1, priv:-1, earned:0 },
     };
@@ -662,10 +718,15 @@
   function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const membersTotal = () => sum(Object.values(state.members));
   const classById = (id) => state.classes.find(c => c.id === id);
-  const capacity = () => state.mats;
-  const ambiance = () => sum(Object.keys(state.upgrades).map(k => (UPGRADES[k].sat || 0))) + 0.02 * state.reno;
+  const capacity = () => Math.max(4, state.mats + studioType().mats);
+  const ambiance = () => studioType().sat + sum(Object.keys(state.upgrades).map(k => (UPGRADES[k].sat || 0))) + 0.02 * state.reno;
   const demandBoost = () => sum(Object.keys(state.upgrades).map(k => (UPGRADES[k].demand || 0))) + 0.05 * state.reno;
-  const price = () => PRICE * (state.shop.investor ? 1.25 : 1);
+  const town = () => TOWNS.find(t => t.k === (state.studios[state.cur] || {}).town) || TOWNS[0];
+  const townTier = () => Math.max(0, TOWNS.indexOf(town()));
+  const studioType = () => STYPES[(state.studios[state.cur] || {}).type] || STYPES.yoga;
+  const headFee = (T) => Math.round(T.cost * 0.15);
+  const price = () => Math.round(PRICE * (state.shop.investor ? 1.25 : 1) * town().mult * studioType().price);
+  const dues = () => Math.round(DUES * town().mult * studioType().price);
   const gemsTxt = (n) => `💎${n}`;
   let timeShift = 0; // test hook: pretend the clock moved
   const now = () => Date.now() + timeShift;
@@ -726,7 +787,7 @@
   }
   function projectFor(kind, key) {
     if (kind === "up") { const u = UPGRADES[key], n = key === "mats" ? (state.mats - 6) / 2 : key === "reno" ? state.reno : 0;
-      return { n:key === "reno" ? `${u.n} ${state.reno + 1}` : u.n, e:u.e, cost:typeof u.cost === "function" ? u.cost(n) : u.cost, mins:typeof u.mins === "function" ? u.mins(n) : u.mins, lvl:u.lvl }; }
+      return { n:key === "reno" ? `${u.n} ${state.reno + 1}` : u.n, e:u.e, cost:Math.round((typeof u.cost === "function" ? u.cost(n) : u.cost) * Math.pow(town().mult, 0.75)), mins:typeof u.mins === "function" ? u.mins(n) : u.mins, lvl:u.lvl }; }
     if (kind === "ing") { const I = ING[key]; return { n:I.unlock.n, e:I.e, cost:I.unlock.cost, mins:Math.round(I.unlock.cost / 15), lvl:I.unlock.lvl }; }
     const P = POSES[key]; return { n:`${P.n} workshop`, e:P.e, cost:P.cost, mins:poseMins(P), lvl:poseLvl(P) };
   }
@@ -894,7 +955,7 @@
     const out = {};
     for (const k in SEGS) {
       const g = SEGS[k];
-      let d = g.base * g.when[si] * rep * mk * (weekend ? g.wkend : 1) * 0.72;
+      let d = g.base * g.when[si] * rep * mk * (weekend ? g.wkend : 1) * 0.72 * (1 + 0.15 * townTier()) * (studioType().crowd[k] ?? 1);
       if (k === "influencers" && state.rating < 3.4) d *= 0.4;
       if (t) { d *= Math.max(0.25, 1 + (t.app[k] || 0) * t.fresh * t.feed); d *= 1 + t.hype * g.trendy * t.fresh * t.feed * 0.6; }
       if (state.viral > 0) d *= 1 + 0.6 * g.trendy;
@@ -976,7 +1037,44 @@
     if (people.length >= cap) questProg("full");
     return { si, xp, clsName:cls.name, ins:p.ins, A, people, turned, revenue, cost, joined, left, avg, review, events };
   }
+  // Swap a studio's own fields in and out of the top-level state, so every system works on "the studio you're in".
+  function studioSnap() { const o = {}; STUDIO_KEYS.forEach(k => o[k] = state[k]); return o; }
+  function studioLoad(rec) { STUDIO_KEYS.forEach(k => { if (rec[k] !== undefined) state[k] = rec[k]; }); }
+  function stashStudio() { state.studios[state.cur] = { ...state.studios[state.cur], ...studioSnap() }; }
+  function switchStudio(i) { if (i === state.cur || !state.studios[i]) return; stashStudio(); state.cur = i; studioLoad(state.studios[i]); tickProjects(); }
+  function newStudioRec(tk, type, head) { return { town:tk, type, head, plan:SLOTS.map(() => ({ cls:null, ins:null })), staff:["you", head], mats:6, upgrades:{}, reno:0, members:{}, rating:3.4, vibe:0, viral:0, rested:false, projects:[] }; }
+  const hiredAnywhere = (k) => state.staff.includes(k) || state.studios.some((r, i) => i !== state.cur && r.staff && r.staff.includes(k));
+  // Every other studio opens too, with its own staff. The founder is wherever you are, so their classes there are skipped.
+  function runFranchise() {
+    const out = [], me = state.cur, lt = state.stats.lastTurned, tt = state.stats.turned;
+    stashStudio();
+    state.studios.forEach((r, i) => {
+      if (i === me || !r.plan) return;
+      state.cur = i; studioLoad(state.studios[i]);
+      const saved = state.plan; state.plan = state.plan.map(p => p.ins === "you" ? { cls:null, ins:null } : p);
+      const d = studioDay(); state.plan = saved;
+      const net = d.revenue + d.dues - d.cost;
+      out.push({ i, n:town().n, e:town().e, net, people:d.slots.reduce((a, x) => a + (x.people ? x.people.length : 0), 0), joined:d.joined, classes:d.slots.filter(x => !x.skipped).length });
+      state.studios[i] = { ...state.studios[i], ...studioSnap(), lastNet:net };
+    });
+    state.cur = me; studioLoad(state.studios[me]);
+    state.stats.lastTurned = lt; state.stats.turned = tt;
+    return out;
+  }
   function openStudio() {
+    const franchise = state.studios.length > 1 ? runFranchise() : [];
+    const res = studioDay(); res.franchise = franchise;
+    state.studios[state.cur].lastNet = res.revenue + res.dues - res.cost;
+    for (const k in state.discovered) state.discovered[k].fresh = Math.min(1, state.discovered[k].fresh + 0.06);
+    res.ratingAfter = state.rating;
+    state.lastDay = res;
+    state.day++;
+    if (dow() === 0) res.weekly = endWeek(res.w);
+    res.levelUps = state.levelUps.splice(0);
+    save();
+    return res;
+  }
+  function studioDay() {
     const used = {}, res = { day:state.day, w:week(), dow:dow(), slots:[], revenue:0, cost:0, dues:0, joined:0, left:0, events:[], ratingBefore:state.rating, turned:0, xp:0 };
     // Natural churn: people move, get busy, or their New Year's resolution expires.
     for (const k in state.members) { let n = state.members[k]; for (let i = 0; i < state.members[k]; i++) if (rnd() < CHURN * (state.vibe > 0 ? 1 + state.vibe * (0.6 + SEGS[k].trendy * 2) : 1 + state.vibe * 0.5)) n--; res.left += state.members[k] - n; state.members[k] = n; }
@@ -986,19 +1084,12 @@
       if (r.skipped) { res.events.push(r.note); return; }
       res.xp += r.xp; res.revenue += r.revenue; res.cost += r.cost; res.joined += r.joined; res.left += r.left; res.turned += r.turned; res.events.push(...r.events);
     });
-    res.dues = membersTotal() * DUES;
+    res.dues = membersTotal() * dues();
     state.money = Math.max(0, state.money + res.revenue + res.dues - res.cost); // no debt, ever: worst case is a slow day
     state.stats.lastTurned = res.turned; state.stats.turned += res.turned;
     state.viral = Math.max(0, state.viral - 1); state.rested = false;
     state.vibe = clamp(state.vibe * 0.96 + (state.upgrades.ads ? 0.02 : 0) + (state.upgrades.sign ? 0.01 : 0) + (state.staff.includes("skye") ? 0.01 : 0), -1, 1);
     res.vibe = state.vibe;
-    for (const k in state.discovered) state.discovered[k].fresh = Math.min(1, state.discovered[k].fresh + 0.06);
-    res.ratingAfter = state.rating;
-    state.lastDay = res;
-    state.day++;
-    if (dow() === 0) res.weekly = endWeek(res.w);
-    res.levelUps = state.levelUps.splice(0);
-    save();
     return res;
   }
   function weekGoals(w) {
@@ -1167,7 +1258,7 @@
       <h3>Good to know</h3>
       <div class="panel"><div class="kv"><span>🔗 Links</span><span class="muted">Each pose should start where the last ended: 🧍 standing, 🧎 kneeling, 🛌 lying.</span></div>
         <div class="kv"><span>📈 Fit %</span><span class="muted">How well a class's intensity matches the crowd. Each crowd wants a different shape.</span></div>
-        <div class="kv"><span>⭐ Members</span><span class="muted">Happy walk-ins may join. Members pay $${DUES} a day, even while you're away.</span></div>
+        <div class="kv"><span>⭐ Members</span><span class="muted">Happy walk-ins may join. Members pay $${dues()} a day, even while you're away.</span></div>
         <div class="kv"><span>🌿↔📱 Vibe</span><span class="muted">Trends push your studio toward Hype (trend-chasers); great plain classes push it toward Authentic (regulars).</span></div>
         <div class="kv"><span>🏅 Levels</span><span class="muted">XP from students, trends and projects unlocks staff, gear and poses.</span></div>
         <div class="kv"><span>🎁 Daily</span><span class="muted">Check-ins, streaks, 3 quests and the Daily Flow puzzle reset every real day.</span></div>
@@ -1182,7 +1273,7 @@
     const v = $("view"), top = v.scrollTop;
     ensureDaily();
     if (ui.tab === "studio") ui.tab = "hall";
-    v.innerHTML = (({ town:renderTown, today:renderToday, classes:renderClasses, lab:renderLab, cafe:renderCafe, gear:renderGear, academy:renderAcademy, diner:renderDiner, hall:renderHall, shop:renderShop })[ui.tab] || renderTown)();
+    v.innerHTML = (({ town:renderTown, region:renderRegion, today:renderToday, classes:renderClasses, lab:renderLab, cafe:renderCafe, gear:renderGear, academy:renderAcademy, diner:renderDiner, hall:renderHall, shop:renderShop })[ui.tab] || renderTown)();
     document.body.classList.toggle("in-town", ui.tab === "town");
     v.scrollTop = top;
     if (ui.modal) renderModal();
@@ -1235,7 +1326,7 @@
     return `<div class="hero" style="--sky1:${sky[0]};--sky2:${sky[1]}">
       <div class="wall"></div>
       <div class="win" style="left:16px"><i>${hr < 6 || hr >= 21 ? "🌙" : state.viral ? "📱" : "☁️"}</i></div>
-      <div class="sign">🪷 Yoga Mogul<small>LEVEL ${state.level} STUDIO</small></div>
+      <div class="sign">🪷 Yoga Mogul<small>${town().n.toUpperCase()}${state.studios.length > 1 ? ` · STUDIO ${state.cur + 1} OF ${state.studios.length}` : ` · LEVEL ${state.level}`}</small></div>
       <span class="plant" style="left:84px">🪴</span>
       <div class="floor">${mats}</div>
       <span class="coachfig">🧘</span>
@@ -1521,13 +1612,13 @@
     const mem = Object.keys(SEGS).filter(k => state.members[k]).map(k => `${SEGS[k].e}${state.members[k]}`).join(" ") || "none yet";
     const hired = state.staff.map(k => { const s = STAFF[k];
       return `<div class="opt"><span class="pe">${s.e}</span><div class="grow"><b>${s.n}</b><div class="muted">${s.quirk}</div><div class="muted">${s.sal ? `$${s.sal}/class` : "free"} · ${energyOf(k)} classes/day</div></div>
-        ${k === "you" ? "" : `<button class="btn sm ghost" data-act="fire" data-arg="${k}">Let go</button>`}</div>`; }).join("");
-    const apps = Object.keys(STAFF).filter(k => !state.staff.includes(k) && !STAFF[k].premium && STAFF[k].lvl >= 1).sort((a, b) => STAFF[a].lvl - STAFF[b].lvl).map(k => { const s = STAFF[k], fee = s.sal * 5, locked = state.level < s.lvl;
+        ${k === "you" || STAFF[k].head ? (STAFF[k].head ? `<span class="chip hot">⭐ Head trainer</span>` : "") : `<button class="btn sm ghost" data-act="fire" data-arg="${k}">Let go</button>`}</div>`; }).join("");
+    const apps = Object.keys(STAFF).filter(k => !hiredAnywhere(k) && !STAFF[k].premium && STAFF[k].lvl >= 1 && (!STAFF[k].town || STAFF[k].town === town().k)).sort((a, b) => STAFF[a].lvl - STAFF[b].lvl).map(k => { const s = STAFF[k], fee = s.sal * 5, locked = state.level < s.lvl;
       return `<div class="opt" ${locked ? `style="opacity:.6"` : ""}><span class="pe">${s.e}</span><div class="grow"><b>${s.n}</b><div class="muted">${s.quirk}</div><div class="muted">$${s.sal}/class · ${s.en} classes/day</div></div>
         ${locked ? `<button class="btn sm ghost" disabled>🔒 Lv ${s.lvl}</button>` : `<button class="btn sm" data-act="hire" data-arg="${k}" ${state.money >= fee ? "" : "disabled"}>Hire $${fee}</button>`}</div>`; }).join("");
     const goatAd = !state.staff.includes("goat") ? `<div class="opt" style="box-shadow:0 0 0 2px var(--gold)"><span class="pe">🐐</span><div class="grow"><b>The Goat</b> <span class="chip">Exclusive</span><div class="muted">${STAFF.goat.quirk}</div></div><button class="btn sm gold" data-act="tab" data-arg="shop">Shop</button></div>` : "";
     const upg = Object.keys(UPGRADES).map(k => { const u = UPGRADES[k];
-      if (k === "mats" && (state.mats - 6) / 2 >= u.max) return "";
+      if (k === "mats" && (state.mats - 6) / 2 >= u.max + townTier()) return "";
       if (k !== "mats" && k !== "reno" && state.upgrades[k]) return "";
       const extra = k === "mats" ? ` Now ${state.mats} mats.` : k === "reno" ? ` Level ${state.reno} now.` : "";
       return `<div class="opt"><span class="pe">${u.e}</span><div class="grow"><b>${u.n}</b><div class="muted">${u.desc}${extra}</div></div>${buildBtn("up", k)}</div>`; }).join("");
@@ -1589,6 +1680,7 @@
     lab:     { n:"Trend Lab",        sub:"Ads & trend themes",    e:"📣", roof:"#d4a04a", wall:"#fff3d6", npc:"🧑‍💻", who:"Pip from marketing" },
     diner:   { n:"Drive-Thru Dharma", sub:"Side hustles",         e:"🍔", roof:"#c44b3a", wall:"#ffe1d6", npc:"🧔", who:"Manager Moe" },
     hall:    { n:"Town Hall",        sub:"Level, stats & goals",  e:"🏛️", roof:"#9a8572", wall:"#f1ebe3", npc:"🧑‍⚖️", who:"Mayor Maple" },
+    region:  { n:"Franchise HQ",     sub:"Your studios & new towns", e:"🗺️", roof:"#2f2344", wall:"#e6e0f3", npc:"🤵", who:"Franklin, franchise agent" },
     shop:    { n:"Market",           sub:"Gems & cosmetics",      e:"🛍️", roof:"#d77fa1", wall:"#fbe4ee", npc:"🧕", who:"Stallholder Suri" },
   };
   const TOWN_ORDER = ["classes", "cafe", "gear", "academy", "lab", "diner", "hall", "shop"];
@@ -1597,7 +1689,7 @@
     return `<div class="place" style="--rc:${P.roof};--wc:${P.wall}"><div class="ptop"><span class="pbig">${P.e}</span><div class="grow"><b>${P.n}</b><small>${P.sub}</small></div></div>
       ${line ? `<div class="npc"><span class="who">${P.npc}</span><div class="say"><small>${P.who}</small>${line}</div></div>` : ""}</div>`;
   }
-  const cheapestApp = () => Object.keys(STAFF).filter(k => !state.staff.includes(k) && !STAFF[k].premium && STAFF[k].lvl >= 1 && state.level >= STAFF[k].lvl).sort((a, b) => STAFF[a].sal - STAFF[b].sal)[0];
+  const cheapestApp = () => Object.keys(STAFF).filter(k => !hiredAnywhere(k) && !STAFF[k].premium && STAFF[k].lvl >= 1 && state.level >= STAFF[k].lvl && (!STAFF[k].town || STAFF[k].town === town().k)).sort((a, b) => STAFF[a].sal - STAFF[b].sal)[0];
   const builderFree = () => state.projects.length < builders();
   function placeBadge(k) {
     const P = state.plan, ready = P.filter(p => p.cls && p.ins).length;
@@ -1608,25 +1700,69 @@
     if (k === "academy") { const n = Object.keys(POSES).filter(q => !state.poses.includes(q) && POSES[q].cost && state.level >= poseLvl(POSES[q]) && state.money >= projectFor("pose", q).cost).length; return n && builderFree() ? [`📚 ${n} new`, ""] : null; }
     if (k === "lab") return state.daily.labFree > 0 ? [`🧪 ${state.daily.labFree} free`, "go"] : null;
     if (k === "diner") return shiftOpen() ? [cashLow() ? "💰 Pay ×2" : "🍔 Shift", cashLow() ? "warn" : ""] : null;
+    if (k === "region") { const nx = TOWNS[state.studios.length]; return nx && state.level >= nx.lvl && state.money >= nx.cost + headFee(nx) ? ["✨ Expand!", "go"] : state.studios.length > 1 ? [`🏢 ${state.studios.length} studios`, ""] : null; }
     if (k === "hall") { const g = weekGoals(week()); return [`🏆 ${g.filter(goalDone).length}/${g.length}`, ""]; }
     return null;
   }
   function renderTown() {
-    const bld = (k, wide) => { const P = PLACES[k], bd = placeBadge(k);
+    const bld = (k, wide) => { const ST = studioType(), P = k === "today" && state.cur > 0 ? { ...PLACES[k], n:ST.n, e:ST.e } : PLACES[k], bd = placeBadge(k);
       return `<button class="bld ${wide ? "wide" : ""}" data-act="go" data-arg="${k}" style="--rc:${P.roof};--wc:${P.wall}">
         <span class="roof"></span><span class="facade">${wide ? `<span class="awning"></span>` : ""}<span class="big">${P.e}</span><span class="sign">${P.n}</span><small>${P.sub}</small><span class="door"></span></span>
         ${bd ? `<span class="badge ${bd[1]}">${bd[0]}</span>` : ""}</button>`; };
     const walkers = ["🚶", "🏃‍♀️", "🧘", "🐕", "🚴", "👵", "🧑‍💼"].map((e, i) => `<span style="animation-delay:${-i * 2.7}s;animation-duration:${15 + (i % 3) * 4}s;${i % 2 ? "animation-direction:reverse;" : ""}">${e}</span>`).join("");
-    const t = tip(), ns = nextStep();
-    return `<div class="town">
-      <div class="townsign">🌳 Willowbrook 🌳<small>Day ${state.day + 1} · ${DAY_FULL[dow()]}</small></div>
-      ${ns && !tutActive() ? `<div class="next"><span class="who">🧘‍♀️</span><div class="say"><small>Marigold says</small>${ns.t}</div><button class="btn sm ${ns.act === "open" ? "alt" : ""}" data-act="go" data-arg="today">Go ›</button></div>`
+    const t = tip(), nx = TOWNS[state.studios.length], canExpand = nx && state.level >= nx.lvl && state.money >= nx.cost + headFee(nx);
+    const ns = canExpand ? { t:`You can afford to expand! Open a new studio in ${nx.e} <b>${nx.n}</b>, where everything pays <b>×${nx.mult}</b>.`, to:"region" } : nextStep();
+    const T = town();
+    return `<div class="town" style="--sky:${T.sky};--grass:${T.grass}">
+      <div class="townsign">${T.e} ${T.n} ${T.e}<small>Day ${state.day + 1} · ${DAY_FULL[dow()]}${state.studios.length > 1 ? ` · ${state.studios.length} studios` : ""}</small></div>
+      ${ns && !tutActive() ? `<div class="next"><span class="who">🧘‍♀️</span><div class="say"><small>Marigold says</small>${ns.t}</div><button class="btn sm ${ns.act === "open" ? "alt" : ns.to ? "gold" : ""}" data-act="go" data-arg="${ns.to || "today"}">Go ›</button></div>`
         : t && !tutActive() ? `<div class="tip"><span class="e">${t[0]}</span><div>${t[1]}</div></div>` : ""}
       ${bld("today", true)}
       <div class="road">${walkers}</div>
       <div class="street">${TOWN_ORDER.map(k => bld(k)).join("")}</div>
+      <div class="road short">${walkers.split("</span>").slice(0, 3).join("</span>")}</span></div>
+      ${bld("region", true)}
       <div class="park">🌳 🌷 🪑 🌳 ⛲ 🌳 🌼 🌳</div>
     </div>`;
+  }
+  function renderRegion() {
+    const own = state.studios.length, nx = TOWNS[own], total = state.studios.reduce((a, r) => a + (r.lastNet || 0), 0);
+    const line = !nx ? "You own a studio in every town on the map. A true Yoga Mogul!"
+      : state.level < nx.lvl ? `${nx.e} <b>${nx.n}</b> has a space for lease. Investors want to see a <b>level ${nx.lvl}</b> studio first. Prices there are <b>×${nx.mult}</b>.`
+      : state.money < nx.cost + headFee(nx) ? `${nx.e} <b>${nx.n}</b> is ready for you: prices <b>×${nx.mult}</b>. Save up <b>${money(nx.cost + headFee(nx))}</b> for the lease and a head trainer. Your other studios keep earning while you're away.`
+      : `${nx.e} <b>${nx.n}</b> is ready, and you can afford it! Tap <b>Plan</b> to pick a studio type and sign a head trainer.`;
+    const cards = TOWNS.map((T, i) => {
+      const r = state.studios[i], here = i === state.cur, owned = !!r;
+      const rec = here ? { ...r, ...studioSnap() } : r;
+      const mem = owned && rec.members ? Math.round(sum(Object.values(rec.members))) : 0;
+      const staffN = owned && rec.staff ? rec.staff.filter(k => k !== "you").length : 0;
+      const ST = owned ? STYPES[r.type] || STYPES.yoga : null, hd = owned && r.head ? STAFF[r.head] : null;
+      const body = owned ? `<div class="muted">${ST.e} ${ST.n}${hd ? ` · run by ${hd.e} <b>${hd.n}</b>` : " · run by you"}</div><div class="muted">★${(rec.rating || 3).toFixed(1)} · 👥 ${mem} members · 🧑‍🏫 ${staffN} staff · ${rec.mats || 6} mats</div>
+          <div class="muted">Yesterday: <b style="color:var(--ok)">${r.lastNet != null ? money(r.lastNet) : "not open yet"}</b>${!here && staffN === 0 ? ` · <span class="warn">needs staff to run without you</span>` : ""}</div>`
+        : `<div class="muted">${T.blurb}</div>`;
+      const btn = here ? `<span class="chip hot">📍 You're here</span>` : owned ? `<button class="btn sm" data-act="travel" data-arg="${i}">🚌 Travel</button>`
+        : i === own ? (state.level < T.lvl ? `<button class="btn sm ghost" disabled>🔒 Lv ${T.lvl}</button>` : `<button class="btn sm gold" data-act="planTown" data-arg="${i}">Plan · ${money(T.cost + headFee(T))}</button>`)
+        : `<button class="btn sm ghost" disabled>🔒 Lv ${T.lvl}</button>`;
+      return `<div class="towncard ${owned ? "own" : i === own ? "next" : "locked"}" style="--sky:${T.sky};--grass:${T.grass}"><span class="te">${T.e}</span>
+        <div class="grow"><div class="row" style="gap:6px"><b>${T.n}</b><span class="chip">×${T.mult}</span></div>${body}</div>${btn}</div>`; }).join(`<div class="route"></div>`);
+    return `${placeHead("region", line)}${ui.fp && ui.fp.i === own && nx ? plannerHTML(nx) : ""}
+      ${own > 1 ? `<div class="panel"><div class="row"><b class="grow">🏢 Franchise yesterday</b><b style="color:var(--ok)">${money(total)}</b></div><div class="muted">Every studio opens every day. You teach where you are; elsewhere your staff run the saved timetable.</div></div>` : ""}
+      <h3>The region</h3>${cards}`;
+  }
+  function plannerHTML(T) {
+    const fp = ui.fp, total = T.cost + headFee(T);
+    const types = Object.entries(STYPES).map(([k, t]) => { const lock = state.level < t.lvl, taken = state.studios.some(r => r.type === k && k !== "yoga");
+      const crowd = Object.entries(t.crowd).filter(([, v]) => v > 1).sort((a, b) => b[1] - a[1]).map(([s]) => SEGS[s].e).join("");
+      return `<button class="opt ${fp.type === k ? "on" : ""}" data-act="fpType" data-arg="${k}" ${lock || taken ? "disabled" : ""}><span class="te">${t.e}</span><span class="grow"><b>${t.n}</b>${lock ? ` · 🔒 Lv ${t.lvl}` : taken ? " · already in your franchise" : ""}<br>
+        <small class="muted">${t.desc}</small><br><small>${crowd ? `Loved by ${crowd} · ` : ""}prices ×${t.price}${t.mats ? ` · ${t.mats > 0 ? "+" : ""}${t.mats} spots` : ""}</small></span></button>`; }).join("");
+    const heads = fp.type ? Object.keys(STAFF).filter(k => STAFF[k].head === fp.type && !hiredAnywhere(k)).map(k => { const h = STAFF[k];
+      const aff = Object.keys(h.aff).map(s => SEGS[s].e).join("");
+      return `<button class="opt ${fp.head === k ? "on" : ""}" data-act="fpHead" data-arg="${k}"><span class="te">${h.e}</span><span class="grow"><b>${h.n}</b> · teaches ${h.en} classes a day · charm ${Math.round(h.ch * 100)} · loved by ${aff}<br><small class="muted">${h.quirk}</small></span></button>`; }).join("") : "";
+    return `<div class="panel planner"><h3 style="margin-top:0">${T.e} Opening in ${T.n}</h3>
+      <div class="muted">1. What kind of studio?</div>${types}
+      ${fp.type ? `<div class="muted" style="margin-top:8px">2. Sign a head trainer to run it while you're away</div>${heads || `<div class="warn">No head trainers left for this type.</div>`}` : ""}
+      <div class="kv"><span>Lease & fit-out</span><b>${money(T.cost)}</b></div><div class="kv"><span>Head trainer signing fee</span><b>${money(headFee(T))}</b></div>
+      <button class="btn wide gold" data-act="openTown" data-arg="${state.studios.length}" ${fp.type && fp.head && state.money >= total ? "" : "disabled"}>${state.money >= total ? `🎉 Open for ${money(total)}` : `Need ${money(total - state.money)} more`}</button></div>`;
   }
   function renderCafe() {
     const S = studioParts(), c = cheapestApp(), L = state.level;
@@ -1662,7 +1798,7 @@
       <div class="panel"><div class="row"><b class="grow">🏅 Studio level ${state.level}</b><span class="muted">${state.xp}/${xpNeed(state.level)} XP</span></div>
         <div class="bar" style="margin:6px 0"><i style="width:${state.xp / xpNeed(state.level) * 100}%;background:var(--gold)"></i></div>
         <div class="muted">Earn XP from every student, new member, trend and finished project.${unlocksAt(state.level + 1).length ? ` Next level unlocks: ${unlocksAt(state.level + 1).join(", ")}.` : ""}</div></div>
-      <div class="panel"><div class="kv"><span>Rating</span><b>★${state.rating.toFixed(2)}</b></div><div class="kv"><span>Members (pay $${DUES}/day each)</span><b>${S.mem}</b></div>
+      <div class="panel"><div class="kv"><span>Rating</span><b>★${state.rating.toFixed(2)}</b></div><div class="kv"><span>Members (pay $${dues()}/day each)</span><b>${S.mem}</b></div>
         <div class="kv"><span>Vibe</span><b>${vibeLabel(state.vibe)} (${state.vibe >= 0 ? "+" : ""}${state.vibe.toFixed(2)})</b></div><div class="kv"><span>Capacity</span><b>${state.mats} mats</b></div><div class="kv"><span>Studio comfort</span><b>+${Math.round(ambiance() * 100)}% satisfaction</b></div>
         <div class="kv"><span>Drop-in price</span><b>$${price()}${state.shop.investor ? " (premium)" : ""}</b></div></div>
       <div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="guide">❔ How to play</button><button class="btn sm ghost" data-act="tutReplay">🎓 Replay tutorial</button><button class="btn sm ghost" data-act="sound">${Sound.on ? "🔊 Sound on" : "🔇 Sound off"}</button><button class="btn sm ghost" data-act="reset" style="opacity:.6">Reset save (prototype)</button></div>`;
@@ -1817,6 +1953,8 @@
     Sound.play("cash"); if (r.levelUps && r.levelUps.length) { setTimeout(() => Sound.play("fanfare"), 450); confetti(60); }
     $("r-card").innerHTML = `${r.levelUps && r.levelUps.length ? levelUpHTML(r.levelUps) : ""}<div class="panel"><div class="kv"><span>Drop-ins</span><b>${money(r.revenue)}</b></div><div class="kv"><span>Member dues</span><b>${money(r.dues)}</b></div>
       <div class="kv"><span>Salaries, utilities & mishaps</span><b>−${money(r.cost)}</b></div><div class="kv"><span><b>Net</b></span><b style="color:${net >= 0 ? "var(--ok)" : "var(--danger)"}">${money(net)}</b></div>
+      ${(r.franchise || []).map(f => `<div class="kv"><span>${f.e} ${f.n} <span class="muted">(${f.classes} class${f.classes === 1 ? "" : "es"}${f.joined ? `, +${f.joined} members` : ""})</span></span><b style="color:${f.net >= 0 ? "var(--ok)" : "var(--danger)"}">${money(f.net)}</b></div>`).join("")}
+      ${(r.franchise || []).length ? `<div class="kv"><span><b>🏢 Franchise total</b></span><b style="color:var(--ok)">${money(net + r.franchise.reduce((a, f) => a + f.net, 0))}</b></div>` : ""}
       <div class="kv"><span>Rating</span><b>★${r.ratingAfter.toFixed(2)} <span style="color:${dr >= 0 ? "var(--ok)" : "var(--danger)"}">${dr >= 0 ? "▲" : "▼"}${Math.abs(dr).toFixed(2)}</span></b></div>
       <div class="kv"><span>Vibe</span><b>${vibeLabel(r.vibe)}</b></div><div class="kv"><span>Studio XP</span><b>+${r.xp} → Lv ${state.level} (${state.xp}/${xpNeed(state.level)})</b></div>
       <div class="kv"><span>Members</span><b>+${r.joined}${r.left ? ` / −${r.left}` : ""} → ${membersTotal()}</b></div>${r.turned ? `<div class="kv"><span>Turned away</span><b class="warn">${r.turned}</b></div>` : ""}</div>
@@ -2016,8 +2154,19 @@
       case "ing": { const i = ui.lab.indexOf(arg); if (i >= 0) ui.lab.splice(i, 1); else { if (ui.lab.length >= 2) ui.lab.shift(); ui.lab.push(arg); } render(); break; }
       case "lockedIng": toast(`Unlock ${ING[arg].n} at the 🛠️ Gear Shop (level ${ING[arg].unlock.lvl}).`); break;
       case "test": testTrend(); render(); break;
-      case "hire": { const s = STAFF[arg], fee = s.sal * 5; if (state.money < fee || state.level < s.lvl) break; state.money -= fee; state.staff.push(arg); Sound.play("bell"); confetti(30); toast(`${s.e} ${s.n} joined your studio!`); render(); break; }
-      case "fire": if (confirm(`Let ${STAFF[arg].n} go?`)) { state.staff = state.staff.filter(k => k !== arg); state.plan.forEach(p => { if (p.ins === arg) p.ins = null; }); render(); } break;
+      case "travel": { const i = +arg; if (!state.studios[i] || i === state.cur) break; switchStudio(i); ui.tab = "town"; ui.editing = null; $("view").scrollTop = 0; Sound.play("door"); toast(`🚌 Welcome to ${town().n}!`); render(); break; }
+      case "planTown": ui.fp = { i:+arg, type:null, head:null }; render(); break;
+      case "fpType": ui.fp.type = arg; ui.fp.head = null; render(); break;
+      case "fpHead": ui.fp.head = arg; render(); break;
+      case "openTown": { const i = +arg, T = TOWNS[i], fp = ui.fp, total = T ? T.cost + headFee(T) : 0;
+        if (!T || !fp || fp.i !== i || !fp.type || !fp.head || i !== state.studios.length || state.level < T.lvl || state.money < total || hiredAnywhere(fp.head)) break;
+        state.money -= total; stashStudio(); state.studios.push(newStudioRec(T.k, fp.type, fp.head)); state.cur = i; studioLoad(state.studios[i]); ui.fp = null;
+        const ST = STYPES[fp.type], H = STAFF[fp.head];
+        ui.tab = "town"; $("view").scrollTop = 0; Sound.play("fanfare"); confetti(80);
+        openModal("html", `<div style="text-align:center"><div style="font-size:3rem">${T.e}</div><h2>${ST.e} ${ST.n} opens in ${T.n}!</h2><p>${H.e} <b>${H.n}</b> signs on as head trainer and will run the timetable whenever you're elsewhere.</p><p class="muted">Prices here are <b>×${T.mult}</b>${ST.price !== 1 ? ` (×${ST.price} for a ${ST.n})` : ""}. Plan the timetable, then hire locals at the ☕ café to fill more slots. Your class library comes with you.</p></div><button class="btn wide" data-act="closeModal">Let's go</button>`);
+        render(); break; }
+      case "hire": { const s = STAFF[arg], fee = s.sal * 5; if (state.money < fee || state.level < s.lvl || hiredAnywhere(arg)) break; state.money -= fee; state.staff.push(arg); Sound.play("bell"); confetti(30); toast(`${s.e} ${s.n} joined your studio!`); render(); break; }
+      case "fire": if (STAFF[arg].head) break; if (confirm(`Let ${STAFF[arg].n} go?`)) { state.staff = state.staff.filter(k => k !== arg); state.plan.forEach(p => { if (p.ins === arg) p.ins = null; }); render(); } break;
       case "build": { const [kind, key] = arg.split(":"); const n0 = state.projects.length; startProject(kind, key); if (state.projects.length > n0) Sound.play("hammer"); render(); break; }
       case "sound": Sound.toggle(); render(); break;
       case "rush": { const p = state.projects[+arg]; if (!p) break; const c = rushCost(p); if (state.gems < c) { toast("Not enough gems."); break; } state.gems -= c; p.end = now(); tickProjects(); render(); break; }
@@ -2117,7 +2266,7 @@
   }, 1000);
 
   // Test hooks for automated playtests
-  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, bestClass, freshState, Sound, forecast, analyze, segSat, segParts, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, tutGo, tutStart, tutEnd, get tutStepNo() { return state.tut.step; }, TUT, sideIntro, ffPay, pvBase, cashLow, watchAd, closeAd,
+  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, bestClass, freshState, Sound, switchStudio, TOWNS, stashStudio, STYPES, newStudioRec, headFee, forecast, analyze, segSat, segParts, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, tutGo, tutStart, tutEnd, get tutStepNo() { return state.tut.step; }, TUT, sideIntro, ffPay, pvBase, cashLow, watchAd, closeAd,
     shift(ms) { timeShift += ms; }, SEGS, POSES, ING, STAFF, UPGRADES, ui };
 })();
 </script>

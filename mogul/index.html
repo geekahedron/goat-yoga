@@ -425,6 +425,11 @@
     .planner .opt .te { font-size:1.7rem; width:34px; text-align:center; }
     .planner .opt.on { box-shadow:0 0 0 3px var(--gold); background:#fff8e6; }
     .planner .opt[disabled] { opacity:.5; }
+    .lenctl { display:flex; justify-content:center; align-items:center; gap:10px; margin:4px 0 2px; }
+    .tastes { margin:6px 0; display:grid; gap:4px; }
+    .trow { display:flex; gap:6px; align-items:flex-start; }
+    .tchip { display:inline-block; font-size:.78rem; border-radius:10px; padding:1px 7px; margin:1px 3px 1px 0; border:1.5px solid var(--line); background:#fff; }
+    .tchip.ok { background:#e3efd9; } .tchip.mid { background:#fbefd2; } .tchip.bad { background:#f7dcd6; }
   </style>
 </head>
 <body>
@@ -501,21 +506,21 @@
   const STUDIO_KEYS = ["plan", "staff", "mats", "upgrades", "reno", "members", "rating", "vibe", "viral", "rested", "projects"];
   const PRICE = 15, DUES = 5, CLASS_LEN = 6, LAB_COST = 60, CHURN = 0.03, JOIN = 0.14;
 
-  // Each crowd wants a different intensity curve across the 6 poses of a class.
+  // Each crowd has tastes (patterns anywhere in the class, caps, peaks, preferred length). curve is only their comfort level for reviews.
   const SEGS = {
-    office:      { n:"Office Burnouts", e:"🧑‍💼", curve:[2,3,3,2,1,1], when:[.3,.2,1,1,.5], base:3.0, likes:["stretch","breath"], trendy:.4, wkend:.4,
+    office:      { n:"Office Burnouts", e:"🧑‍💼", taste:[["ramp",0,1.2],["cap",4,1],["len",[4,5],1]], curve:[2,3,3,2,1,1], when:[.3,.2,1,1,.5], base:3.0, likes:["stretch","breath"], trendy:.4, wkend:.4,
       good:["Finally unclenched my jaw. Better than my 3pm meeting.", "I forgot my Slack password. Bliss."], hard:["I came here to NOT suffer. I have a job for that."], easy:["Nice, but I could do this at my desk. I DO do this at my desk."] },
-    bros:        { n:"Gym Bros", e:"💪", curve:[3,4,5,5,3,1], when:[1,.3,.5,1,.4], base:1.8, likes:["strength","core"], trendy:.3, wkend:1,
+    bros:        { n:"Gym Bros", e:"💪", taste:[["peak",5,1.4],["motif",[4,5,5],1.2],["len",[5,7],.6]], curve:[3,4,5,5,3,1], when:[1,.3,.5,1,.4], base:1.8, likes:["strength","core"], trendy:.3, wkend:1,
       good:["Bro. BRO. I felt my soul do a deadlift.", "Sweated through my tank. Namaste, king."], hard:["Even I was shaking. Respect."], easy:["Bro this was a nap. Where's the pump?"] },
-    retirees:    { n:"Retirees", e:"👵", curve:[1,2,2,2,1,1], when:[.7,1,.6,.2,.1], base:2.4, likes:["balance","breath"], trendy:.1, wkend:1,
+    retirees:    { n:"Retirees", e:"👵", taste:[["cap",3,1.5],["steady",0,1],["len",[6,8],.8]], curve:[1,2,2,2,1,1], when:[.7,1,.6,.2,.1], base:2.4, likes:["balance","breath"], trendy:.1, wkend:1,
       good:["Lovely class. My hip only clicked twice.", "The instructor was a delight. I'm bringing my bridge club."], hard:["I'm 74, dear. I'm not doing THAT."], easy:["Gentle and kind. Exactly what the doctor ordered."] },
-    parents:     { n:"New Parents", e:"🍼", curve:[1,2,3,2,1,1], when:[.2,1,.7,.2,.4], base:1.8, likes:["stretch","breath"], trendy:.3, wkend:1.4,
+    parents:     { n:"New Parents", e:"🍼", taste:[["motif",[2,3,2],1.2],["ramp",0,.7],["cap",4,.7],["len",[4,6],.8]], curve:[1,2,3,2,1,1], when:[.2,1,.7,.2,.4], base:1.8, likes:["stretch","breath"], trendy:.3, wkend:1.4,
       good:["First hour of silence since the baby. I cried in Savasana.", "I lay down and nobody needed anything from me."], hard:["I haven't slept since March. This was too much."], easy:["Fell asleep twice. Five stars."] },
-    artsy:       { n:"Arts Kids", e:"🎨", curve:[2,3,4,3,2,1], when:[.1,.3,.4,.6,1], base:1.8, likes:["inversion","balance"], trendy:.9, wkend:1.4,
+    artsy:       { n:"Arts Kids", e:"🎨", taste:[["motif",[2,4,3],1.6],["peak",4,.6],["len",[6,8],.7]], curve:[2,3,4,3,2,1], when:[.1,.3,.4,.6,1], base:1.8, likes:["inversion","balance"], trendy:.9, wkend:1.4,
       good:["The vibes were immaculate. Wrote a poem about it.", "Very analog. Very real. I'll be back."], hard:["Kind of corporate-bootcamp energy, ngl."], easy:["Cute, but I wanted to be challenged, spiritually and physically."] },
-    influencers: { n:"Influencers", e:"🤳", curve:[2,3,4,4,2,1], when:[.6,.4,.3,.4,1], base:.9, likes:["inversion","balance"], trendy:1.2, wkend:1.3,
+    influencers: { n:"Influencers", e:"🤳", taste:[["motif",[4,4],1.2],["peak",4,.8],["len",[5,7],.6]], curve:[2,3,4,4,2,1], when:[.6,.4,.3,.4,1], base:.9, likes:["inversion","balance"], trendy:1.2, wkend:1.3,
       good:["Got the shot. Lighting was perfect. Oh, and the yoga was nice.", "My followers are OBSESSED."], hard:["Too sweaty to film. Unfollowing."], easy:["Not very photogenic, sorry 🙏"] },
-    athletes:    { n:"Athletes", e:"🏃", curve:[3,4,5,4,3,2], when:[1,.4,.3,.8,.3], base:1.1, likes:["strength","stretch"], trendy:.2, wkend:1.2,
+    athletes:    { n:"Athletes", e:"🏃", taste:[["motif",[3,5,3,5],1.2],["peak",5,.8],["len",[6,8],.7]], curve:[3,4,5,4,3,2], when:[1,.4,.3,.8,.3], base:1.1, likes:["strength","stretch"], trendy:.2, wkend:1.2,
       good:["Great mobility work. Hamstrings unlocked.", "Perfect recovery session before race day."], hard:["Solid burn. Legs are toast."], easy:["Too gentle for a training day."] },
   };
 
@@ -911,16 +916,44 @@
     const broken = []; links.forEach((ok, i) => { if (ok === false) broken.push([poses[i - 1].n, poses[i].n]); });
     const filled = cls.poses.filter(Boolean);
     const last = poses[poses.length - 1];
-    return { poses, eff, links, broken, t, empties:CLASS_LEN - filled.length, dupes:filled.length - new Set(filled).size, endRest:!!(last && last.rest) };
+    return { poses, eff, links, broken, t, empties:cls.poses.length - filled.length, dupes:filled.length - new Set(filled).size, endRest:!!(last && last.rest) };
   }
   // Average intensity miss that drops the shape score to 0. Lower = design matters more.
-  const SHAPE_TOL = 1.7;
+  const SHAPE_TOL = 1.7, MIN_LEN = 4, MAX_LEN = 8;
+  // ---- Taste rules. Each scores 0..1 on the class's intensities (0 = empty slot). ----
+  const TASTE_TXT = { motif:(a) => `🎵 a ${a.join("-")} run, anywhere`, ramp:() => "📈 build up gradually, then ease off", cap:(a) => `⛔ nothing above ${a}`,
+    peak:(a) => `🔥 reach a ${a} at least once`, steady:() => "〰️ no big jumps", len:(a) => `⏱️ ${a[0]}–${a[1]} poses long` };
+  function ruleScore(r, v, len) {
+    const t = r[0], a = r[1], n = v.length;
+    if (!n) return 0;
+    if (t === "motif") { let best = 0; for (let s = 0; s + a.length <= n; s++) { let d = 0; for (let j = 0; j < a.length; j++) d += Math.abs(v[s + j] - a[j]); best = Math.max(best, 1 - d / a.length / 1.1); } return best; }
+    if (t === "ramp") { let pk = 0; v.forEach((x, i) => { if (x > v[pk]) pk = i; }); let pen = pk === 0 && n > 1 ? 1 : 0;
+      for (let i = 1; i < n; i++) { const d = v[i] - v[i - 1]; if (i === n - 1 && d < 0) continue; pen += i <= pk ? Math.max(0, -d) + Math.max(0, d - 2) : Math.max(0, d) + Math.max(0, -d - 2); }
+      return Math.max(0, 1 - pen / 2); }
+    if (t === "cap") return Math.max(0, 1 - sum(v.map(x => Math.max(0, x - a))) / 1.6);
+    if (t === "peak") return Math.max(0, 1 - Math.max(0, a - Math.max(...v)) / 1.5);
+    if (t === "steady") { let pen = 0; for (let i = 1; i < n; i++) { const d = v[i] - v[i - 1]; if (i === n - 1 && d < 0) continue; pen += Math.max(0, Math.abs(d) - 1); } return Math.max(0, 1 - pen / 1.6); }
+    if (t === "len") { const L = len || n; return Math.max(0, 1 - Math.max(0, a[0] - L, L - a[1]) * 0.4); }
+    return 1;
+  }
+  // Tastes judge the poses you placed (empty slots already cost points on their own).
+  const placed = (A) => A.eff.filter((x, i) => A.poses[i]);
+  function tasteShape(k, v, len) { let s = 0, w = 0; SEGS[k].taste.forEach(r => { s += ruleScore(r, v, len) * r[2]; w += r[2]; }); return w ? s / w : 1; }
+  // The perfect shape for crowd k that sits closest to what you've built (so the guide line follows your class).
+  function nearIdeal(k, start) {
+    const base = start.map(x => x || 3), obj = (u) => tasteShape(k, u) - 0.012 * sum(u.map((x, i) => Math.abs(x - base[i])));
+    let v = base.slice(), cur = obj(v);
+    for (let pass = 0; pass < 5; pass++) { let moved = false;
+      for (let i = 0; i < v.length; i++) for (let x = 1; x <= 5; x++) { if (x === v[i]) continue; const u = v.slice(); u[i] = x; const o = obj(u); if (o > cur + 1e-9) { v = u; cur = o; moved = true; } }
+      if (!moved) break; }
+    return v;
+  }
   // A crowd's fit, split into named parts (they add up to the score before the instructor).
   function segParts(A, k) {
-    const g = SEGS[k]; let abs = 0, signed = 0, n = 0, likes = 0;
-    A.poses.forEach((p, i) => { if (!p) return; const d = A.eff[i] - g.curve[i]; abs += Math.abs(d); signed += d; n++; p.tags.forEach(tg => { if (g.likes.includes(tg)) likes++; }); });
+    const g = SEGS[k], comfort = sum(g.curve) / g.curve.length; let signed = 0, n = 0, likes = 0;
+    A.poses.forEach((p, i) => { if (!p) return; signed += A.eff[i] - comfort; n++; p.tags.forEach(tg => { if (g.likes.includes(tg)) likes++; }); });
     if (!n) return null;
-    const shape = Math.max(0, 1 - (abs / n) / SHAPE_TOL);
+    const shape = Math.pow(tasteShape(k, placed(A), A.poses.length), 2); // squared: near-misses score well, so-so classes do not
     return { diff:signed / n, shape, links:-shape * 0.1 * A.broken.length, empty:-0.12 * A.empties, dupes:-0.06 * A.dupes, likes:Math.min(0.1, likes * 0.02), end:A.endRest ? 0.06 : -0.1,
       theme:A.t ? (A.t.app[k] || 0) * 0.1 * A.t.fresh : 0, studio:ambiance(),
       hype:state.vibe > 0.3 && g.trendy < 0.5 ? -(state.vibe - 0.3) * 0.3 : 0 }; // "it's become an Instagram studio"
@@ -1155,7 +1188,7 @@
     { core:true, target:'.seq', skipIf:() => !tutC2() || ui.editing !== "c2", text:"A class is <b>6 poses</b>. Every pose starts and ends <b>standing 🧍, kneeling 🧎 or lying down 🛌</b>. When one pose starts where the last ended, the link is smooth 🔗. A mismatch is clunky ✕ and students hate it.<br>See the problem? <b>The last slot is empty.</b>", next:"Next" },
     { core:true, target:'.pcard[data-arg="savasana"]', skipIf:() => !tutC2() || ui.editing !== "c2", enter:() => { ui.sel = CLASS_LEN - 1; render(); },
       done:() => tutC2() && tutC2().poses[CLASS_LEN - 1] === "savasana", text:"Every class should end in <b>😌 Savasana</b> (lying still, the best part). The last slot is selected, so tap <b>Savasana</b>." },
-    { core:true, target:'.chart', skipIf:() => ui.editing !== "c2", text:"Smooth all the way through! 🔗 This chart is the other half of the puzzle: <b>bars</b> are your class's intensity, and the <b>dashed line</b> is what a crowd wants. Closer means happier. Tap the crowds under the chart any time to compare.", next:"Next" },
+    { core:true, target:'.chart', skipIf:() => ui.editing !== "c2", text:"Smooth all the way through! 🔗 This chart is the other half of the puzzle: <b>bars</b> are your class's intensity, and the <b>dashed line</b> is the closest shape the crowd would love. Crowds like patterns, not exact numbers: Arts Kids want a 2-4-3 run anywhere, Retirees never above 3, Office Burnouts a short class that builds up. Their checklist is under the chart.", next:"Next" },
     { core:true, target:'[data-act="doneEdit"]', tap:true, skipIf:() => !ui.editing, text:"That's enough design for now. Tap <b>‹ Library</b>." },
     { core:true, target:'#h-back', tap:true, skipIf:() => ui.tab === "town" || ui.tab === "today", text:"Nice work. Head back to <b>‹ Town</b>." },
     { core:true, target:'.bld[data-arg="today"]', tap:true, skipIf:() => ui.tab === "today", text:"And back into <b>your studio</b>." },
@@ -1406,20 +1439,21 @@
   }
   // Best single target for a mixed crowd. Fit is scored on absolute distance, so the
   // weighted median of the crowd curves (per pose) is the line that loses the fewest points.
-  function mixCurve(w) {
-    return Array.from({ length:CLASS_LEN }, (_, i) => {
-      const pts = Object.keys(SEGS).filter(k => w[k] > 0.05).map(k => [SEGS[k].curve[i], w[k]]).sort((a, b) => a[0] - b[0]);
+  function mixCurve(w, eff) {
+    const ideals = {}; Object.keys(SEGS).forEach(k => { if (w[k] > 0.05) ideals[k] = nearIdeal(k, eff); });
+    return eff.map((_, i) => {
+      const pts = Object.keys(ideals).map(k => [ideals[k][i], w[k]]).sort((a, b) => a[0] - b[0]);
       const tot = sum(pts.map(p => p[1])); if (!tot) return 2;
       let acc = 0; for (const [v, ww] of pts) { acc += ww; if (acc >= tot / 2 - 1e-9) return v; } return pts[pts.length - 1][0];
     });
   }
   // Intensity match a class would get by sitting exactly on the best-mix line (a split crowd can't reach 100%).
   function bestShape(mx, w) { const ks = Object.keys(SEGS).filter(k => w[k] > 0.05), tot = sum(ks.map(k => w[k]));
-    return tot ? sum(ks.map(k => w[k] * Math.max(0, 1 - (sum(mx.map((v, i) => Math.abs(v - SEGS[k].curve[i]))) / CLASS_LEN) / SHAPE_TOL))) / tot : 1; }
+    return tot ? sum(ks.map(k => w[k] * Math.pow(tasteShape(k, mx), 2))) / tot : 1; }
   function mixFit(A, w) { const ks = Object.keys(SEGS).filter(k => w[k] > 0.05), tot = sum(ks.map(k => w[k])); return tot ? sum(ks.map(k => segSat(A, k).sat * w[k])) / tot : 0; }
   // tgt: the curve the bars are judged against; overlays: other crowds' curves drawn underneath.
   function chartSVG(A, tgt, overlays = [], o = {}) {
-    const W = 300, H = o.H || 112, padL = 14, padB = o.padB || 22, cw = (W - padL) / CLASS_LEN, y = (v) => H - padB - (v / 5) * (H - padB - 8), cx = (i) => padL + i * cw + cw / 2;
+    const W = 300, H = o.H || 112, padL = 14, padB = o.padB || 22, cw = (W - padL) / A.eff.length, y = (v) => H - padB - (v / 5) * (H - padB - 8), cx = (i) => padL + i * cw + cw / 2;
     let bars = "";
     A.eff.forEach((v, i) => { const x = padL + i * cw, d = Math.abs(v - tgt[i]);
       if (v) bars += `<rect x="${x + 6}" y="${y(v)}" width="${cw - 12}" height="${H - padB - y(v)}" rx="6" fill="${d <= 0.5 ? "#6b7f5a" : d <= 1.5 ? "#d4a04a" : "#c44b3a"}" opacity="${overlays.length ? .55 : .85}"/>`;
@@ -1437,47 +1471,62 @@
   // Best class you can build from owned poses for crowd weights w (beam search).
   // Cost units ~ total intensity distance; a clunky link or missing Savasana end costs about what it does in fit.
   // keep: current poses, with changePen per changed slot, so it prefers small edits.
-  function bestClass(w, theme, keep, changePen = 0, linkPen = 1) {
+  function bestClass(w, theme, keep, changePen = 0, linkPen = 1, L) {
+    L = L || (keep ? keep.length : 6);
     const owned = state.poses.filter(k => POSES[k]), ks = Object.keys(w).filter(k => w[k] > 0.05), tot = sum(ks.map(k => w[k])) || 1;
     const shift = theme && state.discovered[theme] ? trendInfo(theme).shift : 0;
-    const cost = (k, i) => { const e = clamp(POSES[k].i + shift, 1, 5); return sum(ks.map(g => w[g] * Math.abs(e - SEGS[g].curve[i]))) / tot; };
-    let beam = [{ seq:[], c:0 }];
-    for (let i = 0; i < CLASS_LEN; i++) {
+    const startEff = keep ? analyze({ poses:keep, theme }).eff : Array(L).fill(3);
+    const ideal = {}; ks.forEach(g => ideal[g] = nearIdeal(g, startEff));
+    const cost = (k, i) => { const e = clamp(POSES[k].i + shift, 1, 5); return sum(ks.map(g => w[g] * Math.abs(e - ideal[g][i]))) / tot; };
+    const CL = L; let beam = [{ seq:[], c:0 }];
+    for (let i = 0; i < CL; i++) {
       const next = [];
       for (const b of beam) for (const k of owned) {
         if (b.seq.includes(k)) continue;
         const pv = b.seq[i - 1];
-        next.push({ seq:[...b.seq, k], c:b.c + cost(k, i) + (pv && POSES[pv].t !== POSES[k].f ? linkPen : 0) + (i === CLASS_LEN - 1 && !POSES[k].rest ? 2.1 : 0) + (keep && keep[i] !== k ? changePen : 0) });
+        next.push({ seq:[...b.seq, k], c:b.c + cost(k, i) + (pv && POSES[pv].t !== POSES[k].f ? linkPen : 0) + (i === CL - 1 && !POSES[k].rest ? 2.1 : 0) + (keep && keep[i] !== k ? changePen : 0) });
       }
       next.sort((a, b) => a.c - b.c); beam = next.slice(0, 80);
     }
     const ch = (seq) => keep ? seq.filter((k, i) => keep[i] !== k).length : 0;
-    const best = beam.map(b => { const BA = analyze({ poses:b.seq, theme }); return { seq:b.seq, s:mixFit(BA, w) - ch(b.seq) * changePen * 0.076 - BA.broken.length * (linkPen - 1) * 0.076 }; }).sort((a, b) => b.s - a.s)[0];
-    return best ? best.seq : null;
+    const score = (seq) => { const BA = analyze({ poses:seq, theme }); return mixFit(BA, w) - ch(seq) * changePen * 0.076 - BA.broken.length * (linkPen - 1) * 0.076; };
+    const best = beam.slice(0, 12).map(b => ({ seq:b.seq, s:score(b.seq) })).sort((a, b) => b.s - a.s)[0];
+    if (!best) return null;
+    // Patterns can sit anywhere, so polish with single-pose swaps judged by the real fit.
+    for (let pass = 0; pass < 2; pass++) { let moved = false;
+      for (let i = 0; i < CL; i++) for (const k of owned) { if (best.seq.includes(k)) continue; const t = best.seq.slice(); t[i] = k; const sc = score(t); if (sc > best.s + 1e-6) { best.seq = t; best.s = sc; moved = true; } }
+      if (!moved) break; }
+    return best.seq;
   }
   // What the chart is judged against: one crowd's curve, or every crowd plus the best mix.
   function chartData(A, si) {
     const theme = classById(ui.editing) && classById(ui.editing).theme;
-    const withBuild = (D) => { const bs = bestClass(D.w, theme); if (bs) { const BA = analyze({ poses:bs, theme }); D.build = bs; D.buildCurve = BA.eff; D.buildFit = D.allV ? mixFit(BA, D.w) : segSat(BA, ui.segView).sat; } return D; };
-    if (ui.segView !== "all") { const seg = SEGS[ui.segView]; return withBuild({ allV:false, tgt:seg.curve, ov:[], w:{ [ui.segView]:1 }, title:`${seg.e} ${seg.n}`, fit:segSat(A, ui.segView).sat }); }
-    const w = crowdWeights(si), mx = mixCurve(w), top = Math.max(0.01, ...Object.values(w));
-    const ov = Object.keys(SEGS).map(k => ({ k, curve:SEGS[k].curve, col:SEG_COL[k], op:w[k] > 0.5 ? 0.35 + 0.55 * (w[k] / top) : 0.12, w:w[k] > 0.5 ? 1.5 + 1.5 * (w[k] / top) : 1.2 }))
+    const withBuild = (D) => { const bs = bestClass(D.w, theme, null, 0, 1, A.poses.length); if (bs) { const BA = analyze({ poses:bs, theme }); D.build = bs; D.buildCurve = BA.eff; D.buildFit = D.allV ? mixFit(BA, D.w) : segSat(BA, ui.segView).sat; } return D; };
+    if (ui.segView !== "all") { const seg = SEGS[ui.segView]; return withBuild({ allV:false, tgt:nearIdeal(ui.segView, A.eff), ov:[], w:{ [ui.segView]:1 }, title:`${seg.e} ${seg.n}`, fit:segSat(A, ui.segView).sat }); }
+    const w = crowdWeights(si), mx = mixCurve(w, A.eff), top = Math.max(0.01, ...Object.values(w));
+    const ov = Object.keys(SEGS).map(k => ({ k, curve:nearIdeal(k, A.eff), col:SEG_COL[k], op:w[k] > 0.5 ? 0.35 + 0.55 * (w[k] / top) : 0.12, w:w[k] > 0.5 ? 1.5 + 1.5 * (w[k] / top) : 1.2 }))
       .sort((a, b) => (w[a.k] || 0) - (w[b.k] || 0));
     return withBuild({ allV:true, tgt:mx, ov, w, best:bestShape(mx, w), title:si != null ? `${SLOTS[si].label} best mix` : "today's best mix", fit:mixFit(A, w) });
   }
   // The class as a chart: each column is a slot (tap, drop a pose on it, or drag it to swap/clear).
   function stripHTML(A, D, sel) {
     const cols = A.poses.map((p, i) => `<button class="pslot ccol ${p ? "" : "empty"} ${sel === i ? "on" : ""}" data-act="pslot" data-arg="${i}" data-slot="${i}">
-        ${p ? `<span class="pe">${p.e}</span><span class="st">${STANCE[p.f]}➜${STANCE[p.t]}</span>` : `<span class="add">${i === CLASS_LEN - 1 ? "end" : "＋"}</span>`}</button>`).join("");
-    return `<div class="seq cseq">${chartSVG(A, D.tgt, D.ov, { strip:true, H:150, padB:44, build:D.buildCurve })}<div class="ccols">${cols}</div>
-      <span class="cleg">${D.allV ? "- - ideal mix" : `- - ${D.title} wants`}${D.buildCurve ? ` · <b style="color:#c4861a">■ best you can build</b>` : ""}</span></div>`;
+        ${p ? `<span class="pe">${p.e}</span><span class="st">${STANCE[p.f]}➜${STANCE[p.t]}</span>` : `<span class="add">${i === A.poses.length - 1 ? "end" : "＋"}</span>`}</button>`).join("");
+    return `<div class="seq cseq">${chartSVG(A, D.tgt, D.ov, { strip:true, H:150, padB:44, build:D.buildCurve })}<div class="ccols" style="grid-template-columns:repeat(${A.poses.length}, 1fr)">${cols}</div>
+      <span class="cleg">${D.allV ? "- - closest ideal mix" : `- - closest shape ${D.title} loves`}${D.buildCurve ? ` · <b style="color:#c4861a">■ best you can build</b>` : ""}</span></div>
+      <div class="lenctl"><button class="btn sm ghost" data-act="lenDown" ${A.poses.length <= MIN_LEN ? "disabled" : ""}>− pose</button><span><b>${A.poses.length}</b> poses</span><button class="btn sm ghost" data-act="lenUp" ${A.poses.length >= MAX_LEN ? "disabled" : ""}>＋ pose</button></div>`;
+  }
+  function tastesHTML(A, D) {
+    const v = placed(A), ks = D.allV ? Object.keys(D.w).filter(k => D.w[k] > 0.05).sort((a, b) => D.w[b] - D.w[a]).slice(0, 3) : [ui.segView];
+    return `<div class="tastes">${ks.map(k => `<div class="trow"><span class="sgw" style="--sc:${SEG_COL[k]}">${SEGS[k].e}</span><span class="grow">${SEGS[k].taste.map(r => { const q = ruleScore(r, v, A.poses.length);
+      return `<span class="tchip ${q >= 0.85 ? "ok" : q >= 0.5 ? "mid" : "bad"}">${q >= 0.85 ? "✓" : q >= 0.5 ? "~" : "✗"} ${TASTE_TXT[r[0]](r[1])}</span>`; }).join("")}</span></div>`).join("")}</div>`;
   }
   function crowdPanel(A, si, D, fits, fc) {
     const toggle = `<div class="tgt" style="margin:6px 0 2px"><button class="${D.allV ? "on" : ""}" data-act="segView" data-arg="all">👥 All crowds + best mix</button>${D.allV ? "" : `<button class="on">${D.title}</button>`}</div>`;
     return `<div class="panel" style="margin-top:10px"><div class="row"><b class="grow">Fit vs. ${D.allV ? (si != null ? `the ${SLOTS[si].label} crowd` : "today's crowds") : D.title}</b><span class="fit" style="color:${pctColor(D.fit)}">${D.allV ? "mix fit" : "fit"} ${Math.round(D.fit * 100)}%</span></div>${toggle}
-      <div class="muted">${D.allV ? `The pinned chart shows every crowd as a colored line (thicker = more of them${si != null ? " at this time" : " today"}) and the <b>dashed best mix</b>: the single shape that pleases the most people.` : "The pinned chart's dashed line is what this crowd wants."}</div>
-      ${fitBreakdown(A, D.w, D.allV ? D.best : null)}
-      <div style="margin-top:6px">${fits}</div><p class="muted" style="margin:4px 0 0">${fc ? "Crowds expected at this time slot come first, with head counts." : "Fit per crowd"} (before instructor and studio bonuses). ${D.allV ? "Tap a crowd to see only its curve." : "Tap a crowd to see its curve."}</p></div>`;
+      <div class="muted">${D.allV ? `The pinned chart shows every crowd as a colored line (thicker = more of them${si != null ? " at this time" : " today"}) and the <b>dashed best mix</b>: the single shape that pleases the most people.` : "The dashed line is the closest shape this crowd would love; the checklist shows what it's looking for."}</div>
+      ${tastesHTML(A, D)}${fitBreakdown(A, D.w, D.allV ? D.best : null)}
+      <div style="margin-top:6px">${fits}</div><p class="muted" style="margin:4px 0 0">${fc ? "Crowds expected at this time slot come first, with head counts." : "Fit per crowd"} (before instructor and studio bonuses). ${D.allV ? "Tap a crowd to see only its curve." : "Tap a crowd to see what it likes."}</p></div>`;
   }
   function copyClass(id) {
     const src = classById(id); if (!src || state.classes.length >= MAX_CLASSES) { toast(`You can keep up to ${MAX_CLASSES} classes.`); return null; }
@@ -1502,7 +1551,7 @@
     const A = analyze(c), sel = ui.sel, si = ui.editSlot;
     const D = chartData(A, si), shift = A.t && A.t.shift || 0;
     // With a column selected, flag poses that link on both sides (and ⭐ those that also hit the target intensity).
-    const hint = (p) => { if (sel == null) return ""; const pv = sel > 0 && A.poses[sel - 1], nx = sel < CLASS_LEN - 1 && A.poses[sel + 1];
+    const hint = (p) => { if (sel == null) return ""; const pv = sel > 0 && A.poses[sel - 1], nx = sel < A.poses.length - 1 && A.poses[sel + 1];
       if ((pv && pv.t !== p.f) || (nx && p.t !== nx.f)) return ""; return Math.abs(p.i + shift - D.tgt[sel]) <= 0.5 ? "star" : "links"; };
     const pal = Object.keys(POSES).map(k => { const p = POSES[k], owned = state.poses.includes(k);
       return `<button class="pcard ${owned ? "" : "locked"} ${owned ? hint(p) : ""} ${ui.pick === k ? "picked" : ""}" data-act="${owned ? "place" : "lockedPose"}" data-arg="${k}" ${owned ? `data-pose="${k}"` : ""}><span class="pe">${p.e}</span>${owned && hint(p) === "star" ? `<i class="pstar">⭐</i>` : ""}<b>${p.n}</b>
@@ -1909,11 +1958,12 @@
       return x ? `<div class="mat walkin" style="animation-delay:${i * 0.04}s" data-i="${i}">${x.critic ? "🧐" : SEGS[x.seg].e}${x.member ? `<span class="mem">⭐</span>` : ""}</div>` : `<div class="mat free"></div>`; }).join("");
     $("r-card").innerHTML = s.turned ? `<p class="warn">🚪 ${s.turned} turned away (no mats left)</p>` : "";
     $("r-strip").innerHTML = s.A.poses.map((p, i) => `<span data-k="${i}" class="${s.A.links[i] === false ? "bad" : ""}">${p ? p.e : "▫️"}</span>`).join("");
+    R.ideal = {}; Object.keys(SEGS).forEach(k => R.ideal[k] = nearIdeal(k, s.A.eff));
     R.step = -1; R.timer = setTimeout(nextPose, T(900));
   }
   function nextPose() {
     const R = ui.run, s = R.res.slots[R.i]; R.step++;
-    if (R.step >= CLASS_LEN) return classOutro();
+    if (R.step >= s.A.poses.length) return classOutro();
     const p = s.A.poses[R.step], bub = $("r-pose");
     document.querySelectorAll("#r-strip span").forEach((x, i) => { x.classList.toggle("on", i === R.step); x.classList.toggle("done", i < R.step); });
     if (!p) { bub.textContent = "(awkward silence)"; bub.className = "bubble bad"; R.timer = setTimeout(nextPose, T(650)); return; }
@@ -1922,11 +1972,11 @@
     bub.textContent = `${p.e} ${p.n}${broken ? "  😵 clunky!" : ""}`; bub.className = "bubble" + (broken ? " bad" : "");
     s.people.forEach((x, i) => {
       const el = document.querySelector(`#r-mats [data-i="${i}"]`); if (!el) return;
-      const d = s.A.eff[R.step] - SEGS[x.seg].curve[R.step];
+      const d = s.A.eff[R.step] - R.ideal[x.seg][R.step];
       let e = Math.abs(d) <= 0.5 ? "😌" : Math.abs(d) <= 1.5 ? "🙂" : d > 0 ? "😰" : "🥱";
       if (broken && rnd() < 0.5) e = "😵";
-      if (p.rest && R.step === CLASS_LEN - 1) e = "😴";
-      if (rnd() < 0.45 || broken || R.step === CLASS_LEN - 1) { const old = el.querySelector(".emo"); if (old) old.remove(); el.insertAdjacentHTML("beforeend", `<span class="emo">${e}</span>`); }
+      if (p.rest && R.step === s.A.poses.length - 1) e = "😴";
+      if (rnd() < 0.45 || broken || R.step === s.A.poses.length - 1) { const old = el.querySelector(".emo"); if (old) old.remove(); el.insertAdjacentHTML("beforeend", `<span class="emo">${e}</span>`); }
     });
     if (broken) { Platform.haptic(20); Sound.play("oops"); } else Sound.play("pose");
     R.timer = setTimeout(nextPose, T(700));
@@ -2165,6 +2215,10 @@
         ui.tab = "town"; $("view").scrollTop = 0; Sound.play("fanfare"); confetti(80);
         openModal("html", `<div style="text-align:center"><div style="font-size:3rem">${T.e}</div><h2>${ST.e} ${ST.n} opens in ${T.n}!</h2><p>${H.e} <b>${H.n}</b> signs on as head trainer and will run the timetable whenever you're elsewhere.</p><p class="muted">Prices here are <b>×${T.mult}</b>${ST.price !== 1 ? ` (×${ST.price} for a ${ST.n})` : ""}. Plan the timetable, then hire locals at the ☕ café to fill more slots. Your class library comes with you.</p></div><button class="btn wide" data-act="closeModal">Let's go</button>`);
         render(); break; }
+      case "lenUp": case "lenDown": { const c = classById(ui.editing); if (!c) break; const n = c.poses.length;
+        if (a === "lenUp" && n < MAX_LEN) { const at = ui.sel != null ? ui.sel + 1 : n - 1; c.poses.splice(Math.min(at, n - 1), 0, null); ui.sel = Math.min(at, n - 1); Sound.play("place"); }
+        else if (a === "lenDown" && n > MIN_LEN) { let at = ui.sel != null ? ui.sel : c.poses.lastIndexOf(null); if (at < 0 || at === n - 1) at = n - 2; c.poses.splice(at, 1); ui.sel = null; Sound.play("place"); }
+        ui.pick = null; render(); break; }
       case "hire": { const s = STAFF[arg], fee = s.sal * 5; if (state.money < fee || state.level < s.lvl || hiredAnywhere(arg)) break; state.money -= fee; state.staff.push(arg); Sound.play("bell"); confetti(30); toast(`${s.e} ${s.n} joined your studio!`); render(); break; }
       case "fire": if (STAFF[arg].head) break; if (confirm(`Let ${STAFF[arg].n} go?`)) { state.staff = state.staff.filter(k => k !== arg); state.plan.forEach(p => { if (p.ins === arg) p.ins = null; }); render(); } break;
       case "build": { const [kind, key] = arg.split(":"); const n0 = state.projects.length; startProject(kind, key); if (state.projects.length > n0) Sound.play("hammer"); render(); break; }
@@ -2266,7 +2320,7 @@
   }, 1000);
 
   // Test hooks for automated playtests
-  window.YM = { goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, bestClass, freshState, Sound, switchStudio, TOWNS, stashStudio, STYPES, newStudioRec, headFee, forecast, analyze, segSat, segParts, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, tutGo, tutStart, tutEnd, get tutStepNo() { return state.tut.step; }, TUT, sideIntro, ffPay, pvBase, cashLow, watchAd, closeAd,
+  window.YM = { tasteShape, nearIdeal, ruleScore, mixFit, goBack, get state() { return state; }, set state(s) { state = s; }, openStudio, bestClass, freshState, Sound, switchStudio, TOWNS, stashStudio, STYPES, newStudioRec, headFee, forecast, analyze, segSat, segParts, recipe, recipeKey, render, rollFeed, weekGoals, addXP, xpNeed, ensureDaily, tickProjects, startProject, projectFor, tutGo, tutStart, tutEnd, get tutStepNo() { return state.tut.step; }, TUT, sideIntro, ffPay, pvBase, cashLow, watchAd, closeAd,
     shift(ms) { timeShift += ms; }, SEGS, POSES, ING, STAFF, UPGRADES, ui };
 })();
 </script>

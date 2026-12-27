@@ -3,7 +3,7 @@
 Every visual the current prototype uses (currently drawn with emoji), plus what the next iterations need.
 **Priority:** P1 = vertical slice (replace the emoji in today's build) · P2 = full prototype · P3 = roadmap features / store.
 
-Specs are given at **1×**. Deliver everything at **3×** (and 2×) as transparent PNG unless noted. See `ARTIST_BRIEF.md` for style, naming and delivery format, and `GROK_IMAGINE_PROMPTS.md` for AI prompt templates (asset IDs match).
+Specs are given at **1×**. Deliver everything at **3×** (and 2×) as transparent PNG unless noted. See `ARTIST_BRIEF.md` for style, naming and delivery format, and `GROK_IMAGINE_PROMPTS.md` for AI prompt templates and `GROK_SPRITE_SHEETS.md` for ready-to-paste sprite sheet prompts (asset IDs match).
 
 ## 1. Instructors (9 characters)
 
@@ -250,7 +250,20 @@ The game opens on a small-town map. Each place is a storefront you tap to enter;
 | HT-13 | Iron Ivan | Gym | Huge, gentle eyes, tiny towel, holding a kettlebell like a teacup | P3 |
 | HT-14 | Brick Brenda | Gym | Strong, whistle, clipboard, big encouraging grin | P3 |
 
-Local instructors per town (Coach Tamsin, Sunny Raj, River Rae, Dmitri, Nadia, Captain Calm, Zen Zoe, Marcus, Aurora, Kenji) use the CH-xx instructor spec; see the `quirk` lines in `STAFF` in `mogul/index.html` for personalities.
+Local instructors per town, **LI-01…10** (Coach Tamsin, Sunny Raj, River Rae, Dmitri, Nadia, Captain Calm, Zen Zoe, Marcus, Aurora, Kenji), use the CH-xx instructor spec; see the `quirk` lines in `STAFF` in `mogul/index.html` for personalities.
+
+**Effects** (128×128 cells, 4–6 frames; prompts in `GROK_SPRITE_SHEETS.md` §10)
+
+| ID | Asset | Priority |
+|---|---|---|
+| FX-01 | Confetti burst (level-up, check-in, hire) | P1 |
+| FX-02 | Viral burst | P2 |
+| FX-03 | Mishap puff (same as TR-50, animated) | P2 |
+| FX-04 | Sparkle (new member, clean pose link) | P2 |
+| FX-05 | Construction dust (project started) | P2 |
+| FX-06 | Coins (day report) | P2 |
+| FX-07 | Magic sweep (Guru Insight) | P2 |
+| FX-08 | Shop door opening (entering a place) | P3 |
 
 ## 13. Roadmap features (P3)
 

@@ -1,6 +1,6 @@
 # Yoga Mogul: Grok Imagine prompts
 
-Prompt templates for generating placeholder and concept art with Grok Imagine. Asset IDs match `ASSET_LIST.md`.
+Prompt templates for generating placeholder and concept art with Grok Imagine. Asset IDs match `ASSET_LIST.md`. For animated characters and effects, **`GROK_SPRITE_SHEETS.md`** has every sprite sheet as a complete, ready-to-paste prompt.
 
 ## How to use these
 

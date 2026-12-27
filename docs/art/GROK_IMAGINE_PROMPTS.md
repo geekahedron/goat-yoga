@@ -265,3 +265,64 @@ Portrait icon of a comedic private yoga client, head and shoulders, expressive f
 [STYLE block]
 Character expression sheet, 4 portraits in a row, head and shoulders: Coach Marigold, a warm cheerful yoga teacher in her sixties with silver hair in a bun, an orange marigold flower tucked behind one ear, reading glasses on a beaded chain, a terracotta wrap top. Expressions: (1) welcoming smile with open palms, (2) pointing to the side helpfully, (3) proud with hands in prayer pose, (4) laughing with eyes closed. Same character in every portrait. Flat pure green #00FF00 background.
 ```
+
+## 14. Town buildings (TW-01…18)
+
+Template (one per building; fill in `{BUILDING}`):
+
+```
+[STYLE block]
+A single small cartoon storefront building for a cozy town-builder mobile game, seen straight from the front and slightly from below, like a toy diorama piece: {BUILDING}. Chunky proportions, a clear empty horizontal sign band across the facade with no lettering, a door at the bottom center, simple top-right corner. Whole building visible with a little ground strip at its base. Flat pure green #00FF00 background.
+```
+
+`{BUILDING}`:
+- **TW-01** a wide two-storey cream yoga studio with a terracotta roof, a striped awning, big arched windows showing rolled yoga mats, potted plants by the door
+- **TW-02** a red goat-yoga barn with white trim, hay bales, a goat peeking out of the hayloft door, string lights
+- **TW-03** a modern spin studio with a glass front, a bright stripe, rows of exercise bikes visible inside, a bike rack outside
+- **TW-04** a brick hot-yoga loft with steamy fogged windows and a warm orange glow inside
+- **TW-05** a low wooden zen pavilion with a curved roof, a tiny koi pond, a stone lantern and bamboo
+- **TW-06** an aerial silks studio with a tall striped circus-tent roof and colorful silks visible through tall windows
+- **TW-07** a chunky concrete-and-steel gym with a roll-up garage door and kettlebells outside
+- **TW-10** a purple-roofed artist's workshop with a paint-splattered door and pose sketches pinned in the window
+- **TW-11** a cozy brown-roofed café with one outdoor table, a blank chalkboard easel and a corkboard job board by the door
+- **TW-12** a blue hardware shop with rolled yoga mats and tools in the window and a ladder leaning on the wall
+- **TW-13** a small green schoolhouse with a bell tower, stacked books on the sill and a yoga pose diagram poster
+- **TW-14** a mustard-roofed marketing lab with bubbling flasks and a megaphone on the window sill
+- **TW-15** a retro roadside diner with a drive-thru window and a giant burger sculpture on the roof
+- **TW-16** a tiny columned town hall with a clock above the door, a flag on the roof and a trophy in the window
+- **TW-17** an open-front market stall with a pink striped canopy, crates of goods and a jar of glowing gems
+- **TW-18** a wide dark-plum office with gold trim, a big framed treasure-style map in the window and a briefcase by the door
+
+## 15. Town backdrops and region map (TW-20…33)
+
+```
+[STYLE block]
+Wide background for the top of a cozy town map in a mobile game: sky and distant scenery only, no foreground buildings, a flat grassy strip along the bottom third where buildings will be placed: {TOWN}. Soft, low detail so it stays behind gameplay. No text.
+```
+
+`{TOWN}`: Willowbrook, a sleepy village with rolling green hills, a windmill and one bakery chimney · Maple Heights, a leafy autumn suburb with orange and red maple trees and rooftops · Riverside, a canal with little bridges, brick lofts and a brewery water tower · Harbor City, a harbor with ferries, gulls and a lighthouse · Metro Downtown, glass office towers and a hazy afternoon sky · Skyline Heights, glittering penthouse towers at a pink sunset.
+
+```
+[STYLE block]
+Tall scrolling region map for a mobile game, top-down illustrated: a winding road climbing from a small green village at the bottom, through an autumn suburb, a canal town, a harbor city, a downtown of glass towers, up to a glittering skyline at the top. Six clear empty circular clearings along the road for town markers. Parchment edges, no text. Portrait 9:21.
+```
+
+```
+[STYLE block]
+Six round medallion icons in a row, thick outline, each with a simple symbol: a round green tree, an orange maple leaf, a blue wave, a ship's anchor, a cluster of city towers, towers at sunset. Plus a seventh medallion that is a gray locked padlock version. Flat pure green #00FF00 background.
+```
+
+TW-32: `a grand-opening ribbon being cut with giant gold scissors, balloons and a confetti burst` · TW-33: `a small cheerful cream-and-terracotta town bus, side view` (use the building template's style line plus green background).
+
+## 16. Shopkeepers and head trainers (TW-40…48, HT-01…14)
+
+```
+[STYLE block]
+Portrait sheet, 2 head-and-shoulders portraits side by side of the same character: {CHARACTER}. Left: friendly welcoming smile. Right: excited, eyebrows up, mid-laugh. Same character, proportions and colors in both. Flat pure green #00FF00 background.
+```
+
+`{CHARACTER}` (shopkeepers): Dev the designer, paint-smudged apron, beret, pencil behind his ear · Bea the barista, curly hair in a headscarf, café apron, holding a chai cup · Hal the handyman, burly, tool belt, flannel shirt, friendly mustache · Professor Lotus, tweed cardigan over yoga clothes, round glasses, lotus pin · Pip from marketing, young, headset, lanyard, sticky notes stuck to their sleeve · Manager Moe, paper fast-food hat, blank name tag, serene smile, holding a mop · Mayor Maple, grandmotherly, ceremonial sash, maple-leaf brooch · Stallholder Suri, bright scarf, stacked bangles, holding a sparkling gem · Franklin the franchise agent, tuxedo, slick hair, rolled-up map under his arm.
+
+`{CHARACTER}` (head trainers): Master Ananda, serene older man with a white beard and saffron shawl · Lotus Lee, warm woman with a messy bun, cardigan and mala beads · Farmer Fern, overalls and straw hat, cradling a baby goat · Billy Gruff, huge beard, flannel shirt, a goat perched on his shoulders · Coach Velo, cycling cap, sweatband and headset microphone · Max Watts, muscle tank and lightning-bolt headband, shouting joyfully · Blaze, cool superhero vibe, flame-pattern leggings, not a drop of sweat · Sahara Sol, towel wrapped on her head, sun-gold outfit, calm smile · Monk Haru, shaved head, gray robe, holding a small gong · Grandmother Moon, silver braid, crescent-moon shawl, holding a teapot · Celeste, ex-circus performer in a sparkly leotard, hanging upside down · Ari Swing, athletic, aerial silk wrapped round one arm, taking a selfie · Iron Ivan, enormous with gentle eyes, holding a kettlebell like a teacup · Brick Brenda, strong, whistle and clipboard, big encouraging grin.
+
+For each head trainer's mat sprite, reuse the instructor sprite sheet template in section 3 with the same description.

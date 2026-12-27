@@ -173,7 +173,86 @@ Used in the class editor palette, the sequence slots and the class progress stri
 | ON-02 | Spotlight ring / pointing-hand cursor for tutorial highlights | 64×64 | P2 |
 | ON-03 | "How to play" loop icons: Plan (planner), Open (door with OPEN-shaped sign, no text), Read (review card), Improve (wrench + lotus) | 64×64 | P2 |
 
-## 12. Roadmap features (P3)
+## 12. Town, buildings and franchise (added in v0.6–v0.7)
+
+The game opens on a small-town map. Each place is a storefront you tap to enter; inside, a shopkeeper greets you. Buildings are drawn **front-on, slightly from below**, so they sit side by side in a 2-column street. Leave a clear band across the facade for the sign (the label is added in code) and a door at bottom center. Badges ("Hiring", "Open") are drawn by the game in the top-right corner, so keep that corner simple.
+
+**Buildings** (street tiles 170×150; the studio is a wide hero tile 360×200)
+
+| ID | Building | Placeholder | Look | Priority |
+|---|---|---|---|---|
+| TW-01 | Your Studio: Yoga Studio | 🧘 | Wide two-storey cream building, terracotta roof, striped awning, big arched windows showing mats, potted plants by the door | P1 |
+| TW-02 | Your Studio: Goat Yoga Barn | 🐐 | Red barn with white trim, hay bales, a goat peeking from the hayloft door, fairy lights | P2 |
+| TW-03 | Your Studio: Spin Studio | 🚴 | Modern glass front, neon-ish stripe, rows of bikes visible inside, a bike rack outside | P2 |
+| TW-04 | Your Studio: Hot Yoga Loft | 🔥 | Brick loft, steamy windows, orange glow, a thermometer sign shape with no text | P2 |
+| TW-05 | Your Studio: Zen Garden Retreat | 🪷 | Low wooden pavilion, curved roof, koi pond and stone lantern, bamboo | P2 |
+| TW-06 | Your Studio: Aerial Silks Studio | 🎪 | Tall striped circus-tent-style roof on a studio, silks visible through tall windows | P3 |
+| TW-07 | Your Studio: Power Gym | 🏋️ | Chunky concrete-and-steel front, roll-up garage door, kettlebells outside | P3 |
+| TW-10 | Flow Workshop (class designer) | 🎨 | Purple-roofed artist's studio, paint-splattered door, sketches of poses pinned in the window | P1 |
+| TW-11 | Chai Café (hire instructors) | ☕ | Cozy café with brown roof, outdoor table, chalkboard easel (blank), job-board corkboard by the door | P1 |
+| TW-12 | Gear Shop (mats, upgrades) | 🛠️ | Blue hardware store, rolled mats and tools in the window, a ladder leaning on the wall | P1 |
+| TW-13 | Teacher Academy (poses) | 🎓 | Small green schoolhouse with a bell tower, stacked books, a pose diagram poster | P1 |
+| TW-14 | Trend Lab (ads, themes) | 📣 | Mustard-roofed lab/marketing office, bubbling flasks and a megaphone on the sill | P1 |
+| TW-15 | Drive-Thru Dharma (side hustles) | 🍔 | Retro roadside diner with a drive-thru window, giant burger on the roof (no text) | P1 |
+| TW-16 | Town Hall (level, goals, help) | 🏛️ | Little columned civic building, clock above the door, flag, trophy in the window | P1 |
+| TW-17 | Market (shop) | 🛍️ | Open-front market stall with pink striped canopy, crates of goods, gem jar | P2 |
+| TW-18 | Franchise HQ (region, expansion) | 🗺️ | Wide dark-plum office with gold trim, a big framed map in the window, briefcase by the door | P1 |
+
+**Town scenery**
+
+| ID | Asset | Size | Priority |
+|---|---|---|---|
+| TW-20 | Town backdrop per town (sky + distant skyline + grass), 6 variants: Willowbrook (village, rolling hills), Maple Heights (autumn suburb), Riverside (canal and lofts), Harbor City (harbor, ferries, lighthouse), Metro Downtown (glass towers), Skyline Heights (penthouse towers at sunset) | 390×300, tiling sides | P2 |
+| TW-21 | Road tile (asphalt with dashed line), tileable horizontally | 390×44 | P2 |
+| TW-22 | Park props: trees, benches, fountain, flower beds, lamp post (separate pieces) | 64–128 | P2 |
+| TW-23 | Townsfolk walkers, 7 little side-view walk cycles (office worker, jogger, yogi, dog, cyclist, grandma, businessman), 4 frames each | 48×48 per frame | P3 |
+| TW-24 | Wooden town sign board (blank) | 300×80 | P2 |
+
+**Franchise HQ region map**
+
+| ID | Asset | Size | Priority |
+|---|---|---|---|
+| TW-30 | Region map background: six towns along a winding road, from village to city skyline | 390×900 (portrait, scrolling) | P2 |
+| TW-31 | Town medallion icons: 🌳 Willowbrook, 🍁 Maple Heights, 🌊 Riverside, ⚓ Harbor City, 🏙️ Metro Downtown, 🌆 Skyline Heights; plus a locked (gray) variant | 96×96 | P2 |
+| TW-32 | Grand-opening celebration: ribbon, giant scissors, balloons, confetti burst | 256×256 | P3 |
+| TW-33 | Travel bus (small, side view) for travelling between towns | 128×64 | P3 |
+
+**Shopkeepers** (head-and-shoulders portraits with 2 expressions: friendly, excited; 128×128)
+
+| ID | Character | Place | Look | Priority |
+|---|---|---|---|---|
+| TW-40 | Dev the designer | Flow Workshop | Paint-smudged apron, beret, pencil behind ear | P2 |
+| TW-41 | Bea the barista | Chai Café | Curly hair in a headscarf, café apron, holding a chai cup | P2 |
+| TW-42 | Hal the handyman | Gear Shop | Burly, tool belt, flannel shirt, friendly mustache | P2 |
+| TW-43 | Professor Lotus | Teacher Academy | Tweed cardigan over yoga clothes, round glasses, lotus pin | P2 |
+| TW-44 | Pip from marketing | Trend Lab | Young, headset, lanyard, sticky notes everywhere | P2 |
+| TW-45 | Manager Moe | Drive-Thru Dharma | Paper hat, name tag (blank), zen smile, mop | P2 |
+| TW-46 | Mayor Maple | Town Hall | Grandmotherly, sash, maple-leaf brooch, gavel | P2 |
+| TW-47 | Stallholder Suri | Market | Bright scarf, bangles, holding a gem | P2 |
+| TW-48 | Franklin, franchise agent | Franchise HQ | Tuxedo, slick hair, rolled-up map under arm | P2 |
+
+**Head trainers** (one runs each franchise studio; portrait 128×128 plus a mat sprite like CH-xx)
+
+| ID | Character | Studio type | Look | Priority |
+|---|---|---|---|---|
+| HT-01 | Master Ananda | Yoga | Serene older man, white beard, saffron shawl | P2 |
+| HT-02 | Lotus Lee | Yoga | Warm woman with a messy bun, cardigan, mala beads | P2 |
+| HT-03 | Farmer Fern | Goat Yoga | Overalls, straw hat, carrying a baby goat | P2 |
+| HT-04 | Billy Gruff | Goat Yoga | Big beard, flannel, a goat on his shoulders | P2 |
+| HT-05 | Coach Velo | Spin | Cycling cap, sweatband, headset mic | P2 |
+| HT-06 | Max Watts | Spin | Muscle tank, lightning-bolt headband, shouting joyfully | P2 |
+| HT-07 | Blaze | Hot Yoga | Cool superhero vibe, flame-pattern leggings, never sweats | P3 |
+| HT-08 | Sahara Sol | Hot Yoga | Towel wrap on head, sun-gold outfit, calm | P3 |
+| HT-09 | Monk Haru | Zen | Shaved head, gray robe, holding a small gong | P3 |
+| HT-10 | Grandmother Moon | Zen | Silver braid, crescent-moon shawl, teapot | P3 |
+| HT-11 | Celeste | Aerial | Ex-circus performer, sparkly leotard, hanging upside down | P3 |
+| HT-12 | Ari Swing | Aerial | Athletic, silks wrapped on arm, taking a selfie | P3 |
+| HT-13 | Iron Ivan | Gym | Huge, gentle eyes, tiny towel, holding a kettlebell like a teacup | P3 |
+| HT-14 | Brick Brenda | Gym | Strong, whistle, clipboard, big encouraging grin | P3 |
+
+Local instructors per town (Coach Tamsin, Sunny Raj, River Rae, Dmitri, Nadia, Captain Calm, Zen Zoe, Marcus, Aurora, Kenji) use the CH-xx instructor spec; see the `quirk` lines in `STAFF` in `mogul/index.html` for personalities.
+
+## 13. Roadmap features (P3)
 
 - Neighborhood map: 5 district tiles (Tech Park, Retirement Village, Arts District, Beach, Financial District) and a map background.
 - Rival businesses: Pilates studio, spin studio, barre studio storefronts; nemesis CEO character ("Bradley Flex").

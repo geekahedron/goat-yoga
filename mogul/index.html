@@ -1933,9 +1933,22 @@
   }
 
   // ================= Run-the-day overlay =================
+  // Opening with too many classes: offer the espresso shot when it would fix it, otherwise explain and send them to the timetable.
+  function overbooked(use, over) {
+    const extra = (k) => use[k] - energyOf(k);
+    const espressoFixes = over.length === 1 && over[0] === "you" && extra("you") === 1 && !state.rested && state.daily.espresso !== state.day && state.daily.ads < AD_CAP;
+    const list = over.map(k => `<div class="kv"><span>${STAFF[k].e} ${STAFF[k].n}</span><b class="warn">${use[k]} of ${energyOf(k)} classes</b></div>`).join("");
+    if (espressoFixes) return openModal("html", `<div style="text-align:center"><div style="font-size:3rem">☕</div><h2>One class too many!</h2>
+      <p class="muted">You're down to teach <b>${use.you}</b> classes, but you only have energy for <b>${energyOf("you")}</b> today. An espresso shot gives you one more.</p></div>
+      <button class="btn gold wide" data-act="espressoOpen">📺 Watch a sponsor for an espresso, then open</button>
+      <button class="btn ghost wide" data-act="closeModal" style="margin-top:8px">Change the timetable instead</button>`);
+    const why = over.includes("you") && state.daily.espresso === state.day ? "You've already had today's espresso." : over.includes("you") && extra("you") > 1 ? "An espresso only covers one extra class." : over.some(k => k !== "you") ? "Only the founder can be fuelled by espresso. Give the extra classes to someone else or leave a slot empty." : "";
+    openModal("html", `<div style="text-align:center"><div style="font-size:3rem">😮‍💨</div><h2>Too many classes</h2></div><div class="panel">${list}</div>
+      ${why ? `<p class="muted">${why}</p>` : ""}<button class="btn wide" data-act="closeModal">Fix the timetable</button>`);
+  }
   function startRun() {
     const use = energyUse(state.plan), over = Object.keys(use).filter(k => use[k] > energyOf(k));
-    if (over.length) return toast(`${STAFF[over[0]].n} has too many classes today.`);
+    if (over.length) return overbooked(use, over);
     const res = openStudio();
     ui.run = { res, i:-1, step:0, speed:ui.speed || 1, timer:null };
     const ov = $("overlay"); ov.classList.remove("hidden");
@@ -2161,6 +2174,7 @@
       case "pickIns": state.plan[ui.modal.data].ins = arg; render(); break;
       case "closeModal": closeModal(); break;
       case "open": startRun(); break;
+      case "espressoOpen": closeModal(); watchAd(() => { state.rested = true; state.daily.espresso = state.day; save(); toast("☕ Espresso! One extra class today."); startRun(); }); break;
       case "tweak": { const pl = state.plan[+arg]; if (pl && pl.cls) openEditor(pl.cls, +arg, "today"); break; }
       case "speed": ui.run.speed = ui.speed = ui.run.speed === 1 ? 2 : ui.run.speed === 2 ? 4 : 1; el.textContent = `⏩ ${ui.run.speed}×`; break;
       case "skipRun": showDaySummary(); break;
